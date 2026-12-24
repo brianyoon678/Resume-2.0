@@ -1,422 +1,235 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brian Yoon | Software Engineer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#3B82F6',
-                        dark: '#111111',
-                        light: '#fafafa'
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="stylesheet" href="assets/css/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brian Yoon | Software Engineer</title>
+<meta name="description" content="Software engineer at Varsity Brands (BSN SPORTS). I build mobile apps from the first commit to production, including Sportship, live on the App Store.">
+<meta property="og:title" content="Brian Yoon | Software Engineer">
+<meta property="og:description" content="Software engineer at Varsity Brands (BSN SPORTS), building mobile apps from the first commit to production.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/images/og.jpg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('motion') } catch (e) {}</script>
+<link rel="stylesheet" href="assets/css/styles.css">
 </head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#hero">Brian Yoon</a>
+    <nav aria-label="Sections">
+      <a href="#bsn">BSN Pocket</a>
+      <a href="#sportship">Sportship</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn small" data-resume href="assets/docs/Brian%20Yoon%20Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </div>
+</header>
 
-<body class="bg-white text-dark">
+<main id="main">
+<section id="hero" class="wrap">
+  <div class="intro">
+    <p class="eyebrow">Software Engineer · Varsity Brands / BSN SPORTS</p>
+    <h1>I build mobile apps, from the first commit to the App Store.</h1>
+    <p class="sub">I’m Brian Yoon. I built BSN Pocket from scratch as its only engineer, and Sportship, which is live on iOS.</p>
+    <p class="actions">
+      <a class="btn primary" href="#bsn">View my work</a>
+      <a class="btn" href="https://www.linkedin.com/in/brianyoon678" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/brianyoon678" target="_blank" rel="noopener">GitHub</a>
+    </p>
+  </div>
 
-    <!-- Side Navigation -->
-    <nav id="side-nav" class="fixed right-6 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col items-end gap-5"></nav>
+  <div class="studio" id="studio">
+    <div class="editor" aria-hidden="true">
+      <div class="tab"><i></i><i></i><i></i><span>Profile.tsx</span></div>
+      <ol class="code">
+        <li><span class="k">export function</span> <span class="f">Profile</span>() {</li>
+        <li>  <span class="k">return</span> (</li>
+        <li>    &lt;<span class="t">Screen</span>&gt;</li>
+        <li data-show="photo">      &lt;<span class="t">Avatar</span> <span class="a">source</span>={brian} /&gt;</li>
+        <li data-show="name">      &lt;<span class="t">Name</span>&gt;<span class="s">Brian Yoon</span>&lt;/<span class="t">Name</span>&gt;</li>
+        <li data-show="role">      &lt;<span class="t">Role</span>&gt;<span class="s">Software Engineer</span>&lt;/<span class="t">Role</span>&gt;</li>
+        <li data-show="p1">      &lt;<span class="t">Project</span> <span class="a">name</span>=<span class="s">"BSN Pocket"</span> /&gt;</li>
+        <li data-show="p2">      &lt;<span class="t">Project</span> <span class="a">name</span>=<span class="s">"Sportship"</span> /&gt;</li>
+        <li data-show="cta">      &lt;<span class="t">Button</span>&gt;<span class="s">Say hello</span>&lt;/<span class="t">Button</span>&gt;</li>
+        <li>    &lt;/<span class="t">Screen</span>&gt;</li>
+        <li>  );</li>
+        <li>}</li>
+      </ol>
+    </div>
+    <div class="phone">
+      <div class="screen">
+        <img data-el="photo" src="assets/images/profile.webp" alt="Brian Yoon" width="600" height="873">
+        <p data-el="name" class="p-name">Brian Yoon</p>
+        <p data-el="role" class="p-role">Software Engineer</p>
+        <p data-el="p1" class="p-card"><b>BSN Pocket</b><span>React Native · Expo</span></p>
+        <p data-el="p2" class="p-card"><b>Sportship</b><span>Live on the App Store</span></p>
+        <a data-el="cta" class="p-btn" href="#contact">Say hello</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- Hero -->
-    <section id="hero" class="pt-32 pb-24 px-6 max-w-5xl mx-auto">
-        <div class="flex flex-col md:flex-row items-center md:items-start gap-12">
-            <div class="flex-1">
-                <div class="reveal">
-                    <p class="text-sm text-gray-400 uppercase tracking-widest mb-4">Software Engineer</p>
-                </div>
-                <div class="reveal">
-                    <h1 class="text-5xl sm:text-6xl font-bold tracking-tight leading-tight mb-6">Brian Yoon</h1>
-                </div>
-                <div class="reveal">
-                    <div class="loader flex items-center mb-6">
-                        <div class="words font-medium">
-                            <span class="word">Full-Stack</span>
-                            <span class="word">Frontend</span>
-                            <span class="word">Backend</span>
-                            <span class="word">Full-Stack</span>
-                            <span class="word">UI/UX</span>
-                        </div>
-                        <span class="text-xl text-gray-400 ml-3">Engineer</span>
-                    </div>
-                </div>
-                <div class="reveal">
-                    <p class="text-lg text-gray-500 leading-relaxed mb-8 max-w-lg">Building scalable, high-performance applications with modern technologies and frameworks.</p>
-                </div>
-                <div class="reveal">
-                    <div class="flex flex-wrap gap-3">
-                        <a href="#contact" class="bg-dark hover:bg-gray-800 text-white px-5 py-2.5 rounded-full text-sm font-medium transition">Contact Me</a>
-                        <a href="https://github.com/brianyoon678" target="_blank" class="border border-gray-200 hover:border-gray-400 text-gray-600 px-5 py-2.5 rounded-full text-sm font-medium transition flex items-center gap-2">
-                            <i data-feather="github" class="w-4 h-4"></i> GitHub
-                        </a>
-                        <a href="assets/docs/Brian Yoon Resume.pdf" target="_blank" class="border border-gray-200 hover:border-gray-400 text-gray-600 px-5 py-2.5 rounded-full text-sm font-medium transition flex items-center gap-2">
-                            <i data-feather="file-text" class="w-4 h-4"></i> Resume
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="reveal shrink-0">
-                <img src="assets/images/PolaroidProfile.jpeg" alt="Brian Yoon" class="w-48 h-48 md:w-56 md:h-56 rounded-2xl object-cover shadow-lg">
-            </div>
-        </div>
-    </section>
+<div class="timeline">
+  <div class="rail" aria-hidden="true"><i></i></div>
 
-    <!-- Education & Skills -->
-    <section id="skills" class="py-20 relative overflow-hidden">
-        <div class="absolute inset-0 z-0">
-            <img src="assets/images/ut-austin-campus.jpg" alt="" class="w-full h-full object-cover">
-            <div id="ut-overlay" class="absolute inset-0 bg-white" style="opacity:0.7"></div>
-            <div class="absolute inset-0" style="mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);"></div>
-        </div>
-        <div class="relative z-10 max-w-5xl mx-auto px-6">
-            <div class="reveal">
-                <p class="text-xs text-gray-600 uppercase tracking-widest mb-2 font-semibold">Education</p>
-            </div>
-            <div class="reveal">
-                <h2 class="text-2xl font-bold mb-1 text-gray-900">University of Texas at Austin</h2>
-            </div>
-            <div class="reveal">
-                <p class="text-gray-700 font-medium mb-4">B.S. Computer Software Engineering</p>
-            </div>
-            <div class="reveal">
-                <div class="flex flex-wrap gap-2 mb-10">
-                    <span class="pill">Embedded Systems</span>
-                    <span class="pill">Algorithms</span>
-                    <span class="pill">Data Structures</span>
-                    <span class="pill">Software Design I & II</span>
-                    <span class="pill">Digital Systems Design</span>
-                    <span class="pill">Data Science</span>
-                </div>
-            </div>
+  <section id="bsn" class="entry">
+    <span class="node" aria-hidden="true"></span>
+    <div class="head reveal">
+      <p class="eyebrow">Aug 2026 – Present · Farmers Branch, Texas</p>
+      <h2>BSN Pocket</h2>
+      <p class="role">Software Engineer, Varsity Brands</p>
+      <p class="lead">A React Native and Expo commerce app that brings the BSN SPORTS web platform into a native shell. I built it from scratch and I’m its only engineer.</p>
+    </div>
 
-            <div class="reveal">
-                <p class="text-xs text-gray-600 uppercase tracking-widest mb-6 font-semibold">Skills & Technologies</p>
-            </div>
-            <div class="grid md:grid-cols-3 gap-10">
-                <div>
-                    <div class="reveal">
-                        <h3 class="text-sm font-bold text-gray-900 mb-3">Languages & Frameworks</h3>
-                    </div>
-                    <div class="reveal">
-                        <div class="flex flex-wrap gap-2">
-                            <span class="pill">Python</span>
-                            <span class="pill">Java</span>
-                            <span class="pill">Node.js</span>
-                            <span class="pill">React Native</span>
-                            <span class="pill">SvelteKit</span>
-                            <span class="pill">Angular</span>
-                            <span class="pill">HTML/CSS</span>
-                            <span class="pill">Tailwind CSS</span>
-                            <span class="pill">DaisyUI</span>
-                            <span class="pill">Skeleton UI</span>
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <div class="reveal">
-                        <h3 class="text-sm font-bold text-gray-900 mb-3">Databases</h3>
-                    </div>
-                    <div class="reveal">
-                        <div class="flex flex-wrap gap-2">
-                            <span class="pill">MongoDB</span>
-                            <span class="pill">PostgreSQL</span>
-                            <span class="pill">NoSQL</span>
-                            <span class="pill">SQL</span>
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <div class="reveal">
-                        <h3 class="text-sm font-bold text-gray-900 mb-3">Cloud & Tools</h3>
-                    </div>
-                    <div class="reveal">
-                        <div class="flex flex-wrap gap-2">
-                            <span class="pill">AWS S3</span>
-                            <span class="pill">Azure Container Apps</span>
-                            <span class="pill">Linux</span>
-                            <span class="pill">JDBC</span>
-                            <span class="pill">CI/CD</span>
-                            <span class="pill">Jenkins</span>
-                            <span class="pill">Figma</span>
-                            <span class="pill">XCode</span>
-                            <span class="pill">Android Studios</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <figure class="arch reveal" aria-label="The React Native app and the BSN SPORTS web platform exchange messages through a two-way WebView bridge">
+      <div class="box"><b>Native app</b><span>Navigation · Camera · Voice</span></div>
+      <div class="link"><i></i><i></i><em>WebView bridge</em></div>
+      <div class="box"><b>BSN SPORTS web</b><span>Catalog · Cart · Team shops</span></div>
+    </figure>
 
-    <!-- Experience -->
-    <section id="experience" class="py-20 px-6 max-w-5xl mx-auto border-t border-gray-100">
-        <div class="reveal">
-            <p class="text-xs text-gray-400 uppercase tracking-widest mb-12">Professional Experience</p>
-        </div>
+    <div class="grid">
+      <article class="card reveal">
+        <div class="art a-sync" aria-hidden="true"><span></span><span></span><span></span></div>
+        <h3>WebView bridge</h3>
+        <p>Keeps product navigation, cart changes, sign-in, My Team Shop access and sessions in step, and fixed Android-specific navigation failures between WebView and Next.js.</p>
+      </article>
+      <article class="card reveal">
+        <div class="art a-scan" aria-hidden="true"><span></span></div>
+        <h3>Barcode scanning</h3>
+        <p>Native camera scanning that connects a physical product to the BSN ecommerce catalog.</p>
+      </article>
+      <article class="card reveal">
+        <div class="art a-voice" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <h3>Voice search</h3>
+        <p>Speech recognition that turns a spoken query into a catalog search.</p>
+      </article>
+      <article class="card reveal">
+        <div class="art a-ci" aria-hidden="true"><span>Lint</span><span>Build</span><span>Test</span><span>Deploy</span></div>
+        <h3>Delivery pipeline</h3>
+        <p>GitHub Actions gates with Expo/EAS builds and Appium/WebdriverIO smoke tests on BrowserStack, and AWS provisioned with Terraform and GitHub OIDC.</p>
+      </article>
+    </div>
+  </section>
 
-        <!-- Sportship App -->
-        <div class="mb-20">
-            <div class="flex flex-col md:flex-row md:items-baseline justify-between mb-1">
-                <div class="reveal">
-                    <div class="flex items-center gap-3">
-                        <h3 class="text-2xl font-bold">Sportship App</h3>
-                        <span class="bg-green-50 text-green-700 text-xs font-medium px-2.5 py-0.5 rounded-full border border-green-200">Current</span>
-                    </div>
-                </div>
-                <div class="reveal">
-                    <p class="text-sm text-gray-400">Sep 2025 - Present</p>
-                </div>
-            </div>
-            <div class="reveal">
-                <p class="text-gray-500 font-medium mb-6">Lead Software Engineer</p>
-            </div>
-            <div class="space-y-4 mb-10">
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Engineered a <strong class="text-gray-800">skill-ranking algorithm</strong> in <strong class="text-gray-800">Java 21</strong> using per-sport rolling vote windows and historical voter accuracy scoring, batching low-trust raters below a 70% accuracy threshold into collapsed signals to produce a manipulation-resistant 7-tier XP system (Bronze to All-Star).</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Architected a cross-platform iOS/Android sports platform with a <strong class="text-gray-800">React Native/Expo</strong> frontend (33 screens, TypeScript) and a <strong class="text-gray-800">Spring Boot</strong> REST API (244 endpoints, 15 controllers, 3 scheduled background jobs) backed by MongoDB.</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Engineered a <strong class="text-gray-800">payments system</strong> using <strong class="text-gray-800">Stripe Connect</strong> with manual-capture PaymentIntents for escrow-style join fee holds, destination account payouts to hosts, refundable anti-fraud deposit lifecycle management, and webhook signature-verified state reconciliation.</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Implemented <strong class="text-gray-800">geospatial discovery</strong> via <strong class="text-gray-800">MongoDB</strong> geo queries, a custom useFocusedPoll hook (4-second intervals) with useMapPrefetch caching, and Spring Boot scheduled jobs automating lifecycle transitions and pre-game push reminders.</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Built a full <strong class="text-gray-800">real-time messaging</strong> layer in <strong class="text-gray-800">TypeScript</strong>/React Native featuring friends, teams, group and DM chat, per-chat notifications mute, user blocking, content moderation, and a per-device per-category push notification system with Expo notification tokens.</p>
-                </div>
-            </div>
+  <section id="sportship" class="entry">
+    <span class="node" aria-hidden="true"></span>
+    <div class="head reveal">
+      <p class="eyebrow">Sep 2025 – Present</p>
+      <h2>Sportship</h2>
+      <p class="role">Lead Software Engineer</p>
+      <p class="lead">A recreational sports app for finding games and teams, on iOS and Android.</p>
+      <a class="btn primary" href="https://apps.apple.com/us/app/sportship/id6766784723" target="_blank" rel="noopener">View on the App Store ↗</a>
+    </div>
 
-            <!-- Screenshots -->
-            <div class="reveal">
-                <p class="text-xs text-gray-400 uppercase tracking-widest mb-5">App Screenshots</p>
-            </div>
-            <div>
-                <div class="flex gap-4 overflow-x-auto pb-4 screenshot-carousel snap-x snap-mandatory">
-                    <div class="phone-frame snap-start shrink-0">
-                        <img src="assets/images/sportship/screenshot-home.png" alt="Home" loading="lazy">
-                        <p class="phone-label">Home</p>
-                    </div>
-                    <div class="phone-frame snap-start shrink-0">
-                        <img src="assets/images/sportship/screenshot-map.png" alt="Map" loading="lazy">
-                        <p class="phone-label">Map Discovery</p>
-                    </div>
-                    <div class="phone-frame snap-start shrink-0">
-                        <img src="assets/images/sportship/screenshot-game.png" alt="Games" loading="lazy">
-                        <p class="phone-label">Games</p>
-                    </div>
-                    <div class="phone-frame snap-start shrink-0">
-                        <img src="assets/images/sportship/screenshot-profile.png" alt="Profile" loading="lazy">
-                        <p class="phone-label">Profile & Ranking</p>
-                    </div>
-                    <div class="phone-frame snap-start shrink-0">
-                        <img src="assets/images/sportship/screenshot-social.png" alt="Social" loading="lazy">
-                        <p class="phone-label">Social & Chat</p>
-                    </div>
-                    <div class="phone-frame snap-start shrink-0">
-                        <img src="assets/images/sportship/screenshot-announcements.png" alt="Announcements" loading="lazy">
-                        <p class="phone-label">Announcements</p>
-                    </div>
-                    <div class="phone-frame snap-start shrink-0">
-                        <img src="assets/images/sportship/screenshot-manager.png" alt="Manager" loading="lazy">
-                        <p class="phone-label">Manager Dashboard</p>
-                    </div>
-                    <div class="phone-frame snap-start shrink-0">
-                        <img src="assets/images/sportship/screenshot-newName.png" alt="Player" loading="lazy">
-                        <p class="phone-label">Player Profile</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <dl class="stats reveal">
+      <div><dd data-count="33">33</dd><dt>screens in React Native</dt></div>
+      <div><dd data-count="244">244</dd><dt>REST endpoints in Spring Boot</dt></div>
+      <div><dd data-count="7">7</dd><dt>tier XP ranking system</dt></div>
+    </dl>
 
-        <!-- Radiosity Labs -->
-        <div class="mb-20 pt-10 border-t border-gray-100">
-            <div class="flex flex-col md:flex-row md:items-baseline justify-between mb-1">
-                <div class="reveal">
-                    <h3 class="text-2xl font-bold">Radiosity Labs Startup</h3>
-                </div>
-                <div class="reveal">
-                    <p class="text-sm text-gray-400">Sep 2023 - Dec 2025</p>
-                </div>
-            </div>
-            <div class="reveal">
-                <p class="text-gray-500 font-medium mb-6">Full-Stack Software Engineer</p>
-            </div>
-            <div class="space-y-4">
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Developed 100+ interactive mobile features from Figma designs, collaborating across front-end and back-end teams using <strong class="text-gray-800">React Native</strong> to improve load speed by 40%, and boost <strong class="text-gray-800">user retention</strong> by at least 80%.</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Implemented a <strong class="text-gray-800">filtration system</strong> using optimized <strong class="text-gray-800">MongoDB</strong> queries using Node.js, enabling personalized content filtering based on user metadata/preferences among hundreds of user categories.</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Diagnosed and resolved <strong class="text-gray-800">200+ issues</strong>, enhancing state consistency and reducing crash frequency by 25% across <strong class="text-gray-800">iOS/Android</strong>.</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Engineered scalable <strong class="text-gray-800">media upload</strong> functionality by leveraging <strong class="text-gray-800">AWS S3</strong> for data management and low-latency delivery of video and photo content within dynamic user groups.</p>
-                </div>
-            </div>
-        </div>
+    <div class="shots reveal">
+      <ul tabindex="0" aria-label="Sportship screenshots">
+        <li><button type="button" data-label="Home"><img src="assets/images/sportship/home.webp" alt="Sportship home screen" width="540" height="1169"></button></li>
+        <li><button type="button" data-label="Map discovery"><img src="assets/images/sportship/map.webp" alt="Sportship map screen" width="540" height="1169"></button></li>
+        <li><button type="button" data-label="Games"><img src="assets/images/sportship/game.webp" alt="Sportship games screen" width="540" height="1169"></button></li>
+        <li><button type="button" data-label="Profile and ranking"><img src="assets/images/sportship/profile.webp" alt="Sportship ranking screen" width="540" height="1169"></button></li>
+        <li><button type="button" data-label="Team announcements"><img src="assets/images/sportship/announcements.webp" alt="Sportship announcements screen" width="540" height="1169"></button></li>
+        <li><button type="button" data-label="Manager dashboard"><img src="assets/images/sportship/manager.webp" alt="Sportship manager screen" width="540" height="1169"></button></li>
+        <li><button type="button" data-label="Player profile"><img src="assets/images/sportship/newname.webp" alt="Sportship player screen" width="540" height="1169"></button></li>
+      </ul>
+      <p class="arrows"><button type="button" class="btn small" data-scroll="-1" aria-label="Previous screenshots">←</button><button type="button" class="btn small" data-scroll="1" aria-label="Next screenshots">→</button></p>
+    </div>
 
-        <!-- Harry Ransom Museum -->
-        <div class="pt-10 border-t border-gray-100">
-            <div class="flex flex-col md:flex-row md:items-baseline justify-between mb-1">
-                <div class="reveal">
-                    <h3 class="text-2xl font-bold">Harry Ransom Museum</h3>
-                </div>
-                <div class="reveal">
-                    <p class="text-sm text-gray-400">Aug 2021 - May 2022</p>
-                </div>
-            </div>
-            <div class="reveal">
-                <p class="text-gray-500 font-medium mb-6">Software Engineer</p>
-            </div>
-            <div class="space-y-4">
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Designed a high-performance <strong class="text-gray-800">Java</strong> storage solution using JDBC, and <strong class="text-gray-800">PostgreSQL</strong> to manage over 1,000+ financial records, improving data processing efficiency by 33% in a Linux-based environment.</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Enhanced data retrieval algorithms by <strong class="text-gray-800">SQL queries</strong> and reworking access logic in Java, reducing time complexity from <strong class="text-gray-800">O(n&sup2;) to O(n)</strong> and accelerating access to financial data.</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed pl-4 border-l-2 border-gray-200">Created a <strong class="text-gray-800">JVM-based</strong> error diagnosis tool for backend systems running on Linux, streamlining debugging workflows and reducing bug resolution time by <strong class="text-gray-800">42%</strong>, increasing backend reliability.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+    <ul class="points reveal">
+      <li>A trust-weighted peer skill-ranking algorithm in Java 21, using per-sport rolling vote windows and voter accuracy history.</li>
+      <li>Two-sided marketplace payments on Stripe Connect: escrow-style holds, host payouts, refundable deposits and verified webhooks.</li>
+      <li>Geospatial game discovery on MongoDB, with scheduled jobs for lifecycle changes and reminders.</li>
+      <li>Real-time team and direct messaging, content moderation and push notifications.</li>
+    </ul>
+  </section>
 
-    <!-- Projects -->
-    <section id="projects" class="py-20 px-6 max-w-5xl mx-auto border-t border-gray-100">
-        <div class="reveal">
-            <p class="text-xs text-gray-400 uppercase tracking-widest mb-12">Personal Projects</p>
-        </div>
+  <section id="experience" class="entry">
+    <span class="node" aria-hidden="true"></span>
+    <article class="card job reveal">
+      <p class="eyebrow">Sep 2023 – Dec 2025</p>
+      <h2>Radiosity Labs</h2>
+      <p class="role">Full-Stack Software Engineer</p>
+      <ul class="points">
+        <li>Developed 100+ interactive mobile features from Figma designs in React Native, improving load speed by 40% and boosting user retention by at least 80%.</li>
+        <li>Implemented content filtering with optimized MongoDB queries in Node.js across hundreds of user categories.</li>
+        <li>Diagnosed and resolved 200+ issues, reducing crash frequency by 25% across iOS and Android.</li>
+        <li>Engineered media upload and delivery for video and photo content on AWS S3.</li>
+      </ul>
+    </article>
+  </section>
 
-        <div class="grid md:grid-cols-2 gap-12">
-            <div>
-                <div class="reveal">
-                    <h3 class="text-xl font-bold mb-1">Habit App</h3>
-                </div>
-                <div class="reveal">
-                    <p class="text-sm text-gray-400 mb-3">Aug 2024</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed mb-4">Developed a full-stack habit tracker app using <strong class="text-gray-800">React Native</strong> and <strong class="text-gray-800">MongoDB</strong>, featuring real-time data synchronization, progress visualization, and cross-platform functionality.</p>
-                </div>
-                <div class="reveal">
-                    <div class="flex flex-wrap gap-2">
-                        <span class="pill">React Native</span>
-                        <span class="pill">MongoDB</span>
-                        <span class="pill">JavaScript</span>
-                    </div>
-                </div>
-            </div>
+  <section class="entry">
+    <span class="node" aria-hidden="true"></span>
+    <article class="card job reveal">
+      <p class="eyebrow">Aug 2021 – May 2022</p>
+      <h2>Harry Ransom Museum</h2>
+      <p class="role">Software Engineer</p>
+      <ul class="points">
+        <li>Designed a Java storage solution using JDBC and PostgreSQL to manage over 1,000 financial records, improving data processing efficiency by 33% on Linux.</li>
+        <li>Reworked queries and access logic, reducing time complexity from O(n²) to O(n).</li>
+        <li>Created a JVM-based error diagnosis tool that cut bug resolution time by 42%.</li>
+      </ul>
+    </article>
+  </section>
 
-            <div>
-                <div class="reveal">
-                    <h3 class="text-xl font-bold mb-1">Weather App</h3>
-                </div>
-                <div class="reveal">
-                    <p class="text-sm text-gray-400 mb-3">Apr 2022</p>
-                </div>
-                <div class="reveal">
-                    <p class="text-gray-600 leading-relaxed mb-4">Built an Android weather application using <strong class="text-gray-800">Java</strong> and JavaScript, integrating <strong class="text-gray-800">real-time API data</strong> for accurate weather forecasting, with an adaptive user interface.</p>
-                </div>
-                <div class="reveal">
-                    <div class="flex flex-wrap gap-2">
-                        <span class="pill">Java</span>
-                        <span class="pill">JavaScript</span>
-                        <span class="pill">Android</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+  <section class="entry">
+    <span class="node" aria-hidden="true"></span>
+    <article class="card school reveal">
+      <img src="assets/images/campus.webp" alt="The University of Texas Tower" width="1400" height="933">
+      <div>
+        <p class="eyebrow">Education</p>
+        <h2>University of Texas at Austin</h2>
+        <p class="role">B.S. Computer Software Engineering</p>
+        <ul class="tags"><li>Embedded Systems</li><li>Algorithms</li><li>Data Structures</li><li>Software Design I &amp; II</li><li>Digital Systems Design</li><li>Data Science</li></ul>
+        <p class="side">Side projects: Habit App, a full-stack habit tracker (React Native, MongoDB), and an Android weather app (Java).</p>
+      </div>
+    </article>
+  </section>
 
-    <!-- Contact -->
-    <section id="contact" class="py-20 px-6 max-w-5xl mx-auto border-t border-gray-100">
-        <div class="reveal">
-            <p class="text-xs text-gray-400 uppercase tracking-widest mb-2">Get In Touch</p>
-        </div>
-        <div class="reveal">
-            <h2 class="text-3xl font-bold mb-10">Contact</h2>
-        </div>
+  <section class="entry">
+    <span class="node" aria-hidden="true"></span>
+    <div class="head reveal"><h2>Skills</h2></div>
+    <div class="grid skills">
+      <article class="card reveal"><h3>Languages</h3><ul class="tags"><li>TypeScript</li><li>JavaScript</li><li>Java</li><li>Python</li><li>SQL</li><li>HTML/CSS</li></ul></article>
+      <article class="card reveal"><h3>Mobile and web</h3><ul class="tags"><li>React Native</li><li>Expo</li><li>Next.js</li><li>SvelteKit</li><li>Angular</li><li>Tailwind CSS</li></ul></article>
+      <article class="card reveal"><h3>Backend and data</h3><ul class="tags"><li>Spring Boot</li><li>Node.js</li><li>MongoDB</li><li>PostgreSQL</li><li>Stripe Connect</li><li>JDBC</li></ul></article>
+      <article class="card reveal"><h3>Cloud, testing and tools</h3><ul class="tags"><li>AWS</li><li>Terraform</li><li>GitHub Actions</li><li>Azure Container Apps</li><li>Jenkins</li><li>Linux</li><li>Appium</li><li>WebdriverIO</li><li>BrowserStack</li><li>Xcode</li><li>Android Studio</li><li>Figma</li></ul></article>
+    </div>
+  </section>
 
-        <div class="grid md:grid-cols-2 gap-16">
-            <div class="space-y-6">
-                <div class="reveal flex items-center gap-4">
-                    <i data-feather="mail" class="w-5 h-5 text-gray-400"></i>
-                    <a href="mailto:brianyoon678@gmail.com" class="text-gray-600 hover:text-dark transition">brianyoon678@gmail.com</a>
-                </div>
-                <div class="reveal flex items-center gap-4">
-                    <i data-feather="phone" class="w-5 h-5 text-gray-400"></i>
-                    <a href="tel:4697894073" class="text-gray-600 hover:text-dark transition">(469) 789-4073</a>
-                </div>
-                <div class="reveal flex items-center gap-4">
-                    <i data-feather="linkedin" class="w-5 h-5 text-gray-400"></i>
-                    <a href="https://www.linkedin.com/in/brianyoon678" target="_blank" class="text-gray-600 hover:text-dark transition">linkedin.com/in/brianyoon678</a>
-                </div>
-                <div class="reveal flex items-center gap-4">
-                    <i data-feather="github" class="w-5 h-5 text-gray-400"></i>
-                    <a href="https://github.com/brianyoon678" target="_blank" class="text-gray-600 hover:text-dark transition">github.com/brianyoon678</a>
-                </div>
-                <div class="reveal flex items-center gap-4">
-                    <i data-feather="map-pin" class="w-5 h-5 text-gray-400"></i>
-                    <span class="text-gray-600">Carrollton, Texas 75007</span>
-                </div>
-            </div>
+  <section id="contact" class="entry">
+    <span class="node" aria-hidden="true"></span>
+    <div class="head reveal">
+      <h2>Get in touch</h2>
+      <p class="lead"><a href="mailto:brianyoon678@gmail.com">brianyoon678@gmail.com</a></p>
+      <button type="button" class="btn small" id="copy">Copy email</button>
+    </div>
+    <form id="contact-form" class="card reveal">
+      <label>Name<input type="text" name="name" autocomplete="name" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Message<textarea name="message" rows="4" required></textarea></label>
+      <button type="submit" class="btn primary">Send message</button>
+      <p id="form-status" role="status"></p>
+    </form>
+  </section>
+</div>
+</main>
+<footer class="wrap"><p>© <span id="year">2026</span> Brian Yoon · Dallas–Fort Worth, Texas</p><a href="#hero">Back to top ↑</a></footer>
 
-            <form id="contact-form" class="space-y-4">
-                <div class="reveal">
-                    <input type="text" id="name" name="name" placeholder="Name" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-dark focus:border-transparent transition">
-                </div>
-                <div class="reveal">
-                    <input type="email" id="email" name="email" placeholder="Email" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-dark focus:border-transparent transition">
-                </div>
-                <div class="reveal">
-                    <textarea id="message" name="message" rows="4" placeholder="Message" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-dark focus:border-transparent transition resize-none"></textarea>
-                </div>
-                <div class="reveal">
-                    <button type="submit" class="bg-dark hover:bg-gray-800 text-white px-6 py-3 rounded-lg text-sm font-medium transition w-full">Send Message</button>
-                </div>
-            </form>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="border-t border-gray-100 py-10 px-6">
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-            <p class="text-sm text-gray-400">&copy; 2025 Brian Yoon</p>
-            <div class="flex gap-5">
-                <a href="https://github.com/brianyoon678" target="_blank" class="text-gray-400 hover:text-dark transition">
-                    <i data-feather="github" class="w-4 h-4"></i>
-                </a>
-                <a href="https://www.linkedin.com/in/brianyoon678" target="_blank" class="text-gray-400 hover:text-dark transition">
-                    <i data-feather="linkedin" class="w-4 h-4"></i>
-                </a>
-                <a href="mailto:brianyoon678@gmail.com" class="text-gray-400 hover:text-dark transition">
-                    <i data-feather="mail" class="w-4 h-4"></i>
-                </a>
-            </div>
-        </div>
-    </footer>
-
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
-    <script type="text/javascript">
-        (function () {
-            emailjs.init("2jI16tkAwYX-ardCn");
-        })();
-    </script>
-    <script src="assets/js/main.js"></script>
+<dialog id="lightbox" aria-label="Screenshot viewer">
+  <button type="button" class="btn small close" aria-label="Close">✕</button>
+  <img alt=""><p></p>
+  <div><button type="button" class="btn small" data-step="-1">← Previous</button> <button type="button" class="btn small" data-step="1">Next →</button></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js" defer></script>
+<script src="assets/js/main.js" defer></script>
 </body>
-
 </html>

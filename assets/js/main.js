@@ -1,220 +1,120 @@
-feather.replace();
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const motion = document.documentElement.classList.contains('motion');
 
-document.addEventListener('DOMContentLoaded', function () {
-
-    // ── Side navigation ──
-    const sections = [
-        { id: 'hero', label: 'Home' },
-        { id: 'skills', label: 'Education' },
-        { id: 'experience', label: 'Experience' },
-        { id: 'projects', label: 'Projects' },
-        { id: 'contact', label: 'Contact' }
-    ];
-
-    const sideNav = document.getElementById('side-nav');
-    const dots = [];
-
-    sections.forEach(s => {
-        const a = document.createElement('a');
-        a.href = '#' + s.id;
-        a.className = 'side-dot';
-
-        const label = document.createElement('span');
-        label.className = 'label';
-        label.textContent = s.label;
-
-        const dot = document.createElement('span');
-        dot.className = 'dot';
-
-        a.appendChild(label);
-        a.appendChild(dot);
-        sideNav.appendChild(a);
-
-        a.addEventListener('click', function (e) {
-            e.preventDefault();
-            const el = document.getElementById(s.id);
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-        });
-
-        dots.push({ el: a, dot, label, id: s.id });
+// Type the component line by line; each finished line adds its piece to the phone
+function writeComponent() {
+    const lines = $$('.code li').map(li => {
+        const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
+        const parts = [];
+        while (walker.nextNode()) parts.push({ node: walker.currentNode, text: walker.currentNode.textContent });
+        parts.forEach(p => { p.node.textContent = ''; });
+        return { li, parts, length: parts.reduce((n, p) => n + p.text.length, 0) };
     });
+    let i = 0, typed = 0;
+    (function tick() {
+        const line = lines[i];
+        if (!line) return;
+        line.li.classList.add('typing');
+        typed += 2;
+        let left = typed;
+        line.parts.forEach(p => { p.node.textContent = p.text.slice(0, Math.max(0, left)); left -= p.text.length; });
+        if (typed < line.length) return setTimeout(tick, 22);
+        line.li.classList.remove('typing');
+        const show = line.li.dataset.show;
+        if (show) $(`[data-el="${show}"]`).classList.add('in');
+        i++;
+        typed = 0;
+        setTimeout(tick, show ? 180 : 60);
+    })();
+}
 
-    // ── Continuous scroll-based fade ──
-    const reveals = document.querySelectorAll('.reveal');
-    const screenshots = document.querySelector('.screenshot-carousel');
-    const boldEls = document.querySelectorAll('.reveal strong');
-    const topFade = 180;
-    const bottomFade = 150;
-    const darkR = 31, darkG = 41, darkB = 55;
-    const blueR = 69, blueG = 205, blueB = 255;
-    let ticking = false;
-    let colorSettling = false;
+function countUp(el) {
+    const target = Number(el.dataset.count), start = performance.now();
+    (function frame(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / 1400));
+        el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+        if (t < 1) requestAnimationFrame(frame);
+    })(start);
+}
 
-    function updateReveals() {
-        const vh = window.innerHeight;
+if (motion) {
+    writeComponent();
 
-        // Text elements: opacity + scale
-        for (let i = 0; i < reveals.length; i++) {
-            const el = reveals[i];
-            const rect = el.getBoundingClientRect();
-            const center = rect.top + rect.height * 0.5;
-
-            let t;
-            if (center < 0 || center > vh) {
-                t = 0;
-            } else if (center < topFade) {
-                t = center / topFade;
-            } else if (center > vh - bottomFade) {
-                t = (vh - center) / bottomFade;
-            } else {
-                t = 1;
-            }
-
-            t = Math.max(0, Math.min(1, t));
-            const scale = 0.97 + t * 0.03;
-            el.style.opacity = t;
-            el.style.transform = 'scale(' + scale + ')';
-        }
-
-        // Bold words: blue glimpse at center
-        const mid = vh / 2;
-        const peakWidth = 250;
-        for (let i = 0; i < boldEls.length; i++) {
-            const el = boldEls[i];
-            const rect = el.getBoundingClientRect();
-            const center = rect.top + rect.height * 0.5;
-            const dist = Math.abs(center - mid);
-
-            const target = Math.max(0, 1 - dist / peakWidth);
-            const prev = el._colorT || 0;
-            const t = prev + (target - prev) * 0.15;
-            el._colorT = t;
-
-            const r = Math.round(darkR + (blueR - darkR) * t);
-            const g = Math.round(darkG + (blueG - darkG) * t);
-            const b = Math.round(darkB + (blueB - darkB) * t);
-            el.style.color = 'rgb(' + r + ',' + g + ',' + b + ')';
-            if (Math.abs(target - t) > 0.01) colorSettling = true;
-        }
-
-        if (colorSettling) {
-            colorSettling = false;
-            requestAnimationFrame(updateReveals);
-        }
-
-        // UT Austin overlay
-        const utOverlay = document.getElementById('ut-overlay');
-        const utSection = document.getElementById('skills');
-        if (utOverlay && utSection) {
-            const sRect = utSection.getBoundingClientRect();
-            const sCenter = sRect.top + sRect.height * 0.5;
-            const dist = Math.abs(sCenter - vh / 2);
-            const maxDist = vh / 2 + sRect.height / 2;
-            const t = Math.min(1, dist / maxDist);
-            utOverlay.style.opacity = 0.65 + t * 0.25;
-        }
-
-        // Screenshots: gradient mask
-        if (screenshots) {
-            const rect = screenshots.getBoundingClientRect();
-            const h = rect.height || 1;
-
-            if (rect.bottom <= 0 || rect.top >= vh) {
-                screenshots.style.opacity = '0';
-                screenshots.style.maskImage = '';
-                screenshots.style.webkitMaskImage = '';
-            } else {
-                screenshots.style.opacity = '1';
-
-                const topAlpha = rect.top >= topFade ? 1 : Math.max(0, rect.top / topFade);
-                const bottomAlpha = rect.bottom <= vh - bottomFade ? 1 : Math.max(0, (vh - rect.bottom) / bottomFade);
-
-                if (topAlpha >= 0.99 && bottomAlpha >= 0.99) {
-                    screenshots.style.maskImage = '';
-                    screenshots.style.webkitMaskImage = '';
-                } else {
-                    const topEnd = topAlpha < 1 ? Math.min(100, (topFade - rect.top) / h * 100) : 0;
-                    const bottomStart = bottomAlpha < 1 ? Math.max(0, (vh - bottomFade - rect.top) / h * 100) : 100;
-
-                    let mask;
-                    if (topEnd >= bottomStart) {
-                        mask = 'linear-gradient(to bottom,rgba(0,0,0,' + topAlpha + '),rgba(0,0,0,' + bottomAlpha + '))';
-                    } else {
-                        mask = 'linear-gradient(to bottom,rgba(0,0,0,' + topAlpha + ') 0%,rgba(0,0,0,1) ' + topEnd + '%,rgba(0,0,0,1) ' + bottomStart + '%,rgba(0,0,0,' + bottomAlpha + ') 100%)';
-                    }
-                    screenshots.style.maskImage = mask;
-                    screenshots.style.webkitMaskImage = mask;
-                }
-            }
-        }
-
-        // ── Side nav: active section stays highlighted while you're in it ──
-        // Find which section the user is currently inside
-        let activeIdx = 0;
-        for (let i = dots.length - 1; i >= 0; i--) {
-            const sec = document.getElementById(dots[i].id);
-            if (!sec) continue;
-            if (sec.getBoundingClientRect().top <= vh * 0.4) {
-                activeIdx = i;
-                break;
-            }
-        }
-
-        for (let i = 0; i < dots.length; i++) {
-            const target = i === activeIdx ? 1 : 0;
-
-            const prev = dots[i]._t || 0;
-            const smooth = prev + (target - prev) * 0.1;
-            dots[i]._t = smooth;
-
-            // Dot: 5px → 12px
-            const size = 5 + smooth * 7;
-            dots[i].dot.style.width = size + 'px';
-            dots[i].dot.style.height = size + 'px';
-
-            // Dot color: gray → theme blue
-            const dr = Math.round(209 + (69 - 209) * smooth);
-            const dg = Math.round(213 + (205 - 213) * smooth);
-            const db = Math.round(219 + (255 - 219) * smooth);
-            dots[i].dot.style.background = 'rgb(' + dr + ',' + dg + ',' + db + ')';
-
-            // Label: 0.55rem → 0.85rem, light → bold dark
-            const fs = 0.55 + smooth * 0.3;
-            const fw = Math.round(400 + smooth * 300);
-            const labelAlpha = 0.3 + smooth * 0.7;
-            dots[i].label.style.fontSize = fs + 'rem';
-            dots[i].label.style.fontWeight = fw;
-            dots[i].label.style.color = 'rgba(17,17,17,' + labelAlpha + ')';
-
-            if (Math.abs(target - smooth) > 0.01) colorSettling = true;
-        }
-
-        ticking = false;
-    }
-
-    function onScroll() {
-        if (!ticking) {
-            requestAnimationFrame(updateReveals);
-            ticking = true;
-        }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', updateReveals, { passive: true });
-    updateReveals();
-
-    // ── Contact form ──
-    const form = document.getElementById('contact-form');
-    if (form) {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            emailjs.sendForm('service_gs9hiab', 'template_zl0apgj', form)
-                .then(() => {
-                    alert('Message sent successfully!');
-                    form.reset();
-                }, (err) => {
-                    alert('Failed to send message: ' + JSON.stringify(err));
-                });
+    const seen = new IntersectionObserver(entries => {
+        entries.filter(e => e.isIntersecting).forEach((e, i) => {
+            e.target.style.transitionDelay = i * 90 + 'ms';
+            e.target.classList.add('in');
+            e.target.querySelectorAll('[data-count]').forEach(countUp);
+            seen.unobserve(e.target);
         });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    $$('.reveal').forEach(el => seen.observe(el));
+}
+
+// The career line fills as you scroll, lighting each stop it reaches
+const rail = $('.rail i'), timeline = $('.timeline'), entries = $$('.entry');
+const links = $$('nav a');
+function onScroll() {
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const reach = atEnd ? innerHeight : innerHeight * 0.65;
+    const box = timeline.getBoundingClientRect();
+    if (motion) {
+        rail.style.transform = `scaleY(${Math.min(1, Math.max(0, (reach - box.top) / box.height))})`;
+        entries.forEach(entry => entry.classList.toggle('lit', entry.querySelector('.node').getBoundingClientRect().top < reach));
     }
+    let current;
+    links.forEach(a => { if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) current = a; });
+    links.forEach(a => a === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+onScroll();
+
+// Screenshots: arrows and a full-size viewer
+const strip = $('.shots ul');
+$$('[data-scroll]').forEach(b => b.addEventListener('click', () =>
+    strip.scrollBy({ left: Number(b.dataset.scroll) * strip.clientWidth * 0.8 })));
+if (motion) strip.style.scrollBehavior = 'smooth';
+
+const box = $('#lightbox'), shots = $$('.shots li button');
+let index = 0;
+function show(i) {
+    index = (i + shots.length) % shots.length;
+    const img = box.querySelector('img');
+    img.src = shots[index].querySelector('img').src;
+    img.alt = shots[index].dataset.label;
+    box.querySelector('p').textContent = shots[index].dataset.label;
+}
+shots.forEach((b, i) => b.addEventListener('click', () => { show(i); box.showModal(); }));
+box.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => show(index + Number(b.dataset.step))));
+box.querySelector('.close').addEventListener('click', () => box.close());
+box.addEventListener('click', e => { if (e.target === box) box.close(); });
+box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
 });
+
+$('#copy').addEventListener('click', e => {
+    const button = e.currentTarget;
+    const failed = () => { button.textContent = 'Select the address above to copy'; };
+    if (!navigator.clipboard) return failed();
+    navigator.clipboard.writeText('brianyoon678@gmail.com').then(() => { button.textContent = 'Copied'; }, failed);
+});
+
+const form = $('#contact-form'), statusLine = $('#form-status');
+form.addEventListener('submit', e => {
+    e.preventDefault();
+    const fallback = 'The message didn’t send. Please email brianyoon678@gmail.com instead.';
+    if (!window.emailjs) { statusLine.textContent = fallback; return; }
+    const send = form.querySelector('[type=submit]');
+    send.disabled = true;
+    statusLine.textContent = 'Sending…';
+    emailjs.init('2jI16tkAwYX-ardCn');
+    emailjs.sendForm('service_gs9hiab', 'template_zl0apgj', form)
+        .then(() => { form.reset(); statusLine.textContent = 'Thanks, your message was sent.'; },
+              () => { statusLine.textContent = fallback; })
+        .finally(() => { send.disabled = false; });
+});
+
+$('#year').textContent = new Date().getFullYear();
