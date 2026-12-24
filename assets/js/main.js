@@ -188,16 +188,31 @@ if (motion) {
 
 // Mark the section being read, and colour the top bar for it
 const links = $$('nav a');
+let heading; // where a header link is taking us, so the bar doesn't flash through every colour on the way
 function onScroll() {
-    const under = $$('main > section').filter(s => s.getBoundingClientRect().top < 64 + innerHeight * 0.2).pop();
+    const under = heading || $$('main > section').filter(s => s.getBoundingClientRect().top < 64 + innerHeight * 0.2).pop();
     $('.top').dataset.at = under ? under.id : 'hero';
     $('.top').style.setProperty('--read', Math.min(1, scrollY / (document.documentElement.scrollHeight - innerHeight)).toFixed(3));
     let current;
     links.forEach(a => { if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) current = a; });
+    if (heading) current = links.find(a => a.hash === '#' + heading.id);
     if (under && under.id === 'earlier') current = links.find(a => a.hash === '#experience');
     links.forEach(a => a === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
-addEventListener('scroll', onScroll, { passive: true });
+let arrival;
+const release = () => { if (heading) { heading = null; onScroll(); } };
+$$('.top a[href^="#"]').forEach(a => a.addEventListener('click', () => {
+    heading = $(a.hash);
+    if (!heading?.matches('main > section')) heading = null;
+    clearTimeout(arrival);
+    arrival = setTimeout(release, 250); // if nothing scrolls
+    onScroll();
+}));
+addEventListener('scroll', () => {
+    if (heading) { clearTimeout(arrival); arrival = setTimeout(release, 150); }
+    onScroll();
+}, { passive: true });
+['wheel', 'touchstart'].forEach(name => addEventListener(name, release, { passive: true }));
 onScroll();
 
 // Screenshot viewer

@@ -2,7 +2,7 @@
 @font-face{font-family:"JetBrains Mono";src:url("../fonts/jetbrains-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
 :root{--bg:#f7f8fb;--surface:#fff;--text:#111827;--muted:#4b5565;--line:#e3e7ef;--accent:#2f55e6;--accent-soft:#eaeefe;--ok:#12805c;--shadow:0 1px 2px #1118270d,0 14px 36px #11182712}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:5rem;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:4rem;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Inter,system-ui,sans-serif}
 img{display:block;max-width:100%;height:auto}
 a{color:var(--accent);text-underline-offset:3px}
@@ -267,7 +267,6 @@ section h2{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1.02;text-wrap:balan
 
 /* ---------- BSN Pocket: team athletics, navy and red ---------- */
 .bsn{background:#0c1630 repeating-linear-gradient(115deg,#ffffff06 0 90px,transparent 90px 180px);color:#f2f5ff;--line:#ffffff1f}
-.bsn::before{content:"";position:absolute;left:0;top:0;height:8px;width:100%;background:linear-gradient(90deg,#e0243a 0 62%,#fff 62% 64%,#e0243a 64%)}
 .bsn>.wrap{display:grid;grid-template-columns:minmax(0,23rem) minmax(0,1fr);gap:2.5rem;align-items:center}
 .bsn .kicker{color:#ff7385}
 .bsn h2,.court h2{font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
@@ -551,17 +550,17 @@ html{scroll-padding-top:4rem}
 .land h1{text-wrap:balance}
 
 /* ---------- the top bar takes a colour that stands out against the section below it ---------- */
-.top{--bar:#f6f7ff;--ink:#10132a;--pop:#4338ca;--on-pop:#fff;background:var(--bar);border-bottom-color:transparent;box-shadow:0 8px 24px #0000002e;transition:background .45s ease,box-shadow .45s}
+.top{--bar:#f6f7ff;--ink:#10132a;--pop:#4338ca;--on-pop:#fff;background:var(--bar);border-bottom-color:transparent;box-shadow:0 8px 24px #0000002e}
 .top[data-at=education]{--bar:#2a1a12;--ink:#fff4e6;--pop:#ffab5e;--on-pop:#2a1a12}
 .top[data-at=skills]{--bar:#14213d;--ink:#f4f1ea;--pop:#ffd166;--on-pop:#14213d}
 .top[data-at=experience]{--bar:#ffffff;--ink:#0c1630;--pop:#c8102e;--on-pop:#fff}
 .top[data-at=sportship]{--bar:#f1eeff;--ink:#1b1240;--pop:#5b34d6;--on-pop:#fff}
 .top[data-at=earlier]{--bar:#123c3a;--ink:#effaf7;--pop:#ffd6a5;--on-pop:#123c3a}
 .top[data-at=contact]{--bar:#fff3dd;--ink:#2a1248;--pop:#a32c62;--on-pop:#fff}
-.top .brand,.top nav a{color:var(--ink);transition:color .45s}
+.top .brand,.top nav a{color:var(--ink)}
 .top nav a{opacity:.78;border-bottom:2px solid transparent}
 .top nav a:hover,.top nav a[aria-current]{opacity:1;color:var(--pop);border-bottom-color:var(--pop)}
-.top .btn{background:var(--pop);border-color:var(--pop);color:var(--on-pop);transition:background .45s,color .45s,transform .2s}
+.top .btn{background:var(--pop);border-color:var(--pop);color:var(--on-pop);transition:transform .2s}
 .top::after{background:var(--pop);height:4px;bottom:-2px}
 
 /* ---------- narrow screens ---------- */

@@ -1,6 +1,6 @@
 /* The UT campus, alive. Everything is drawn on one 520x216 pixel grid:
-   the campus builds itself block by block, then loops through a day, a sunset and a
-   night when the Tower lights up burnt orange under fireworks.
+   the Tower stands in daylight, the sun goes down, the Tower lights up burnt orange
+   and the fireworks start. Scroll away and back to see it again.
    Without motion or script the still SVG scene underneath is what shows. */
 (() => {
   const section = document.querySelector('#education');
@@ -20,7 +20,6 @@
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const order = windows.map(() => rnd());
   const stars = Array.from({ length: 90 }, () => [rnd() * W | 0, rnd() * 140 | 0, rnd() * 6.3, rnd() < .12]);
-  const tiles = [];   // the blocks the campus is built from
   const tints = {};
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -40,24 +39,6 @@
     x.globalCompositeOperation = 'source-atop';
     x.globalAlpha = amount; x.fillStyle = colour; x.fillRect(0, 0, c.width, c.height);
     return c;
-  }
-
-  function cutTiles() {
-    const c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.drawImage(art.campus, 0, 0);
-    const size = 8;
-    for (let ty = 0; ty < H; ty += size) {
-      for (let tx = 0; tx < W; tx += size) {
-        let data;
-        try { data = x.getImageData(tx, ty, size, size).data; } catch (e) { data = null; }
-        if (data && !data.some((v, i) => i % 4 === 3 && v)) continue;
-        // lowest blocks land first; the tower arrives last, from the middle outwards
-        const delay = (H - ty) / H * 1.7 + Math.abs(tx - TOWER) / W * .35 + rnd() * .18;
-        tiles.push({ x: tx, y: ty, delay });
-      }
-    }
   }
 
   /* ---- things that live in the scene ---- */
@@ -109,18 +90,6 @@
     }
     g.globalAlpha = 1;
   }
-  // the flags over the entrance
-  function flag(x, t, dim) {
-    g.globalAlpha = 1 - dim * .35;
-    dot(x, 112, 1, 20, '#d9d2c5'); dot(x, 111, 1, 1, '#f2b441');
-    for (let i = 0; i < 13; i++) {
-      const wave = Math.round(Math.sin(t * 6 - i * .7) * Math.min(2, i / 3));
-      dot(x + 1 + i, 113 + wave, 1, 8, i % 5 === 4 ? '#9a4600' : '#bf5700');
-      dot(x + 1 + i, 116 + wave, 1, 2, '#ffffff');
-    }
-    g.globalAlpha = 1;
-  }
-
   /* ---- fireworks ---- */
   let sparks = [], rockets = [], nextRocket = 0;
   const colours = ['#ff8a1f', '#ffc46b', '#ffffff', '#bf5700', '#ffe08a'];
@@ -155,16 +124,13 @@
     });
   }
 
-  /* ---- the loop: build, day, sunset, night, sunrise ---- */
-  const BUILD = 2.4, CYCLE = 24;
-  let clock = 0, life = 0, last = 0, raf = 0, seen = false, ready = false;
+  /* ---- the show: day, sunset, night, fireworks ---- */
+  let clock = 0, life = 0, last = 0, raf = 0, seen = false, arrived = false, ready = false;
 
   function draw(dt) {
-    const built = clock >= BUILD;
-    const t = built ? (clock - BUILD) % CYCLE : 0;
-    // 0-6 day, 6-9 sunset, 9-20 night, 20-24 sunrise
-    const dusk = steps(Math.min(ramp(t, 5.5, 7.5), 1 - ramp(t, 22, 23.5)));
-    const night = steps(Math.min(ramp(t, 8, 10), 1 - ramp(t, 20, 22)));
+    const t = clock;   // seconds since the visitor arrived
+    const dusk = steps(ramp(t, 1.6, 3.4));
+    const night = steps(ramp(t, 3.4, 5));
 
     section.classList.toggle('after-dark', night > .5);
     g.clearRect(0, 0, W, H);
@@ -183,7 +149,7 @@
       if (s < 1) for (let i = 0; i < 10; i++) { g.globalAlpha = night * (1 - i / 10); dot(300 - s * 120 + i * 3, 16 + s * 50 - i * 1.25, 2, 1, '#fff'); }
       // moon, rising
       g.globalAlpha = night;
-      const my = 40 - 14 * ramp(t, 8, 14);
+      const my = 40 - 14 * ramp(t, 3.4, 9);
       for (let y = -9; y <= 9; y++) {
         const half = Math.round(Math.sqrt(81 - y * y));
         dot(126 - half, my + y, half * 2, 1, '#f6efd2');
@@ -201,67 +167,38 @@
       }
     }
 
-    birds(life, built ? (1 - night) * steps(ramp(clock, BUILD, BUILD + .6)) : 0);
+    birds(life, 1 - night);
 
-    if (night > .5) {
-      if ((nextRocket -= dt) <= 0 && t > 10.5 && t < 18.5) { launch(); if (Math.random() < .35) launch(); nextRocket = .45 + Math.random() * .45; }
+    // fireworks once the Tower is lit: a big opening, then a slower rhythm
+    if (t > 6.4 && (nextRocket -= dt) <= 0) {
+      launch();
+      if (t < 16 && Math.random() < .35) launch();
+      nextRocket = t < 16 ? .45 + Math.random() * .45 : 1.6 + Math.random();
     }
     fireworks(dt);
 
-    if (!built) {
-      for (const tile of tiles) {
-        const p = ramp(clock, tile.delay, tile.delay + .28);
-        if (!p) continue;
-        const drop = Math.round((1 - p) * (1 - p) * -46);
-        g.drawImage(art.campus, tile.x, tile.y, 8, 8, tile.x, tile.y + drop, 8, 8);
-        if (p < 1) { g.globalAlpha = .7 * (1 - p); dot(tile.x, tile.y + drop, 8, 8, '#ffd59a'); g.globalAlpha = 1; }
-      }
-    } else {
-      layer(art.campus);
-      layer(art['campus-night'], night);
-      // windows come on one at a time
-      const on = ramp(t, 9, 14) * (t < 21 ? 1 : 0);
-      windows.forEach(([x, y, w, h], i) => {
-        if (order[i] >= on) return;
-        dot(x, y, w, h, '#ffd36b'); dot(x, y + (h >> 1), w, 1, '#b9782a');
-      });
-      // the tower lights from the ground up
-      const up = ramp(t, 9.4, 11);
-      if (up > 0 && night > 0) {
-        const from = Math.round(135 - up * 117);
-        g.globalAlpha = night;
-        g.drawImage(art['tower-lit'], 0, from, W, 135 - from, 0, from, W, 135 - from);
-        g.globalAlpha = 1;
-        // glints around the lit stone
-        for (let i = 0; i < 12; i++) {
-          if (Math.sin(life * 4 + i * 1.9) < .7) continue;
-          const x = TOWER + (i % 2 ? 1 : -1) * (16 + (i * 7) % 14), y = 26 + (i * 23) % 96;
-          if (y < from) continue;
-          dot(x - 2, y, 5, 1, '#ffd36b'); dot(x, y - 2, 1, 5, '#ffd36b'); dot(x, y, 1, 1, '#ffffff');
-        }
-        // beams sweeping the sky
-        for (const dir of [-1, 1]) {
-          const lean = dir * (.35 + .3 * Math.sin(life * 1.1 + dir));
-          for (let y = 18; y >= 0; y--) {
-            g.globalAlpha = night * up * (.25 + y / 30);
-            const x = Math.round(TOWER + dir * 6 + (18 - y) * lean * 4 - 2), wide = 4 + Math.round((18 - y) / 2);
-            for (let i = (x + y) & 1; i < wide; i += 2) dot(x + i, y, 1, 1, '#ffd59a');
-          }
-        }
-        g.globalAlpha = 1;
-      }
-      const arrive = steps(ramp(clock, BUILD, BUILD + .5));
-      if (arrive > 0) {
-        flag(92, life, night); flag(281, life + 1.3, night);
-        longhorn(life, night);
-        walkers.forEach(w => walker(w, life, night));
-      }
+    layer(art.campus);
+    layer(art['campus-night'], night);
+    // windows come on one at a time
+    const on = ramp(t, 4, 8);
+    windows.forEach(([x, y, w, h], i) => {
+      if (order[i] >= on) return;
+      dot(x, y, w, h, '#ffd36b'); dot(x, y + (h >> 1), w, 1, '#b9782a');
+    });
+    // the Tower lights from the ground up
+    const up = ramp(t, 4.8, 6.4);
+    if (up > 0) {
+      const from = Math.round(135 - up * 117);
+      g.drawImage(art['tower-lit'], 0, from, W, 135 - from, 0, from, W, 135 - from);
     }
+    longhorn(life, night);
+    walkers.forEach(w => walker(w, life, night));
   }
 
   function frame(now) {
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
-    last = now; clock += dt; life += dt;
+    last = now; life += dt;
+    if (arrived) clock += dt;
     draw(dt);
     raf = requestAnimationFrame(frame);
   }
@@ -282,7 +219,6 @@
     img.src = `assets/images/px-${name}.png`;
   }))).then(() => {
     for (const name of ['clouds-far', 'clouds']) tints[name] = { dusk: tint(art[name], '#e8735a', .55), night: tint(art[name], '#10183a', .82) };
-    cutTiles();
     ready = true;
     section.classList.add('alive');
     if (button) button.hidden = false;
@@ -290,9 +226,9 @@
     play();
   }).catch(() => {});
 
+  const restart = () => { clock = 0; sparks = []; rockets = []; nextRocket = 0; };
   button?.addEventListener('click', () => {
-    clock = BUILD + 9.2; sparks = []; rockets = []; nextRocket = 1.2;
-    [120, 190, 265].forEach((x, i) => setTimeout(() => launch(x, 30 + i * 16), 1500 + i * 220));
+    restart();
     if (canvas.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: 'smooth' });
     play();
   });
@@ -305,8 +241,12 @@
   });
 
   new IntersectionObserver(([entry]) => {
-    const visible = entry.isIntersecting && entry.intersectionRatio > .3;
-    if (visible && !seen) { seen = true; play(); }
-    else if (!entry.isIntersecting && seen) { seen = false; pause(); }
-  }, { threshold: [0, .35] }).observe(canvas);
+    seen = entry.isIntersecting;
+    if (entry.intersectionRatio > .6) arrived = true;
+    if (seen) return play();
+    pause();
+    arrived = false;
+    restart();
+    if (ready) draw(0);   // leave it in daylight for next time
+  }, { threshold: [0, .65] }).observe(canvas);
 })();
