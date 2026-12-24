@@ -28,6 +28,7 @@ function build(stage) {
             line.parts.forEach(p => { p.node.textContent = p.text.slice(0, Math.max(0, typed)); typed -= p.text.length; });
             if (line.el) {
                 const done = left >= line.length;
+                if (done && !line.el.classList.contains('in')) spark(line.li, line.el);
                 line.el.classList.toggle('in', done);
             }
             left -= line.length + line.pause;
@@ -85,6 +86,7 @@ $$('[data-tabs]').forEach(section => {
             panels[n].classList.toggle('on', n === current);
         });
         const scene = scenes[current], mine = ++run;
+        wipe(section);
         if (scene && visible) {
             const start = performance.now();
             (function frame(now) {
@@ -153,14 +155,6 @@ if (motion) {
         if (hits[0].isIntersecting) timer = setInterval(() => { if (!hovering && !$('#lightbox').open) turn(front + 1); }, 2800);
     }, { threshold: 0.3 }).observe(carousel);
 }
-
-// Skill groups light up when picked
-const toolbox = $('.toolbox');
-toolbox.querySelectorAll('.legend button').forEach(button => button.addEventListener('click', () => {
-    const picked = button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.group;
-    toolbox.querySelectorAll('.legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.group === picked));
-    toolbox.querySelectorAll('.elements li').forEach(li => li.classList.toggle('dim', !!picked && li.dataset.group !== picked));
-}));
 
 if (motion) {
     $$('.reveal').forEach(el => once(el, 0.15, () => {
@@ -247,3 +241,131 @@ form.addEventListener('submit', e => {
 });
 
 $('#year').textContent = new Date().getFullYear();
+
+// The Tower clock keeps the visitor's own time, and the photo stays centred on the Tower on tall screens
+const scenery = $('.scenery');
+function tick() {
+    const now = new Date(), s = now.getSeconds(), m = now.getMinutes() + s / 60, h = now.getHours() % 12 + m / 60;
+    [['.hour', h * 30], ['.minute', m * 6], ['.second', s * 6]].forEach(([hand, turn]) =>
+        scenery.querySelector(hand).setAttribute('transform', `rotate(${turn})`));
+}
+tick();
+setInterval(tick, 1000);
+const tall = matchMedia('(max-aspect-ratio: 1/1)');
+const frameTower = () => scenery.setAttribute('viewBox', tall.matches ? '300 0 480 933' : '0 0 1400 933');
+tall.addEventListener('change', frameTower);
+frameTower();
+
+// The periodic table: hover, tap or focus an element to see where it was used
+(function () {
+    const toolbox = $('.toolbox'), table = toolbox.querySelector('.table'), items = [...toolbox.querySelectorAll('.elements li')];
+    const card = toolbox.querySelector('.specimen'), formula = toolbox.querySelector('.formula');
+    let shown, taken = false, timer;
+    const inspect = item => {
+        if (item === shown) return;
+        shown = item;
+        items.forEach(li => li.classList.toggle('on', li === item));
+        card.className = 'specimen ' + item.dataset.group;
+        card.querySelector('.symbol').textContent = item.querySelector('b').textContent;
+        card.querySelector('h3').textContent = item.querySelector('span').textContent;
+        const list = card.querySelector('ul'), uses = item.querySelector('template').content.cloneNode(true);
+        if (uses.children.length) list.replaceChildren(uses);
+        else list.innerHTML = '<li class="none">Part of my toolkit.</li>';
+        void card.offsetWidth; // replay the entrance
+        card.classList.add('swap');
+    };
+    const take = item => { taken = true; clearInterval(timer); inspect(item); };
+    items.forEach(item => {
+        const button = item.querySelector('button');
+        button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') take(item); });
+        button.addEventListener('focus', () => take(item));
+        button.addEventListener('click', () => take(item));
+    });
+
+    const buttons = [...toolbox.querySelectorAll('.legend button')];
+    buttons.forEach(button => button.addEventListener('click', () => {
+        const on = button.getAttribute('aria-pressed') !== 'true';
+        buttons.forEach(b => b.setAttribute('aria-pressed', on && b === button));
+        const { group, place } = button.dataset;
+        const match = li => !on || (group ? li.dataset.group === group : li.dataset.used.split(' ').includes(place));
+        items.forEach(li => li.classList.toggle('dim', !match(li)));
+        const lit = items.filter(match);
+        formula.textContent = on && place ? `${button.textContent} = ${lit.map(li => li.querySelector('b').textContent).join(' · ')}` : '';
+        if (on) take(lit[0]);
+    }));
+
+    inspect(items[6]);
+    once(table, 0.3, () => {
+        if (!motion) return;
+        setTimeout(() => table.classList.add('settled'), 1600);
+        // Until someone takes over, walk through a few elements to show what the card does
+        const tour = [6, 12, 16, 19, 2, 14];
+        let i = 0;
+        timer = setInterval(() => { if (!taken) inspect(items[tour[++i % tour.length]]); }, 2600);
+    });
+})();
+
+// BSN Pocket: light travels from a finished line of code to the thing it builds
+function spark(line, target) {
+    if (!motion || !line.closest('.bsn') || innerWidth < 1000) return;
+    const from = line.getBoundingClientRect(), to = target.getBoundingClientRect();
+    if (from.bottom < 0 || from.top > innerHeight || !to.width) return;
+    const x0 = from.left + Math.min(from.width * 0.7, 260), y0 = from.top + from.height / 2;
+    const x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
+    const at = (x, y, s) => `translate(${x}px,${y}px) scale(${s})`;
+    const dot = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'spark' }));
+    dot.animate([{ transform: at(x0, y0, 0.4) }, { transform: at((x0 + x1) / 2, Math.min(y0, y1) - 70, 1.3) }, { transform: at(x1, y1, 0.7) }],
+        { duration: 520, easing: 'cubic-bezier(.45,0,.35,1)' }).onfinish = () => {
+        dot.remove();
+        const ring = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'ring' }));
+        ring.style.left = x1 + 'px';
+        ring.style.top = y1 + 'px';
+        ring.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(7)', opacity: 0 }], { duration: 500, easing: 'ease-out' })
+            .onfinish = () => ring.remove();
+    };
+}
+
+function wipe(section) {
+    const stripe = section.querySelector('.wipe');
+    if (!motion || !stripe || !section.classList.contains('arrived')) return;
+    stripe.classList.remove('go');
+    void stripe.offsetWidth;
+    stripe.classList.add('go');
+}
+
+if (motion) {
+    const bsn = $('.bsn');
+    once(bsn.querySelector('.intro'), 0.35, () => { bsn.classList.add('arrived'); wipe(bsn); });
+    bsn.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        bsn.style.setProperty('--tilt-y', ((e.clientX / innerWidth - 0.65) * 26).toFixed(1) + 'deg');
+        bsn.style.setProperty('--tilt-x', ((0.5 - e.clientY / innerHeight) * 10).toFixed(1) + 'deg');
+    });
+}
+
+// Scrolling settles: once it stops with the next section well into view, glide the rest of the way
+if (motion) {
+    const stops = [$('.land'), ...$$('section[id]')].filter((s, i, all) => all.indexOf(s) === i);
+    let timer, last = scrollY, down = true, touching = false;
+    const settle = () => {
+        if (touching || innerWidth < 1000 || $('#lightbox').open || document.activeElement.matches('input, textarea')) return;
+        const head = 64, screen = innerHeight - head;
+        // The section whose top edge is inside the screen is the one arriving (going down) or leaving (going up)
+        const i = stops.findIndex(s => { const top = s.getBoundingClientRect().top - head; return top > 2 && top < screen - 2; });
+        if (i < 1) return;
+        const top = stops[i].getBoundingClientRect().top - head;
+        let target;
+        if (down && top < screen * 0.72) target = stops[i];
+        else if (!down && top > screen * 0.28) target = stops[i - 1];
+        if (target) scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + scrollY - head), behavior: 'smooth' });
+    };
+    addEventListener('scroll', () => {
+        if (scrollY !== last) down = scrollY > last;
+        last = scrollY;
+        clearTimeout(timer);
+        timer = setTimeout(settle, 170);
+    }, { passive: true });
+    // Never fight a finger that is still on the screen
+    addEventListener('touchstart', () => { touching = true; clearTimeout(timer); }, { passive: true });
+    addEventListener('touchend', () => { touching = false; timer = setTimeout(settle, 170); }, { passive: true });
+}
