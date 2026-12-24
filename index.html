@@ -10,118 +10,132 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/images/og.jpg">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add('js')</script>
+<script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion');if(sessionStorage.getItem('seen'))document.documentElement.classList.add('seen')}}catch(e){}</script>
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div id="loader" aria-hidden="true"><p>Brian Yoon</p><b id="count">0</b></div>
+<div id="progress" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"><span></span></div>
 <header class="top">
-  <div class="wrap">
-    <a class="brand" href="#hero">Brian Yoon</a>
-    <nav aria-label="Sections">
-      <a href="#experience">Experience</a>
-      <a href="#sportship">Sportship</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <button id="theme" type="button" aria-label="Switch light or dark theme">◐</button>
-  </div>
+  <a class="brand" href="#hero">BY<i>.</i></a>
+  <nav aria-label="Sections"><a href="#work">BSN</a><a href="#sportship">Sportship</a><a href="#past">Experience</a><a href="#contact">Contact</a></nav>
+  <a class="btn small magnetic" href="assets/docs/Brian%20Yoon%20Resume.pdf" target="_blank" rel="noopener">Resume</a>
 </header>
 <main id="main">
-<section id="hero" class="wrap hero">
-  <div>
+<section id="hero">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="hero-in">
     <p class="now"><span class="dot"></span>Software Engineer at Varsity Brands · BSN SPORTS</p>
-    <h1>I build mobile apps from the first commit to production.</h1>
-    <p class="sub">I’m Brian, a software engineer in the Dallas area. At BSN SPORTS I built the BSN Pocket app from scratch as its only engineer. I also built <a href="https://apps.apple.com/us/app/sportship/id6766784723" target="_blank" rel="noopener">Sportship</a>, which is live on the App Store.</p>
+    <h1 aria-label="Brian Yoon"><span class="line">BRIAN</span><span class="line outline">YOON</span></h1>
+    <p class="tagline">I build mobile apps from the first commit to <em id="scramble">production</em>.</p>
     <p class="actions">
-      <a class="btn primary" href="assets/docs/Brian%20Yoon%20Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
-      <a class="btn" href="https://www.linkedin.com/in/brianyoon678" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn" href="https://github.com/brianyoon678" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn primary magnetic" href="#work">See my work ↓</a>
+      <a class="btn magnetic" href="https://www.linkedin.com/in/brianyoon678" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn magnetic" href="https://github.com/brianyoon678" target="_blank" rel="noopener">GitHub</a>
     </p>
   </div>
-  <figure class="polaroid">
-    <img src="assets/images/profile.webp" alt="Brian Yoon" width="600" height="873">
-  </figure>
+  <figure class="polaroid" id="polaroid"><img src="assets/images/profile.webp" alt="Brian Yoon" width="600" height="873"></figure>
 </section>
 
-<section id="experience" class="wrap">
-  <h2>Experience</h2>
-  <article class="role reveal current">
-  <div class="when">Aug 2026 – Present</div>
-  <div class="what">
-    <h3>Software Engineer <span class="org">Varsity Brands · BSN SPORTS</span></h3>
-    <p class="meta">Farmers Branch, Texas · On-site · Full-time</p><p class="lead">Sole engineer on <strong>BSN Pocket</strong>, a mobile commerce app I built from scratch in React Native and Expo. It brings the existing BSN SPORTS web platform into a native shell with its own navigation, UI and device features.</p>
-    <figure class="arch" aria-label="Architecture: a React Native app and the BSN SPORTS web platform, connected by a two-way WebView bridge">
-      <div><b>Native app</b><span>Navigation · camera · voice</span></div>
-      <div class="bridge"><i aria-hidden="true">⇄</i><span>WebView bridge</span></div>
-      <div><b>BSN SPORTS web</b><span>Catalog · cart · team shops</span></div>
-    </figure>
-    <ul class="points"><li>Architected a two-way WebView bridge that keeps native and web state in step across product navigation, cart changes, sign-in, My Team Shop access and session persistence, and fixed Android-specific navigation failures between WebView and Next.js.</li><li>Built native barcode scanning and voice search that connect physical products and spoken queries to the BSN catalog.</li><li>Created CI/CD quality gates in GitHub Actions: Expo/EAS build automation, linting, artifact handling, and Appium/WebdriverIO smoke tests across iOS and Android versions on BrowserStack.</li><li>Provisioned AWS infrastructure with Terraform and GitHub OIDC: encrypted and versioned S3 storage, least-privilege deploy roles, concurrency controls and production change-request gates.</li></ul><ul class="tags"><li>React Native</li><li>Expo</li><li>WebView</li><li>Next.js</li><li>GitHub Actions</li><li>Appium</li><li>BrowserStack</li><li>Terraform</li><li>AWS</li></ul>
-  </div>
-</article>
-  <div id="sportship"><article class="role reveal ">
-  <div class="when">Sep 2025 – Present</div>
-  <div class="what">
-    <h3>Lead Software Engineer <span class="org">Sportship</span></h3>
-    <p class="meta">A recreational sports app for finding games and teams</p><p><a class="btn small" href="https://apps.apple.com/us/app/sportship/id6766784723" target="_blank" rel="noopener">View on the App Store ↗</a></p><ul class="points"><li>Engineered a trust-weighted peer skill-ranking algorithm in Java 21, using per-sport rolling vote windows and voter accuracy history to produce a manipulation-resistant 7-tier XP system.</li><li>Architected the iOS/Android platform: a React Native/Expo frontend (33 screens, TypeScript) and a Spring Boot REST API (244 endpoints) backed by MongoDB.</li><li>Built two-sided marketplace payments on Stripe Connect with escrow-style holds, host payouts, refundable deposits and signature-verified webhooks.</li><li>Shipped geospatial game discovery, real-time team and direct messaging, content moderation and per-category push notifications.</li></ul><ul class="tags"><li>React Native</li><li>TypeScript</li><li>Java 21</li><li>Spring Boot</li><li>MongoDB</li><li>Stripe Connect</li></ul>
-  </div>
-</article>
-  <div class="gallery reveal">
-    <ul tabindex="0" aria-label="Sportship screenshots"><li><button type="button" data-full="assets/images/sportship/home.webp" data-label="Home" aria-label="Enlarge screenshot: Home"><img src="assets/images/sportship/home.webp" alt="Sportship home screen" width="540" height="1169" loading="lazy"></button><span>Home</span></li><li><button type="button" data-full="assets/images/sportship/map.webp" data-label="Map discovery" aria-label="Enlarge screenshot: Map discovery"><img src="assets/images/sportship/map.webp" alt="Sportship map discovery screen" width="540" height="1169" loading="lazy"></button><span>Map discovery</span></li><li><button type="button" data-full="assets/images/sportship/game.webp" data-label="Games" aria-label="Enlarge screenshot: Games"><img src="assets/images/sportship/game.webp" alt="Sportship games screen" width="540" height="1169" loading="lazy"></button><span>Games</span></li><li><button type="button" data-full="assets/images/sportship/profile.webp" data-label="Profile and ranking" aria-label="Enlarge screenshot: Profile and ranking"><img src="assets/images/sportship/profile.webp" alt="Sportship profile and ranking screen" width="540" height="1169" loading="lazy"></button><span>Profile and ranking</span></li><li><button type="button" data-full="assets/images/sportship/announcements.webp" data-label="Team announcements" aria-label="Enlarge screenshot: Team announcements"><img src="assets/images/sportship/announcements.webp" alt="Sportship team announcements screen" width="540" height="1169" loading="lazy"></button><span>Team announcements</span></li><li><button type="button" data-full="assets/images/sportship/manager.webp" data-label="Manager dashboard" aria-label="Enlarge screenshot: Manager dashboard"><img src="assets/images/sportship/manager.webp" alt="Sportship manager dashboard screen" width="540" height="1169" loading="lazy"></button><span>Manager dashboard</span></li><li><button type="button" data-full="assets/images/sportship/newname.webp" data-label="Player profile" aria-label="Enlarge screenshot: Player profile"><img src="assets/images/sportship/newname.webp" alt="Sportship player profile screen" width="540" height="1169" loading="lazy"></button><span>Player profile</span></li></ul>
-  </div></div>
-  <article class="role reveal ">
-  <div class="when">Sep 2023 – Dec 2025</div>
-  <div class="what">
-    <h3>Full-Stack Software Engineer <span class="org">Radiosity Labs</span></h3>
-    <ul class="points"><li>Developed 100+ interactive mobile features from Figma designs in React Native, improving load speed by 40% and boosting user retention by at least 80%.</li><li>Implemented content filtering with optimized MongoDB queries in Node.js, personalizing across hundreds of user categories.</li><li>Diagnosed and resolved 200+ issues, reducing crash frequency by 25% across iOS and Android.</li><li>Engineered media upload and delivery for video and photo content on AWS S3.</li></ul><ul class="tags"><li>React Native</li><li>Node.js</li><li>MongoDB</li><li>AWS S3</li></ul>
-  </div>
-</article>
-  <article class="role reveal ">
-  <div class="when">Aug 2021 – May 2022</div>
-  <div class="what">
-    <h3>Software Engineer <span class="org">Harry Ransom Museum</span></h3>
-    <ul class="points"><li>Designed a Java storage solution using JDBC and PostgreSQL to manage over 1,000 financial records, improving data processing efficiency by 33% on Linux.</li><li>Reworked queries and access logic, reducing time complexity from O(n²) to O(n).</li><li>Created a JVM-based error diagnosis tool that cut bug resolution time by 42%.</li></ul><ul class="tags"><li>Java</li><li>PostgreSQL</li><li>JDBC</li><li>Linux</li></ul>
-  </div>
-</article>
+<div class="marquee m1" aria-hidden="true"><div><span>React Native</span><i>✦</i><span>TypeScript</span><i>✦</i><span>Expo</span><i>✦</i><span>Java 21</span><i>✦</i><span>Spring Boot</span><i>✦</i><span>MongoDB</span><i>✦</i><span>AWS</span><i>✦</i><span>Terraform</span><i>✦</i><span>React Native</span><i>✦</i><span>TypeScript</span><i>✦</i><span>Expo</span><i>✦</i><span>Java 21</span><i>✦</i><span>Spring Boot</span><i>✦</i><span>MongoDB</span><i>✦</i><span>AWS</span><i>✦</i><span>Terraform</span><i>✦</i></div></div>
+
+<section class="statement wrap">
+  <p id="statement">At BSN SPORTS I built the BSN Pocket app from scratch as its only engineer. On my own time I built Sportship, which is live on the App Store.</p>
 </section>
 
-<section class="wrap" id="projects">
-  <h2>Earlier projects</h2>
-  <div class="cards">
-    <article class="card reveal"><p class="meta">Aug 2024</p><h3>Habit App</h3><p>A full-stack habit tracker with real-time sync and progress visualization.</p><ul class="tags"><li>React Native</li><li>MongoDB</li><li>JavaScript</li></ul></article>
-    <article class="card reveal"><p class="meta">Apr 2022</p><h3>Weather App</h3><p>An Android weather app with live API data and an adaptive interface.</p><ul class="tags"><li>Java</li><li>JavaScript</li><li>Android</li></ul></article>
+<section id="work" class="wrap">
+  <p class="kicker">Aug 2026 – Present · Farmers Branch, Texas</p>
+  <h2 class="big">BSN Pocket</h2>
+  <p class="lead">Software Engineer at Varsity Brands. A React Native and Expo commerce app that brings the BSN SPORTS web platform into a native shell, built from scratch, solo.</p>
+  <div class="story">
+    <div class="stage" aria-hidden="true">
+  <div class="scene on" data-scene="bridge">
+    <div class="node">React Native</div>
+    <div class="wire"><b></b><b></b><b></b><em>cart · auth · session</em></div>
+    <div class="node">BSN web</div>
+  </div>
+  <div class="scene" data-scene="scan"><div class="viewfinder"><div class="barcode"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:5px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i></div><span class="laser"></span></div><p class="chip">✓ Product found</p></div>
+  <div class="scene" data-scene="voice"><div class="wave"><i style="--d:0.0s"></i><i style="--d:0.7s"></i><i style="--d:0.3s"></i><i style="--d:1.0s"></i><i style="--d:0.6s"></i><i style="--d:0.2s"></i><i style="--d:0.9s"></i><i style="--d:0.5s"></i><i style="--d:0.1s"></i><i style="--d:0.8s"></i><i style="--d:0.4s"></i><i style="--d:0.0s"></i><i style="--d:0.7s"></i><i style="--d:0.3s"></i><i style="--d:1.0s"></i><i style="--d:0.6s"></i><i style="--d:0.2s"></i><i style="--d:0.9s"></i><i style="--d:0.5s"></i><i style="--d:0.1s"></i><i style="--d:0.8s"></i><i style="--d:0.4s"></i><i style="--d:0.0s"></i><i style="--d:0.7s"></i></div><p class="chip typed">“team jerseys”</p></div>
+  <div class="scene" data-scene="ship"><ol class="pipe"><li>Lint</li><li>EAS build</li><li>Smoke tests</li><li>Change request</li><li>Deploy</li></ol></div>
+  <span class="note">Illustration</span>
+</div>
+    <div class="steps"><article class="step" data-scene="bridge"><p class="kicker">01 · WebView bridge</p><h3>Native and web, in step</h3><p>Architected a two-way bridge that syncs product navigation, cart changes, sign-in, My Team Shop access and sessions, and fixed Android-specific navigation failures between WebView and Next.js.</p></article><article class="step" data-scene="scan"><p class="kicker">02 · Barcode scanning</p><h3>Point the camera at a product</h3><p>Built native barcode scanning that connects a physical product to the BSN ecommerce catalog.</p></article><article class="step" data-scene="voice"><p class="kicker">03 · Voice search</p><h3>Or just say it</h3><p>Built voice search with speech-recognition APIs, so a spoken query searches the catalog.</p></article><article class="step" data-scene="ship"><p class="kicker">04 · Delivery</p><h3>Every build earns its way out</h3><p>Created GitHub Actions quality gates with Expo/EAS builds, linting and Appium/WebdriverIO smoke tests on BrowserStack, and provisioned AWS with Terraform and GitHub OIDC behind change-request gates.</p></article></div>
   </div>
 </section>
 
-<section id="skills" class="wrap">
-  <h2>Skills</h2>
-  <div class="skills"><div class="skill reveal"><h3>Languages</h3><ul class="tags"><li>TypeScript</li><li>JavaScript</li><li>Java</li><li>Python</li><li>SQL</li><li>HTML/CSS</li></ul></div><div class="skill reveal"><h3>Mobile & web</h3><ul class="tags"><li>React Native</li><li>Expo</li><li>Next.js</li><li>SvelteKit</li><li>Angular</li><li>Tailwind CSS</li></ul></div><div class="skill reveal"><h3>Backend & data</h3><ul class="tags"><li>Spring Boot</li><li>Node.js</li><li>MongoDB</li><li>PostgreSQL</li><li>Stripe Connect</li><li>JDBC</li></ul></div><div class="skill reveal"><h3>Cloud & delivery</h3><ul class="tags"><li>AWS</li><li>Terraform</li><li>GitHub Actions</li><li>Azure Container Apps</li><li>Jenkins</li><li>Linux</li></ul></div><div class="skill reveal"><h3>Testing & tools</h3><ul class="tags"><li>Appium</li><li>WebdriverIO</li><li>BrowserStack</li><li>Xcode</li><li>Android Studio</li><li>Figma</li></ul></div></div>
-  <div class="school reveal">
-    <img src="assets/images/campus.webp" alt="The University of Texas Tower" width="1400" height="933" loading="lazy">
-    <div>
-      <p class="meta">Education</p>
-      <h3>University of Texas at Austin</h3>
-      <p>B.S. Computer Software Engineering</p>
-      <ul class="tags"><li>Embedded Systems</li><li>Algorithms</li><li>Data Structures</li><li>Software Design I & II</li><li>Digital Systems Design</li><li>Data Science</li></ul>
+<section id="sportship">
+  <div class="pin">
+    <div class="wrap sport-head">
+      <div>
+        <p class="kicker">Sep 2025 – Present · Lead Software Engineer</p>
+        <h2 class="big">Sportship</h2>
+      </div>
+      <a class="btn primary magnetic" href="https://apps.apple.com/us/app/sportship/id6766784723" target="_blank" rel="noopener">View on the App Store ↗</a>
+    </div>
+    <div class="track"><ul tabindex="0" aria-label="Sportship screenshots"><li><button type="button" data-full="assets/images/sportship/home.webp" data-label="Home" aria-label="Enlarge screenshot: Home"><img src="assets/images/sportship/home.webp" alt="Sportship home screen" width="540" height="1169"></button><span>Home</span></li><li><button type="button" data-full="assets/images/sportship/map.webp" data-label="Map discovery" aria-label="Enlarge screenshot: Map discovery"><img src="assets/images/sportship/map.webp" alt="Sportship map discovery screen" width="540" height="1169"></button><span>Map discovery</span></li><li><button type="button" data-full="assets/images/sportship/game.webp" data-label="Games" aria-label="Enlarge screenshot: Games"><img src="assets/images/sportship/game.webp" alt="Sportship games screen" width="540" height="1169"></button><span>Games</span></li><li><button type="button" data-full="assets/images/sportship/profile.webp" data-label="Profile and ranking" aria-label="Enlarge screenshot: Profile and ranking"><img src="assets/images/sportship/profile.webp" alt="Sportship profile and ranking screen" width="540" height="1169"></button><span>Profile and ranking</span></li><li><button type="button" data-full="assets/images/sportship/announcements.webp" data-label="Team announcements" aria-label="Enlarge screenshot: Team announcements"><img src="assets/images/sportship/announcements.webp" alt="Sportship team announcements screen" width="540" height="1169"></button><span>Team announcements</span></li><li><button type="button" data-full="assets/images/sportship/manager.webp" data-label="Manager dashboard" aria-label="Enlarge screenshot: Manager dashboard"><img src="assets/images/sportship/manager.webp" alt="Sportship manager dashboard screen" width="540" height="1169"></button><span>Manager dashboard</span></li><li><button type="button" data-full="assets/images/sportship/newname.webp" data-label="Player profile" aria-label="Enlarge screenshot: Player profile"><img src="assets/images/sportship/newname.webp" alt="Sportship player profile screen" width="540" height="1169"></button><span>Player profile</span></li></ul></div>
+  </div>
+  <div class="wrap">
+    <dl class="stats">
+      <div><dt>screens in React Native</dt><dd data-count="33">33</dd></div>
+      <div><dt>REST endpoints in Spring Boot</dt><dd data-count="244">244</dd></div>
+      <div><dt>tier XP ranking system</dt><dd data-count="7">7</dd></div>
+    </dl>
+    <div class="cards">
+      <article class="card"><h3>Fair rankings</h3><p>A trust-weighted peer skill-ranking algorithm in Java 21, using per-sport rolling vote windows and voter accuracy history to resist manipulation.</p></article>
+      <article class="card"><h3>Payments</h3><p>Two-sided marketplace payments on Stripe Connect: escrow-style holds, host payouts, refundable deposits and signature-verified webhooks.</p></article>
+      <article class="card"><h3>Discovery</h3><p>Geospatial game discovery on MongoDB geo queries, with scheduled jobs for lifecycle changes and pre-game reminders.</p></article>
+      <article class="card"><h3>Social</h3><p>Real-time team and direct messaging, user blocking, content moderation and per-category push notifications.</p></article>
     </div>
   </div>
 </section>
 
-<section id="contact" class="wrap contact">
-  <div>
-    <h2>Get in touch</h2>
-    <p>Email is the quickest way to reach me.</p>
-    <p class="email"><a href="mailto:brianyoon678@gmail.com">brianyoon678@gmail.com</a></p>
-    <p><button type="button" class="btn small" id="copy">Copy email</button></p>
-    <p class="meta">Dallas–Fort Worth, Texas</p>
+<section id="past" class="wrap">
+  <h2 class="big">Before that</h2>
+  <div class="stack">
+  <article class="past"><p class="kicker">Sep 2023 – Dec 2025</p><h3>Radiosity Labs</h3><p class="rolename">Full-Stack Software Engineer</p><ul class="points"><li>Developed 100+ interactive mobile features from Figma designs in React Native, improving load speed by 40% and boosting user retention by at least 80%.</li><li>Implemented content filtering with optimized MongoDB queries in Node.js across hundreds of user categories.</li><li>Diagnosed and resolved 200+ issues, reducing crash frequency by 25% across iOS and Android.</li><li>Engineered media upload and delivery for video and photo content on AWS S3.</li></ul><ul class="tags"><li>React Native</li><li>Node.js</li><li>MongoDB</li><li>AWS S3</li></ul></article>
+  <article class="past"><p class="kicker">Aug 2021 – May 2022</p><h3>Harry Ransom Museum</h3><p class="rolename">Software Engineer</p><ul class="points"><li>Designed a Java storage solution using JDBC and PostgreSQL to manage over 1,000 financial records, improving data processing efficiency by 33% on Linux.</li><li>Reworked queries and access logic, reducing time complexity from O(n²) to O(n).</li><li>Created a JVM-based error diagnosis tool that cut bug resolution time by 42%.</li></ul><ul class="tags"><li>Java</li><li>PostgreSQL</li><li>JDBC</li><li>Linux</li></ul></article>
+  <article class="past"><p class="kicker">Apr 2022 · Aug 2024</p><h3>Side builds</h3><p class="rolename">Personal projects</p><ul class="points"><li>Habit App: a full-stack habit tracker with real-time sync and progress visualization, in React Native and MongoDB.</li><li>Weather App: an Android app with live API data and an adaptive interface, in Java and JavaScript.</li></ul><ul class="tags"><li>React Native</li><li>Java</li><li>Android</li></ul></article>
   </div>
-  <form id="contact-form">
+</section>
+
+<section id="skills">
+  <h2 class="big wrap">Toolbox</h2>
+  <div class="marquee m1" aria-hidden="true"><div><span>TypeScript</span><i>✦</i><span>JavaScript</span><i>✦</i><span>Java</span><i>✦</i><span>Python</span><i>✦</i><span>SQL</span><i>✦</i><span>HTML/CSS</span><i>✦</i><span>TypeScript</span><i>✦</i><span>JavaScript</span><i>✦</i><span>Java</span><i>✦</i><span>Python</span><i>✦</i><span>SQL</span><i>✦</i><span>HTML/CSS</span><i>✦</i></div></div>
+  <div class="marquee m2" aria-hidden="true"><div><span>React Native</span><i>✦</i><span>Expo</span><i>✦</i><span>Next.js</span><i>✦</i><span>SvelteKit</span><i>✦</i><span>Angular</span><i>✦</i><span>Tailwind CSS</span><i>✦</i><span>React Native</span><i>✦</i><span>Expo</span><i>✦</i><span>Next.js</span><i>✦</i><span>SvelteKit</span><i>✦</i><span>Angular</span><i>✦</i><span>Tailwind CSS</span><i>✦</i></div></div>
+  <div class="marquee m1" aria-hidden="true"><div><span>Spring Boot</span><i>✦</i><span>Node.js</span><i>✦</i><span>MongoDB</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Stripe Connect</span><i>✦</i><span>JDBC</span><i>✦</i><span>Spring Boot</span><i>✦</i><span>Node.js</span><i>✦</i><span>MongoDB</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Stripe Connect</span><i>✦</i><span>JDBC</span><i>✦</i></div></div>
+  <div class="marquee m2" aria-hidden="true"><div><span>AWS</span><i>✦</i><span>Terraform</span><i>✦</i><span>GitHub Actions</span><i>✦</i><span>Azure Container Apps</span><i>✦</i><span>Jenkins</span><i>✦</i><span>Linux</span><i>✦</i><span>AWS</span><i>✦</i><span>Terraform</span><i>✦</i><span>GitHub Actions</span><i>✦</i><span>Azure Container Apps</span><i>✦</i><span>Jenkins</span><i>✦</i><span>Linux</span><i>✦</i></div></div>
+  <div class="marquee m1" aria-hidden="true"><div><span>Appium</span><i>✦</i><span>WebdriverIO</span><i>✦</i><span>BrowserStack</span><i>✦</i><span>Xcode</span><i>✦</i><span>Android Studio</span><i>✦</i><span>Figma</span><i>✦</i><span>Appium</span><i>✦</i><span>WebdriverIO</span><i>✦</i><span>BrowserStack</span><i>✦</i><span>Xcode</span><i>✦</i><span>Android Studio</span><i>✦</i><span>Figma</span><i>✦</i></div></div>
+  <p class="sr">Languages: TypeScript, JavaScript, Java, Python, SQL, HTML/CSS. Frameworks: React Native, Expo, Next.js, SvelteKit, Angular, Tailwind CSS, Spring Boot, Node.js. Data: MongoDB, PostgreSQL, Stripe Connect, JDBC. Cloud and tools: AWS, Terraform, GitHub Actions, Azure Container Apps, Jenkins, Linux, Appium, WebdriverIO, BrowserStack, Xcode, Android Studio, Figma.</p>
+</section>
+
+<section class="school">
+  <img src="assets/images/campus.webp" alt="The University of Texas Tower" width="1400" height="933">
+  <div class="wrap">
+    <p class="kicker">Education</p>
+    <h2>University of Texas at Austin</h2>
+    <p>B.S. Computer Software Engineering</p>
+    <ul class="tags"><li>Embedded Systems</li><li>Algorithms</li><li>Data Structures</li><li>Software Design I & II</li><li>Digital Systems Design</li><li>Data Science</li></ul>
+  </div>
+</section>
+
+<section id="contact" class="wrap">
+  <h2 class="huge">Let’s talk.</h2>
+  <div class="contact">
+    <div>
+      <p class="email"><a href="mailto:brianyoon678@gmail.com">brianyoon678@gmail.com</a></p>
+      <p><button type="button" class="btn small magnetic" id="copy">Copy email</button></p>
+      <p class="muted">Dallas–Fort Worth, Texas</p>
+    </div>
+    <form id="contact-form">
     <label>Name<input type="text" name="name" autocomplete="name" required></label>
     <label>Email<input type="email" name="email" autocomplete="email" required></label>
     <label>Message<textarea name="message" rows="5" required></textarea></label>
     <button type="submit" class="btn primary">Send message</button>
     <p id="form-status" role="status"></p>
   </form>
+  </div>
 </section>
 </main>
 <footer class="wrap"><p>© <span id="year">2026</span> Brian Yoon</p><a href="#hero">Back to top ↑</a></footer>
@@ -131,6 +145,10 @@
   <div><button type="button" data-step="-1">← Previous</button><button type="button" data-step="1">Next →</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js" defer></script>
+<script src="assets/js/vendor/gsap.min.js" defer></script>
+<script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="assets/js/vendor/SplitText.min.js" defer></script>
+<script src="assets/js/vendor/lenis.min.js" defer></script>
 <script src="assets/js/main.js" defer></script>
 </body>
 </html>
