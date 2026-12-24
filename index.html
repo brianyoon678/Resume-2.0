@@ -19,9 +19,10 @@
   <div class="wrap">
     <a class="brand" href="#hero">Brian Yoon</a>
     <nav aria-label="Sections">
-      <a href="#bsn">BSN Pocket</a>
-      <a href="#sportship">Sportship</a>
+      <a href="#education">Education</a>
+      <a href="#skills">Skills</a>
       <a href="#experience">Experience</a>
+      <a href="#sportship">Sportship</a>
       <a href="#contact">Contact</a>
     </nav>
     <a class="btn small" data-resume href="assets/docs/Brian%20Yoon%20Resume.pdf" target="_blank" rel="noopener">Resume</a>
@@ -29,132 +30,164 @@
 </header>
 
 <main id="main">
-<section id="hero" class="wrap">
-  <div class="intro">
-    <p class="eyebrow">Software Engineer · Varsity Brands / BSN SPORTS</p>
-    <h1>I build mobile apps, from the first commit to the App Store.</h1>
-    <p class="sub">I’m Brian Yoon. I built BSN Pocket from scratch as its only engineer, and Sportship, which is live on iOS.</p>
-    <p class="actions">
-      <a class="btn primary" href="#bsn">View my work</a>
-      <a class="btn" href="https://www.linkedin.com/in/brianyoon678" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn" href="https://github.com/brianyoon678" target="_blank" rel="noopener">GitHub</a>
-    </p>
+<section id="hero" class="screen hero">
+  <div class="wrap">
+    
+    <div class="stage">
+      <div class="window" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span>Portfolio.tsx</span></div>
+        <ol class="code"><li><span class="k">export</span> <span class="k">function</span> <span class="f">Portfolio</span>() {</li><li>  <span class="k">return</span> (</li><li>    <span class="t">&lt;Screen</span><span class="t">&gt;</span></li><li data-show="who">      <span class="t">&lt;Eyebrow</span> <span class="a">role</span>=<span class="s">"engineer"</span> <span class="t">/&gt;</span></li><li>      <span class="t">&lt;Headline</span><span class="t">&gt;</span></li><li data-show="title">        I build mobile apps</li><li>      <span class="t">&lt;/Headline</span><span class="t">&gt;</span></li><li data-show="sub">      <span class="t">&lt;Intro</span> <span class="a">name</span>=<span class="s">"Brian Yoon"</span> <span class="t">/&gt;</span></li><li data-show="cta">      <span class="t">&lt;Actions</span> <span class="t">/&gt;</span></li><li data-show="shots">      <span class="t">&lt;Gallery</span> <span class="a">app</span>=<span class="s">"Sportship"</span> <span class="t">/&gt;</span></li><li>    <span class="t">&lt;/Screen</span><span class="t">&gt;</span></li><li>  );</li><li>}</li></ol>
+      </div>
+      <div class="view"><p class="el eyebrow" data-el="who" data-name="Eyebrow">Software Engineer · Varsity Brands / BSN SPORTS</p><h1 class="el title" data-el="title" data-name="Headline">I build <em>mobile apps</em>, from the first commit to the <em>App Store</em>.</h1><p class="el sub" data-el="sub" data-name="Text">I’m Brian Yoon. I built BSN Pocket from scratch as its only engineer, and Sportship, which is live on iOS.</p><div class="el actions" data-el="cta" data-name="Actions"><a class="btn primary" href="#experience">View my work</a><a class="btn" href="https://www.linkedin.com/in/brianyoon678" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/brianyoon678" target="_blank" rel="noopener">GitHub</a></div><div class="el strip" data-el="shots" data-name="Gallery"><img src="assets/images/sportship/map.webp" alt="" width="540" height="1169"><img src="assets/images/sportship/home.webp" alt="" width="540" height="1169"><img src="assets/images/sportship/game.webp" alt="" width="540" height="1169"></div><span class="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 1.8L9 20z"/></svg><b>Brian</b></span></div>
+    </div>
+  </div>
+  <a class="more" href="#education">Scroll ↓</a>
+</section>
+<section id="education" class="campus">
+  <img src="assets/images/campus.webp" alt="The University of Texas Tower" width="1400" height="933">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">Education</p>
+      <h2>University of Texas at Austin</h2>
+      <p class="role">B.S. Computer Software Engineering</p>
+      <ul class="tags"><li>Embedded Systems</li><li>Algorithms</li><li>Data Structures</li><li>Software Design I &amp; II</li><li>Digital Systems Design</li><li>Data Science</li></ul>
+      <p class="side">Side projects: Habit App, a full-stack habit tracker (React Native, MongoDB), and an Android weather app (Java).</p>
+    </div>
+  </div>
+</section>
+<section id="skills" class="screen">
+  <div class="wrap">
+    <div class="say reveal"><p class="eyebrow">Skills</p><h3>The stack I build with</h3></div>
+    <div class="stage">
+      <div class="window" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span>stack.ts</span></div>
+        <ol class="code"><li><span class="k">export</span> <span class="k">const</span> stack = {</li><li data-show="lang">  languages: [<span class="s">'TypeScript'</span>, <span class="s">'Java'</span>],</li><li data-show="mobile">  mobile: [<span class="s">'React Native'</span>, <span class="s">'Expo'</span>],</li><li data-show="back">  backend: [<span class="s">'Spring Boot'</span>, <span class="s">'Node.js'</span>],</li><li data-show="cloud">  cloud: [<span class="s">'AWS'</span>, <span class="s">'Terraform'</span>],</li><li>};</li></ol>
+      </div>
+      <div class="view toolkit"><div class="el card" data-el="lang" data-name="Languages"><h3>Languages</h3><ul class="tags"><li>TypeScript</li><li>JavaScript</li><li>Java</li><li>Python</li><li>SQL</li><li>HTML/CSS</li></ul></div><div class="el card" data-el="mobile" data-name="Mobile"><h3>Mobile and web</h3><ul class="tags"><li>React Native</li><li>Expo</li><li>Next.js</li><li>SvelteKit</li><li>Angular</li><li>Tailwind CSS</li></ul></div><div class="el card" data-el="back" data-name="Backend"><h3>Backend and data</h3><ul class="tags"><li>Spring Boot</li><li>Node.js</li><li>MongoDB</li><li>PostgreSQL</li><li>Stripe Connect</li><li>JDBC</li></ul></div><div class="el card" data-el="cloud" data-name="Cloud"><h3>Cloud, testing and tools</h3><ul class="tags"><li>AWS</li><li>Terraform</li><li>GitHub Actions</li><li>Azure Container Apps</li><li>Jenkins</li><li>Linux</li><li>Appium</li><li>WebdriverIO</li><li>BrowserStack</li><li>Xcode</li><li>Android Studio</li><li>Figma</li></ul></div><span class="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 1.8L9 20z"/></svg><b>Brian</b></span></div>
+    </div>
+  </div>
+</section>
+<section id="experience" class="chapter">
+  <div class="wrap" id="bsn">
+    <p class="kicker reveal">Experience</p>
+    <p class="eyebrow reveal">Aug 2026 – Present · Farmers Branch, Texas</p>
+    <h2 class="giant reveal">BSN Pocket</h2>
+    <p class="role reveal">Software Engineer, Varsity Brands</p>
+    <p class="lead reveal">A React Native and Expo commerce app that brings the BSN SPORTS web platform into a native shell. I built it from scratch and I’m its only engineer.</p>
+    <p class="note reveal">The code and screens below are illustrations, not the product’s real source or UI.</p>
+  </div>
+</section>
+<section class="screen ">
+  <div class="wrap">
+    <div class="say reveal"><p class="eyebrow">01 · WebView bridge</p><h3>Native and web, in step</h3><p>A two-way bridge keeps product navigation, cart changes, sign-in, My Team Shop access and sessions in step. I also fixed Android-specific navigation failures between WebView and Next.js.</p></div>
+    <div class="stage">
+      <div class="window" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span>useBridge.ts</span></div>
+        <ol class="code"><li><span class="c">// the web page and the app, in step</span></li><li data-show="web"><span class="t">&lt;WebView</span></li><li>  <span class="a">onMessage</span>={({ type, data }) =<span class="t">&gt;</span> {</li><li>    <span class="k">if</span> (type === <span class="s">"cart"</span>) {</li><li data-show="badge">      <span class="f">setBadge</span>(data.count);</li><li>    }</li><li>    <span class="k">if</span> (type === <span class="s">"auth"</span>) {</li><li data-show="auth">      <span class="f">saveSession</span>(data.token);</li><li>    }</li><li>  }}</li><li data-show="ok"><span class="t">/&gt;</span></li></ol>
+      </div>
+      <div class="view" role="img" aria-label="A cart change and a sign-in travel from the web page into the native app"><div class="device"><div class="el shop" data-el="web" data-name="WebView"><b>BSN SPORTS</b><div class="tiles"><i></i><i></i><i></i><i></i></div><span class="addbtn">Add to cart</span></div><div class="el cartb" data-el="badge" data-name="CartBadge">Cart <em>1</em></div><div class="el chip" data-el="auth" data-name="Session">✓ Signed in</div><div class="el toast" data-el="ok" data-name="Bridge">Native and web in sync</div></div><span class="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 1.8L9 20z"/></svg><b>Brian</b></span></div>
+    </div>
+  </div>
+</section>
+<section class="screen flip ">
+  <div class="wrap">
+    <div class="say reveal"><p class="eyebrow">02 · Barcode scanning</p><h3>Point the camera at a product</h3><p>Native camera scanning connects a physical product to the BSN ecommerce catalog.</p></div>
+    <div class="stage">
+      <div class="window" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span>Scanner.tsx</span></div>
+        <ol class="code"><li data-show="cam"><span class="t">&lt;CameraView</span></li><li data-show="frame">  <span class="a">barcodeScannerSettings</span>={types}</li><li data-show="laser">  <span class="a">onBarcodeScanned</span>={({ data }) =<span class="t">&gt;</span> {</li><li>    <span class="k">const</span> product =</li><li data-show="found">      <span class="k">await</span> catalog.<span class="f">find</span>(data);</li><li data-show="open">    router.<span class="f">push</span>(product.url);</li><li>  }}</li><li><span class="t">/&gt;</span></li></ol>
+      </div>
+      <div class="view" role="img" aria-label="A camera scans a barcode and finds the product"><div class="device"><div class="el cam" data-el="cam" data-name="CameraView"><div class="box"><div class="barcode"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:6px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:5px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:6px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:6px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i></div></div></div><div class="el finder" data-el="frame" data-name="Viewfinder"></div><div class="el laser" data-el="laser" data-name="ScanLine"></div><div class="el sheet" data-el="found" data-name="ResultSheet"><b>✓ Product found</b><span>Team jersey</span></div><div class="el sheetbtn" data-el="open" data-name="Button">Open in catalog</div></div><span class="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 1.8L9 20z"/></svg><b>Brian</b></span></div>
+    </div>
+  </div>
+</section>
+<section class="screen ">
+  <div class="wrap">
+    <div class="say reveal"><p class="eyebrow">03 · Voice search</p><h3>Or just say it</h3><p>Speech recognition turns a spoken query into a catalog search.</p></div>
+    <div class="stage">
+      <div class="window" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span>useVoiceSearch.ts</span></div>
+        <ol class="code"><li data-show="mic"><span class="k">const</span> listen = <span class="k">async</span> () =<span class="t">&gt;</span> {</li><li data-show="wave">  <span class="k">await</span> speech.<span class="f">start</span>();</li><li>  speech.<span class="f">onResult</span>(text =<span class="t">&gt;</span> {</li><li data-show="query">    <span class="f">setQuery</span>(text);</li><li data-show="results">    <span class="f">search</span>(text);</li><li>  });</li><li>};</li></ol>
+      </div>
+      <div class="view" role="img" aria-label="A spoken search for team jerseys returns results"><div class="device"><div class="el field" data-el="query" data-name="SearchField"><span>team jerseys</span></div><div class="el grid4" data-el="results" data-name="ResultGrid"><i><svg viewBox="0 0 48 48"><path d="M16 6 6 12l4 9 5-2v23h18V19l5 2 4-9-10-6c-2 4-5 5-8 5s-6-1-8-5Z"/></svg></i><i><svg viewBox="0 0 48 48"><path d="M16 6 6 12l4 9 5-2v23h18V19l5 2 4-9-10-6c-2 4-5 5-8 5s-6-1-8-5Z"/></svg></i><i><svg viewBox="0 0 48 48"><path d="M16 6 6 12l4 9 5-2v23h18V19l5 2 4-9-10-6c-2 4-5 5-8 5s-6-1-8-5Z"/></svg></i><i><svg viewBox="0 0 48 48"><path d="M16 6 6 12l4 9 5-2v23h18V19l5 2 4-9-10-6c-2 4-5 5-8 5s-6-1-8-5Z"/></svg></i></div><div class="el wave" data-el="wave" data-name="Waveform"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i></div><div class="el mic" data-el="mic" data-name="MicButton"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0Z"/></svg></div></div><span class="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 1.8L9 20z"/></svg><b>Brian</b></span></div>
+    </div>
+  </div>
+</section>
+<section class="screen flip ">
+  <div class="wrap">
+    <div class="say reveal"><p class="eyebrow">04 · Delivery</p><h3>Every build earns its way out</h3><p>GitHub Actions gates with Expo/EAS builds and Appium/WebdriverIO smoke tests on BrowserStack, with AWS provisioned through Terraform and GitHub OIDC.</p></div>
+    <div class="stage">
+      <div class="window" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span>release.yml</span></div>
+        <ol class="code"><li data-show="commit">on: push to main</li><li>jobs:</li><li data-show="lint">  lint:   npm run lint</li><li data-show="build">  build:  eas build --platform all</li><li data-show="smoke">  smoke:  wdio run browserstack.conf</li><li data-show="infra">  infra:  terraform apply   # OIDC</li><li data-show="ship">  ship:   release</li></ol>
+      </div>
+      <div class="view" role="img" aria-label="A commit passes lint, build, smoke tests and infrastructure before release"><div class="pipeline"><div class="el job" data-el="commit" data-name="Commit">Commit pushed</div><div class="el job" data-el="lint" data-name="Lint">Lint passed</div><div class="el job" data-el="build" data-name="EASBuild">iOS and Android built</div><div class="el job matrix" data-el="smoke" data-name="DeviceMatrix">Smoke tests on real devices<span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><div class="el job" data-el="infra" data-name="Terraform">AWS provisioned</div><div class="el job final" data-el="ship" data-name="Release">Released</div></div><span class="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 1.8L9 20z"/></svg><b>Brian</b></span></div>
+    </div>
+  </div>
+</section>
+<section id="sportship" class="dark">
+  <div class="chapter">
+    <div class="wrap">
+      <p class="eyebrow reveal">Sep 2025 – Present · Lead Software Engineer</p>
+      <h2 class="giant reveal">Sportship</h2>
+      <p class="lead reveal">A recreational sports app for finding games and teams, on iOS and Android.</p>
+      <p class="reveal"><a class="btn primary" href="https://apps.apple.com/us/app/sportship/id6766784723" target="_blank" rel="noopener">View on the App Store ↗</a></p>
+    </div>
   </div>
 
-  <div class="studio" id="studio">
-    <div class="editor" aria-hidden="true">
-      <div class="tab"><i></i><i></i><i></i><span>Profile.tsx</span></div>
-      <ol class="code">
-        <li><span class="k">export function</span> <span class="f">Profile</span>() {</li>
-        <li>  <span class="k">return</span> (</li>
-        <li>    &lt;<span class="t">Screen</span>&gt;</li>
-        <li data-show="photo">      &lt;<span class="t">Avatar</span> <span class="a">source</span>={brian} /&gt;</li>
-        <li data-show="name">      &lt;<span class="t">Name</span>&gt;<span class="s">Brian Yoon</span>&lt;/<span class="t">Name</span>&gt;</li>
-        <li data-show="role">      &lt;<span class="t">Role</span>&gt;<span class="s">Software Engineer</span>&lt;/<span class="t">Role</span>&gt;</li>
-        <li data-show="p1">      &lt;<span class="t">Project</span> <span class="a">name</span>=<span class="s">"BSN Pocket"</span> /&gt;</li>
-        <li data-show="p2">      &lt;<span class="t">Project</span> <span class="a">name</span>=<span class="s">"Sportship"</span> /&gt;</li>
-        <li data-show="cta">      &lt;<span class="t">Button</span>&gt;<span class="s">Say hello</span>&lt;/<span class="t">Button</span>&gt;</li>
-        <li>    &lt;/<span class="t">Screen</span>&gt;</li>
-        <li>  );</li>
-        <li>}</li>
-      </ol>
-    </div>
-    <div class="phone">
-      <div class="screen">
-        <img data-el="photo" src="assets/images/profile.webp" alt="Brian Yoon" width="600" height="873">
-        <p data-el="name" class="p-name">Brian Yoon</p>
-        <p data-el="role" class="p-role">Software Engineer</p>
-        <p data-el="p1" class="p-card"><b>BSN Pocket</b><span>React Native · Expo</span></p>
-        <p data-el="p2" class="p-card"><b>Sportship</b><span>Live on the App Store</span></p>
-        <a data-el="cta" class="p-btn" href="#contact">Say hello</a>
+  <div class="screen">
+    <div class="wrap compare-wrap">
+      <div class="say reveal"><p class="eyebrow">Design to build</p><h3>From wireframe to the App Store</h3><p>Drag to move between a wireframe of the home screen and the screen that shipped.</p>
+        <dl class="stats"><div><dd data-count="33">33</dd><dt>screens in React Native</dt></div><div><dd data-count="244">244</dd><dt>REST endpoints in Spring Boot</dt></div><div><dd data-count="7">7</dd><dt>tier XP ranking system</dt></div></dl>
       </div>
+      <div class="compare">
+        <div class="device big"><img src="assets/images/sportship/home.webp" alt="Sportship home screen" width="540" height="1169"><div class="wire"><svg viewBox="0 0 540 1169" aria-hidden="true"><rect class="bg" width="540" height="1169"/>
+<rect x="34" y="90" width="222" height="34" class="ink"/><rect x="457" y="82" width="50" height="50" rx="10"/>
+<rect x="34" y="148" width="473" height="171" rx="36"/><rect x="68" y="163" width="194" height="54" rx="14"/><rect x="276" y="163" width="195" height="54" rx="14"/><rect x="68" y="232" width="194" height="54" rx="14"/><rect x="276" y="232" width="195" height="54" rx="14"/>
+<rect x="34" y="354" width="473" height="304" rx="28"/><path d="M34 354 507 658M507 354 34 658"/>
+<rect x="24" y="716" width="110" height="14" class="ink"/><rect x="24" y="737" width="265" height="28" class="ink"/><rect x="396" y="722" width="121" height="42" rx="21"/>
+<rect x="2" y="793" width="413" height="272" rx="20"/><path d="M2 793 415 970M415 793 2 970M2 970H415"/><rect x="34" y="1008" width="330" height="20" class="ink"/><rect x="34" y="1040" width="260" height="20" class="ink"/><rect x="438" y="793" width="110" height="272" rx="20"/>
+<path d="M0 1068H540"/><circle cx="54" cy="1102" r="13" class="ink"/><circle cx="162" cy="1102" r="13"/><circle cx="270" cy="1102" r="13"/><circle cx="378" cy="1102" r="13"/><circle cx="486" cy="1102" r="13"/></svg></div><span class="handle" aria-hidden="true"></span></div>
+        <label>Wireframe<input type="range" min="0" max="100" value="50" aria-label="Show more wireframe or more shipped screen">Shipped</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery">
+    <div class="pinbox">
+    <div class="wrap"><p class="eyebrow reveal">Screens · select one to enlarge</p></div>
+    <div class="board"><ul class="shots" tabindex="0" aria-label="Sportship screenshots"><li style="--i:-3"><button type="button" data-label="Map discovery"><img src="assets/images/sportship/map.webp" alt="Sportship map discovery screen" width="540" height="1169"></button></li><li style="--i:-2"><button type="button" data-label="Games"><img src="assets/images/sportship/game.webp" alt="Sportship games screen" width="540" height="1169"></button></li><li style="--i:-1"><button type="button" data-label="Team announcements"><img src="assets/images/sportship/announcements.webp" alt="Sportship team announcements screen" width="540" height="1169"></button></li><li style="--i:0"><button type="button" data-label="Home"><img src="assets/images/sportship/home.webp" alt="Sportship home screen" width="540" height="1169"></button></li><li style="--i:1"><button type="button" data-label="Profile and ranking"><img src="assets/images/sportship/profile.webp" alt="Sportship profile and ranking screen" width="540" height="1169"></button></li><li style="--i:2"><button type="button" data-label="Manager dashboard"><img src="assets/images/sportship/manager.webp" alt="Sportship manager dashboard screen" width="540" height="1169"></button></li><li style="--i:3"><button type="button" data-label="Player profile"><img src="assets/images/sportship/newname.webp" alt="Sportship player profile screen" width="540" height="1169"></button></li></ul></div>
+    </div>
+  </div>
+
+  <div class="wrap board-wrap">
+    <div class="grid">
+      <article class="card show reveal">
+        <figure class="scene s-rank" role="img" aria-label="An experience bar fills as seven tiers light up from Bronze to All-Star"><div class="tiers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="xp"><i></i></div><div class="ends"><span>Bronze</span><span>All-Star</span></div></figure>
+        <h3>Skill ranking</h3><p>A trust-weighted peer ranking algorithm in Java 21, using per-sport rolling vote windows and voter accuracy history.</p>
+      </article>
+      <article class="card show reveal">
+        <figure class="scene s-pay" role="img" aria-label="A payment moves from the player, is held, then reaches the host"><div class="who">Player</div><div class="who hold">Held</div><div class="who">Host</div><span class="coin">$</span></figure>
+        <h3>Payments</h3><p>Two-sided Stripe Connect payments: escrow-style holds, host payouts, refundable deposits and verified webhooks.</p>
+      </article>
+      <article class="card show reveal">
+        <figure class="scene s-map" role="img" aria-label="Game locations drop onto a map around you"><span class="radius"></span><span class="me"></span><span class="pin p1"></span><span class="pin p2"></span><span class="pin p3"></span><span class="pin p4"></span></figure>
+        <h3>Discovery</h3><p>Geospatial game discovery on MongoDB, with scheduled jobs for lifecycle changes and reminders.</p>
+      </article>
+      <article class="card show reveal">
+        <figure class="scene s-chat" role="img" aria-label="Chat messages arrive one after another"><p>Game at 7 tonight?</p><p class="mine">I’m in</p><p>Need one more setter</p><p class="mine">On my way</p></figure>
+        <h3>Messaging</h3><p>Real-time team and direct messaging, content moderation and push notifications.</p>
+      </article>
     </div>
   </div>
 </section>
 
-<div class="timeline">
-  <div class="rail" aria-hidden="true"><i></i></div>
 
-  <section id="bsn" class="entry">
-    <span class="node" aria-hidden="true"></span>
-    <div class="head reveal">
-      <p class="eyebrow">Aug 2026 – Present · Farmers Branch, Texas</p>
-      <h2>BSN Pocket</h2>
-      <p class="role">Software Engineer, Varsity Brands</p>
-      <p class="lead">A React Native and Expo commerce app that brings the BSN SPORTS web platform into a native shell. I built it from scratch and I’m its only engineer.</p>
-    </div>
 
-    <figure class="arch reveal" aria-label="The React Native app and the BSN SPORTS web platform exchange messages through a two-way WebView bridge">
-      <div class="box"><b>Native app</b><span>Navigation · Camera · Voice</span></div>
-      <div class="link"><i></i><i></i><em>WebView bridge</em></div>
-      <div class="box"><b>BSN SPORTS web</b><span>Catalog · Cart · Team shops</span></div>
-    </figure>
 
-    <div class="grid">
-      <article class="card reveal">
-        <div class="art a-sync" aria-hidden="true"><span></span><span></span><span></span></div>
-        <h3>WebView bridge</h3>
-        <p>Keeps product navigation, cart changes, sign-in, My Team Shop access and sessions in step, and fixed Android-specific navigation failures between WebView and Next.js.</p>
-      </article>
-      <article class="card reveal">
-        <div class="art a-scan" aria-hidden="true"><span></span></div>
-        <h3>Barcode scanning</h3>
-        <p>Native camera scanning that connects a physical product to the BSN ecommerce catalog.</p>
-      </article>
-      <article class="card reveal">
-        <div class="art a-voice" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <h3>Voice search</h3>
-        <p>Speech recognition that turns a spoken query into a catalog search.</p>
-      </article>
-      <article class="card reveal">
-        <div class="art a-ci" aria-hidden="true"><span>Lint</span><span>Build</span><span>Test</span><span>Deploy</span></div>
-        <h3>Delivery pipeline</h3>
-        <p>GitHub Actions gates with Expo/EAS builds and Appium/WebdriverIO smoke tests on BrowserStack, and AWS provisioned with Terraform and GitHub OIDC.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="sportship" class="entry">
-    <span class="node" aria-hidden="true"></span>
-    <div class="head reveal">
-      <p class="eyebrow">Sep 2025 – Present</p>
-      <h2>Sportship</h2>
-      <p class="role">Lead Software Engineer</p>
-      <p class="lead">A recreational sports app for finding games and teams, on iOS and Android.</p>
-      <a class="btn primary" href="https://apps.apple.com/us/app/sportship/id6766784723" target="_blank" rel="noopener">View on the App Store ↗</a>
-    </div>
-
-    <dl class="stats reveal">
-      <div><dd data-count="33">33</dd><dt>screens in React Native</dt></div>
-      <div><dd data-count="244">244</dd><dt>REST endpoints in Spring Boot</dt></div>
-      <div><dd data-count="7">7</dd><dt>tier XP ranking system</dt></div>
-    </dl>
-
-    <div class="shots reveal">
-      <ul tabindex="0" aria-label="Sportship screenshots">
-        <li><button type="button" data-label="Home"><img src="assets/images/sportship/home.webp" alt="Sportship home screen" width="540" height="1169"></button></li>
-        <li><button type="button" data-label="Map discovery"><img src="assets/images/sportship/map.webp" alt="Sportship map screen" width="540" height="1169"></button></li>
-        <li><button type="button" data-label="Games"><img src="assets/images/sportship/game.webp" alt="Sportship games screen" width="540" height="1169"></button></li>
-        <li><button type="button" data-label="Profile and ranking"><img src="assets/images/sportship/profile.webp" alt="Sportship ranking screen" width="540" height="1169"></button></li>
-        <li><button type="button" data-label="Team announcements"><img src="assets/images/sportship/announcements.webp" alt="Sportship announcements screen" width="540" height="1169"></button></li>
-        <li><button type="button" data-label="Manager dashboard"><img src="assets/images/sportship/manager.webp" alt="Sportship manager screen" width="540" height="1169"></button></li>
-        <li><button type="button" data-label="Player profile"><img src="assets/images/sportship/newname.webp" alt="Sportship player screen" width="540" height="1169"></button></li>
-      </ul>
-      <p class="arrows"><button type="button" class="btn small" data-scroll="-1" aria-label="Previous screenshots">←</button><button type="button" class="btn small" data-scroll="1" aria-label="Next screenshots">→</button></p>
-    </div>
-
-    <ul class="points reveal">
-      <li>A trust-weighted peer skill-ranking algorithm in Java 21, using per-sport rolling vote windows and voter accuracy history.</li>
-      <li>Two-sided marketplace payments on Stripe Connect: escrow-style holds, host payouts, refundable deposits and verified webhooks.</li>
-      <li>Geospatial game discovery on MongoDB, with scheduled jobs for lifecycle changes and reminders.</li>
-      <li>Real-time team and direct messaging, content moderation and push notifications.</li>
-    </ul>
-  </section>
-
-  <section id="experience" class="entry">
-    <span class="node" aria-hidden="true"></span>
-    <article class="card job reveal">
-      <p class="eyebrow">Sep 2023 – Dec 2025</p>
+  <section id="earlier" class="entry wrap">
+    <h2 class="giant mid reveal">Earlier roles</h2>
+<article class="card job reveal"><div><p class="eyebrow">Sep 2023 – Dec 2025</p>
       <h2>Radiosity Labs</h2>
       <p class="role">Full-Stack Software Engineer</p>
       <ul class="points">
@@ -162,52 +195,30 @@
         <li>Implemented content filtering with optimized MongoDB queries in Node.js across hundreds of user categories.</li>
         <li>Diagnosed and resolved 200+ issues, reducing crash frequency by 25% across iOS and Android.</li>
         <li>Engineered media upload and delivery for video and photo content on AWS S3.</li>
-      </ul>
-    </article>
-  </section>
-
-  <section class="entry">
-    <span class="node" aria-hidden="true"></span>
-    <article class="card job reveal">
-      <p class="eyebrow">Aug 2021 – May 2022</p>
+      </ul></div><figure class="scene s-upload" role="img" aria-label="Photos and videos upload from a phone to AWS S3"><div class="cloud">AWS S3</div><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><div class="source">Phone</div></figure></article>
+<article class="card job reveal"><div><p class="eyebrow">Aug 2021 – May 2022</p>
       <h2>Harry Ransom Museum</h2>
       <p class="role">Software Engineer</p>
       <ul class="points">
         <li>Designed a Java storage solution using JDBC and PostgreSQL to manage over 1,000 financial records, improving data processing efficiency by 33% on Linux.</li>
         <li>Reworked queries and access logic, reducing time complexity from O(n²) to O(n).</li>
         <li>Created a JVM-based error diagnosis tool that cut bug resolution time by 42%.</li>
-      </ul>
-    </article>
+      </ul></div><figure class="scene s-graph" role="img" aria-label="A chart comparing O of n squared, which climbs steeply, with O of n, which climbs gently">
+        <svg viewBox="0 0 600 220" aria-hidden="true">
+          <path class="axis" d="M40 10V190H590"/>
+          <path class="slow" pathLength="1" d="M40 190C220 185 330 140 400 15"/>
+          <path class="fast" pathLength="1" d="M40 190L570 132"/>
+          <text class="slow-t" x="412" y="28">O(n²) before</text>
+          <text class="fast-t" x="470" y="122">O(n) after</text>
+          <text class="axis-t" x="520" y="212">records</text>
+          <text class="axis-t" x="4" y="14">time</text>
+        </svg>
+      </figure></article>
   </section>
 
-  <section class="entry">
-    <span class="node" aria-hidden="true"></span>
-    <article class="card school reveal">
-      <img src="assets/images/campus.webp" alt="The University of Texas Tower" width="1400" height="933">
-      <div>
-        <p class="eyebrow">Education</p>
-        <h2>University of Texas at Austin</h2>
-        <p class="role">B.S. Computer Software Engineering</p>
-        <ul class="tags"><li>Embedded Systems</li><li>Algorithms</li><li>Data Structures</li><li>Software Design I &amp; II</li><li>Digital Systems Design</li><li>Data Science</li></ul>
-        <p class="side">Side projects: Habit App, a full-stack habit tracker (React Native, MongoDB), and an Android weather app (Java).</p>
-      </div>
-    </article>
-  </section>
-
-  <section class="entry">
-    <span class="node" aria-hidden="true"></span>
-    <div class="head reveal"><h2>Skills</h2></div>
-    <div class="grid skills">
-      <article class="card reveal"><h3>Languages</h3><ul class="tags"><li>TypeScript</li><li>JavaScript</li><li>Java</li><li>Python</li><li>SQL</li><li>HTML/CSS</li></ul></article>
-      <article class="card reveal"><h3>Mobile and web</h3><ul class="tags"><li>React Native</li><li>Expo</li><li>Next.js</li><li>SvelteKit</li><li>Angular</li><li>Tailwind CSS</li></ul></article>
-      <article class="card reveal"><h3>Backend and data</h3><ul class="tags"><li>Spring Boot</li><li>Node.js</li><li>MongoDB</li><li>PostgreSQL</li><li>Stripe Connect</li><li>JDBC</li></ul></article>
-      <article class="card reveal"><h3>Cloud, testing and tools</h3><ul class="tags"><li>AWS</li><li>Terraform</li><li>GitHub Actions</li><li>Azure Container Apps</li><li>Jenkins</li><li>Linux</li><li>Appium</li><li>WebdriverIO</li><li>BrowserStack</li><li>Xcode</li><li>Android Studio</li><li>Figma</li></ul></article>
-    </div>
-  </section>
-
-  <section id="contact" class="entry">
-    <span class="node" aria-hidden="true"></span>
-    <div class="head reveal">
+  <section id="contact" class="entry wrap">
+        <div class="head reveal">
+      <div class="flight scene" aria-hidden="true"><svg class="trail" viewBox="0 0 600 120" preserveAspectRatio="none"><path pathLength="1" d="M0 100C150 110 180 10 300 30S450 110 600 15"/></svg><svg class="plane" viewBox="0 0 24 24"><path d="M2 3 22 12 2 21l3.5-8L15 12 5.5 11Z"/></svg></div>
       <h2>Get in touch</h2>
       <p class="lead"><a href="mailto:brianyoon678@gmail.com">brianyoon678@gmail.com</a></p>
       <button type="button" class="btn small" id="copy">Copy email</button>
@@ -220,7 +231,6 @@
       <p id="form-status" role="status"></p>
     </form>
   </section>
-</div>
 </main>
 <footer class="wrap"><p>© <span id="year">2026</span> Brian Yoon · Dallas–Fort Worth, Texas</p><a href="#hero">Back to top ↑</a></footer>
 
