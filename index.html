@@ -15,53 +15,84 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div id="loader" aria-hidden="true"><p>Brian Yoon</p><b id="count">0</b></div>
+<div id="loader" aria-hidden="true"><pre id="boot"></pre><div class="bar"><i></i></div></div>
 <div id="progress" aria-hidden="true"></div>
 <div id="cursor" aria-hidden="true"><span></span></div>
 <header class="top">
-  <a class="brand" href="#hero">BY<i>.</i></a>
-  <nav aria-label="Sections"><a href="#work">BSN</a><a href="#sportship">Sportship</a><a href="#past">Experience</a><a href="#contact">Contact</a></nav>
-  <a class="btn small magnetic" href="assets/docs/Brian%20Yoon%20Resume.pdf" target="_blank" rel="noopener">Resume</a>
+  <a class="brand" href="#hero">~/brian-yoon<i>_</i></a>
+  <nav aria-label="Sections"><a href="#work">bsn-pocket.tsx</a><a href="#sportship">Sportship.java</a><a href="#past">experience.log</a><a href="#contact">contact.sh</a></nav>
+  <a class="btn small magnetic" href="assets/docs/Brian%20Yoon%20Resume.pdf" target="_blank" rel="noopener">resume.pdf</a>
 </header>
 <main id="main">
 <section id="hero">
   <canvas id="fx" aria-hidden="true"></canvas>
   <div class="hero-in">
     <p class="now"><span class="dot"></span>Software Engineer at Varsity Brands · BSN SPORTS</p>
-    <h1 aria-label="Brian Yoon"><span class="line">BRIAN</span><span class="line outline">YOON</span></h1>
+    <h1>Brian Yoon<span class="caret" aria-hidden="true"></span></h1>
     <p class="tagline">I build mobile apps from the first commit to <em id="scramble">production</em>.</p>
     <p class="actions">
-      <a class="btn primary magnetic" href="#work">See my work ↓</a>
+      <a class="btn primary magnetic" href="#work">./see-my-work</a>
       <a class="btn magnetic" href="https://www.linkedin.com/in/brianyoon678" target="_blank" rel="noopener">LinkedIn</a>
       <a class="btn magnetic" href="https://github.com/brianyoon678" target="_blank" rel="noopener">GitHub</a>
     </p>
   </div>
-  <figure class="polaroid" id="polaroid"><img src="assets/images/profile.webp" alt="Brian Yoon" width="600" height="873"></figure>
+  <div class="win editor" id="editor">
+    <div class="bar-top"><i></i><i></i><i></i><span>brian.ts</span><figure><img src="assets/images/profile.webp" alt="Brian Yoon" width="600" height="873"></figure></div>
+    <pre class="code" data-type="hero"><code><span class="c">// hello, world</span>
+<span class="k">const</span> <span class="v">brian</span> = {
+  role: <span class="s">"Software Engineer"</span>,
+  company: <span class="s">"Varsity Brands · BSN SPORTS"</span>,
+  building: [<span class="s">"BSN Pocket"</span>, <span class="s">"Sportship"</span>],
+  stack: [<span class="s">"React Native"</span>, <span class="s">"TypeScript"</span>,
+          <span class="s">"Java"</span>, <span class="s">"Spring Boot"</span>],
+  location: <span class="s">"Dallas–Fort Worth"</span>,
+};
+
+<span class="k">export default</span> <span class="f">ship</span>(brian);</code></pre>
+    <div class="status"><span>⎇ main</span><span>TypeScript</span><span>✓ 0 problems</span></div>
+  </div>
 </section>
 
 <div class="marquee m1" aria-hidden="true"><div><span>React Native</span><i>✦</i><span>TypeScript</span><i>✦</i><span>Expo</span><i>✦</i><span>Java 21</span><i>✦</i><span>Spring Boot</span><i>✦</i><span>MongoDB</span><i>✦</i><span>AWS</span><i>✦</i><span>Terraform</span><i>✦</i><span>React Native</span><i>✦</i><span>TypeScript</span><i>✦</i><span>Expo</span><i>✦</i><span>Java 21</span><i>✦</i><span>Spring Boot</span><i>✦</i><span>MongoDB</span><i>✦</i><span>AWS</span><i>✦</i><span>Terraform</span><i>✦</i></div></div>
 
 <section class="statement wrap">
+  <p class="kicker">/**</p>
   <p id="statement">At BSN SPORTS I built the BSN Pocket app from scratch as its only engineer. On my own time I built Sportship, which is live on the App Store.</p>
+  <p class="kicker">*/</p>
 </section>
 
 <section id="work" class="wrap">
   <p class="kicker">Aug 2026 – Present · Farmers Branch, Texas</p>
-  <h2 class="big">BSN Pocket</h2>
+  <h2 class="big">&lt;BSNPocket /&gt;</h2>
   <p class="lead">Software Engineer at Varsity Brands. A React Native and Expo commerce app that brings the BSN SPORTS web platform into a native shell, built from scratch, solo.</p>
   <div class="story">
-    <div class="stage" aria-hidden="true">
-  <div class="scene on" data-scene="bridge">
+    <div class="stage win" aria-hidden="true">
+  <div class="bar-top"><i></i><i></i><i></i><span>bsn-pocket</span></div>
+  <div class="scene on" data-scene="bridge"><div class="snippet"><span class="file">bridge.ts</span><pre class="code" data-type="scene"><code><span class="c">// web → native</span>
+<span class="k">const</span> <span class="f">onMessage</span> = (e) => {
+  <span class="k">const</span> { type, payload } = <span class="f">parse</span>(e);
+  <span class="k">if</span> (type === <span class="s">"CART_UPDATED"</span>)
+    <span class="f">syncCart</span>(payload);
+};</code></pre></div>
     <div class="node">React Native</div>
     <div class="wire"><b></b><b></b><b></b><em>cart · auth · session</em></div>
     <div class="node">BSN web</div>
   </div>
-  <div class="scene" data-scene="scan"><div class="viewfinder"><div class="barcode"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:5px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i></div><span class="laser"></span></div><p class="chip">✓ Product found</p></div>
-  <div class="scene" data-scene="voice"><div class="wave"><i style="--d:0.0s"></i><i style="--d:0.7s"></i><i style="--d:0.3s"></i><i style="--d:1.0s"></i><i style="--d:0.6s"></i><i style="--d:0.2s"></i><i style="--d:0.9s"></i><i style="--d:0.5s"></i><i style="--d:0.1s"></i><i style="--d:0.8s"></i><i style="--d:0.4s"></i><i style="--d:0.0s"></i><i style="--d:0.7s"></i><i style="--d:0.3s"></i><i style="--d:1.0s"></i><i style="--d:0.6s"></i><i style="--d:0.2s"></i><i style="--d:0.9s"></i><i style="--d:0.5s"></i><i style="--d:0.1s"></i><i style="--d:0.8s"></i><i style="--d:0.4s"></i><i style="--d:0.0s"></i><i style="--d:0.7s"></i></div><p class="chip typed">“team jerseys”</p></div>
-  <div class="scene" data-scene="ship"><ol class="pipe"><li>Lint</li><li>EAS build</li><li>Smoke tests</li><li>Change request</li><li>Deploy</li></ol></div>
-  <span class="note">Illustration</span>
+  <div class="scene" data-scene="scan"><div class="snippet"><span class="file">Scanner.tsx</span><pre class="code" data-type="scene"><code><span class="k">&lt;CameraView</span>
+  onBarcodeScanned={({ data }) =>
+    <span class="f">openProduct</span>(data)
+  }
+<span class="k">/&gt;</span></code></pre></div><div class="viewfinder"><div class="barcode"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:5px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:5px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i></div><span class="laser"></span></div><p class="chip">✓ Product found</p></div>
+  <div class="scene" data-scene="voice"><div class="snippet"><span class="file">voiceSearch.ts</span><pre class="code" data-type="scene"><code>speech.<span class="f">on</span>(<span class="s">"result"</span>, (text) => {
+  <span class="f">searchCatalog</span>(text);
+});</code></pre></div><div class="wave"><i style="--d:0.0s"></i><i style="--d:0.7s"></i><i style="--d:0.3s"></i><i style="--d:1.0s"></i><i style="--d:0.6s"></i><i style="--d:0.2s"></i><i style="--d:0.9s"></i><i style="--d:0.5s"></i><i style="--d:0.1s"></i><i style="--d:0.8s"></i><i style="--d:0.4s"></i><i style="--d:0.0s"></i><i style="--d:0.7s"></i><i style="--d:0.3s"></i><i style="--d:1.0s"></i><i style="--d:0.6s"></i><i style="--d:0.2s"></i><i style="--d:0.9s"></i><i style="--d:0.5s"></i><i style="--d:0.1s"></i><i style="--d:0.8s"></i><i style="--d:0.4s"></i><i style="--d:0.0s"></i><i style="--d:0.7s"></i></div><p class="chip typed">“team jerseys”</p></div>
+  <div class="scene" data-scene="ship"><div class="snippet"><span class="file">quality.yml</span><pre class="code" data-type="scene"><code><span class="c"># .github/workflows/quality.yml</span>
+<span class="k">on</span>: pull_request
+<span class="k">jobs</span>:
+  lint → build → smoke-test</code></pre></div><ol class="pipe"><li>Lint</li><li>EAS build</li><li>Smoke tests</li><li>Change request</li><li>Deploy</li></ol></div>
+  <span class="note">Illustrative code, not the real source</span>
 </div>
-    <div class="steps"><article class="step" data-scene="bridge"><p class="kicker">01 · WebView bridge</p><h3>Native and web, in step</h3><p>Architected a two-way bridge that syncs product navigation, cart changes, sign-in, My Team Shop access and sessions, and fixed Android-specific navigation failures between WebView and Next.js.</p></article><article class="step" data-scene="scan"><p class="kicker">02 · Barcode scanning</p><h3>Point the camera at a product</h3><p>Built native barcode scanning that connects a physical product to the BSN ecommerce catalog.</p></article><article class="step" data-scene="voice"><p class="kicker">03 · Voice search</p><h3>Or just say it</h3><p>Built voice search with speech-recognition APIs, so a spoken query searches the catalog.</p></article><article class="step" data-scene="ship"><p class="kicker">04 · Delivery</p><h3>Every build earns its way out</h3><p>Created GitHub Actions quality gates with Expo/EAS builds, linting and Appium/WebdriverIO smoke tests on BrowserStack, and provisioned AWS with Terraform and GitHub OIDC behind change-request gates.</p></article></div>
+    <div class="steps"><article class="step" data-scene="bridge"><p class="kicker">// 01 webview bridge</p><h3>Native and web, in step</h3><p>Architected a two-way bridge that syncs product navigation, cart changes, sign-in, My Team Shop access and sessions, and fixed Android-specific navigation failures between WebView and Next.js.</p></article><article class="step" data-scene="scan"><p class="kicker">// 02 barcode scanning</p><h3>Point the camera at a product</h3><p>Built native barcode scanning that connects a physical product to the BSN ecommerce catalog.</p></article><article class="step" data-scene="voice"><p class="kicker">// 03 voice search</p><h3>Or just say it</h3><p>Built voice search with speech-recognition APIs, so a spoken query searches the catalog.</p></article><article class="step" data-scene="ship"><p class="kicker">// 04 delivery</p><h3>Every build earns its way out</h3><p>Created GitHub Actions quality gates with Expo/EAS builds, linting and Appium/WebdriverIO smoke tests on BrowserStack, and provisioned AWS with Terraform and GitHub OIDC behind change-request gates.</p></article></div>
   </div>
 </section>
 
@@ -70,50 +101,64 @@
     <div class="wrap sport-head">
       <div>
         <p class="kicker">Sep 2025 – Present · Lead Software Engineer</p>
-        <h2 class="big">Sportship</h2>
+        <h2 class="big">class Sportship</h2>
       </div>
       <a class="btn primary magnetic" href="https://apps.apple.com/us/app/sportship/id6766784723" target="_blank" rel="noopener">View on the App Store ↗</a>
     </div>
     <div class="track"><ul tabindex="0" aria-label="Sportship screenshots"><li><button type="button" data-full="assets/images/sportship/home.webp" data-label="Home" aria-label="Enlarge screenshot: Home"><img src="assets/images/sportship/home.webp" alt="Sportship home screen" width="540" height="1169"></button><span>Home</span></li><li><button type="button" data-full="assets/images/sportship/map.webp" data-label="Map discovery" aria-label="Enlarge screenshot: Map discovery"><img src="assets/images/sportship/map.webp" alt="Sportship map discovery screen" width="540" height="1169"></button><span>Map discovery</span></li><li><button type="button" data-full="assets/images/sportship/game.webp" data-label="Games" aria-label="Enlarge screenshot: Games"><img src="assets/images/sportship/game.webp" alt="Sportship games screen" width="540" height="1169"></button><span>Games</span></li><li><button type="button" data-full="assets/images/sportship/profile.webp" data-label="Profile and ranking" aria-label="Enlarge screenshot: Profile and ranking"><img src="assets/images/sportship/profile.webp" alt="Sportship profile and ranking screen" width="540" height="1169"></button><span>Profile and ranking</span></li><li><button type="button" data-full="assets/images/sportship/announcements.webp" data-label="Team announcements" aria-label="Enlarge screenshot: Team announcements"><img src="assets/images/sportship/announcements.webp" alt="Sportship team announcements screen" width="540" height="1169"></button><span>Team announcements</span></li><li><button type="button" data-full="assets/images/sportship/manager.webp" data-label="Manager dashboard" aria-label="Enlarge screenshot: Manager dashboard"><img src="assets/images/sportship/manager.webp" alt="Sportship manager dashboard screen" width="540" height="1169"></button><span>Manager dashboard</span></li><li><button type="button" data-full="assets/images/sportship/newname.webp" data-label="Player profile" aria-label="Enlarge screenshot: Player profile"><img src="assets/images/sportship/newname.webp" alt="Sportship player profile screen" width="540" height="1169"></button><span>Player profile</span></li></ul></div>
   </div>
   <div class="wrap">
-    <dl class="stats">
-      <div><dt>screens in React Native</dt><dd data-count="33">33</dd></div>
-      <div><dt>REST endpoints in Spring Boot</dt><dd data-count="244">244</dd></div>
-      <div><dt>tier XP ranking system</dt><dd data-count="7">7</dd></div>
-    </dl>
+    <div class="win tests">
+      <div class="bar-top"><i></i><i></i><i></i><span>terminal</span></div>
+      <p class="prompt">./gradlew describe</p>
+      <dl class="stats">
+        <div><dt>✓ screens in React Native</dt><dd data-count="33">33</dd></div>
+        <div><dt>✓ REST endpoints in Spring Boot</dt><dd data-count="244">244</dd></div>
+        <div><dt>✓ tier XP ranking system</dt><dd data-count="7">7</dd></div>
+      </dl>
+    </div>
     <div class="cards">
-      <article class="card"><h3>Fair rankings</h3><p>A trust-weighted peer skill-ranking algorithm in Java 21, using per-sport rolling vote windows and voter accuracy history to resist manipulation.</p></article>
-      <article class="card"><h3>Payments</h3><p>Two-sided marketplace payments on Stripe Connect: escrow-style holds, host payouts, refundable deposits and signature-verified webhooks.</p></article>
-      <article class="card"><h3>Discovery</h3><p>Geospatial game discovery on MongoDB geo queries, with scheduled jobs for lifecycle changes and pre-game reminders.</p></article>
-      <article class="card"><h3>Social</h3><p>Real-time team and direct messaging, user blocking, content moderation and per-category push notifications.</p></article>
+      <article class="card"><h3>rankPlayers()</h3><p>A trust-weighted peer skill-ranking algorithm in Java 21, using per-sport rolling vote windows and voter accuracy history to resist manipulation.</p></article>
+      <article class="card"><h3>processPayment()</h3><p>Two-sided marketplace payments on Stripe Connect: escrow-style holds, host payouts, refundable deposits and signature-verified webhooks.</p></article>
+      <article class="card"><h3>findGamesNearby()</h3><p>Geospatial game discovery on MongoDB geo queries, with scheduled jobs for lifecycle changes and pre-game reminders.</p></article>
+      <article class="card"><h3>sendMessage()</h3><p>Real-time team and direct messaging, user blocking, content moderation and per-category push notifications.</p></article>
     </div>
   </div>
 </section>
 
 <section id="past" class="wrap">
-  <h2 class="big">Before that</h2>
-  <div class="stack">
-  <article class="past"><p class="kicker">Sep 2023 – Dec 2025</p><h3>Radiosity Labs</h3><p class="rolename">Full-Stack Software Engineer</p><ul class="points"><li>Developed 100+ interactive mobile features from Figma designs in React Native, improving load speed by 40% and boosting user retention by at least 80%.</li><li>Implemented content filtering with optimized MongoDB queries in Node.js across hundreds of user categories.</li><li>Diagnosed and resolved 200+ issues, reducing crash frequency by 25% across iOS and Android.</li><li>Engineered media upload and delivery for video and photo content on AWS S3.</li></ul><ul class="tags"><li>React Native</li><li>Node.js</li><li>MongoDB</li><li>AWS S3</li></ul></article>
-  <article class="past"><p class="kicker">Aug 2021 – May 2022</p><h3>Harry Ransom Museum</h3><p class="rolename">Software Engineer</p><ul class="points"><li>Designed a Java storage solution using JDBC and PostgreSQL to manage over 1,000 financial records, improving data processing efficiency by 33% on Linux.</li><li>Reworked queries and access logic, reducing time complexity from O(n²) to O(n).</li><li>Created a JVM-based error diagnosis tool that cut bug resolution time by 42%.</li></ul><ul class="tags"><li>Java</li><li>PostgreSQL</li><li>JDBC</li><li>Linux</li></ul></article>
-  <article class="past"><p class="kicker">Apr 2022 · Aug 2024</p><h3>Side builds</h3><p class="rolename">Personal projects</p><ul class="points"><li>Habit App: a full-stack habit tracker with real-time sync and progress visualization, in React Native and MongoDB.</li><li>Weather App: an Android app with live API data and an adaptive interface, in Java and JavaScript.</li></ul><ul class="tags"><li>React Native</li><li>Java</li><li>Android</li></ul></article>
+  <h2 class="big">git log</h2>
+  <p class="prompt">git log --graph --career</p>
+  <div class="log">
+  <span class="branch" aria-hidden="true"></span>
+  <article class="past"><p class="hash">commit c3f9a1e</p><p class="kicker">Sep 2023 – Dec 2025</p><h3>Radiosity Labs</h3><p class="rolename">Full-Stack Software Engineer</p><ul class="points"><li>Developed 100+ interactive mobile features from Figma designs in React Native, improving load speed by 40% and boosting user retention by at least 80%.</li><li>Implemented content filtering with optimized MongoDB queries in Node.js across hundreds of user categories.</li><li>Diagnosed and resolved 200+ issues, reducing crash frequency by 25% across iOS and Android.</li><li>Engineered media upload and delivery for video and photo content on AWS S3.</li></ul><ul class="tags"><li>React Native</li><li>Node.js</li><li>MongoDB</li><li>AWS S3</li></ul></article>
+  <article class="past"><p class="hash">commit 8b21d07</p><p class="kicker">Aug 2021 – May 2022</p><h3>Harry Ransom Museum</h3><p class="rolename">Software Engineer</p><ul class="points"><li>Designed a Java storage solution using JDBC and PostgreSQL to manage over 1,000 financial records, improving data processing efficiency by 33% on Linux.</li><li>Reworked queries and access logic, reducing time complexity from O(n²) to O(n).</li><li>Created a JVM-based error diagnosis tool that cut bug resolution time by 42%.</li></ul><ul class="tags"><li>Java</li><li>PostgreSQL</li><li>JDBC</li><li>Linux</li></ul></article>
+  <article class="past"><p class="hash">commit 1a4e5c9</p><p class="kicker">Apr 2022 · Aug 2024</p><h3>Side builds</h3><p class="rolename">Personal projects</p><ul class="points"><li>Habit App: a full-stack habit tracker with real-time sync and progress visualization, in React Native and MongoDB.</li><li>Weather App: an Android app with live API data and an adaptive interface, in Java and JavaScript.</li></ul><ul class="tags"><li>React Native</li><li>Java</li><li>Android</li></ul></article>
   </div>
 </section>
 
 <section id="skills">
-  <h2 class="big wrap">Toolbox</h2>
-  <div class="marquee m1" aria-hidden="true"><div><span>TypeScript</span><i>✦</i><span>JavaScript</span><i>✦</i><span>Java</span><i>✦</i><span>Python</span><i>✦</i><span>SQL</span><i>✦</i><span>HTML/CSS</span><i>✦</i><span>TypeScript</span><i>✦</i><span>JavaScript</span><i>✦</i><span>Java</span><i>✦</i><span>Python</span><i>✦</i><span>SQL</span><i>✦</i><span>HTML/CSS</span><i>✦</i></div></div>
-  <div class="marquee m2" aria-hidden="true"><div><span>React Native</span><i>✦</i><span>Expo</span><i>✦</i><span>Next.js</span><i>✦</i><span>SvelteKit</span><i>✦</i><span>Angular</span><i>✦</i><span>Tailwind CSS</span><i>✦</i><span>React Native</span><i>✦</i><span>Expo</span><i>✦</i><span>Next.js</span><i>✦</i><span>SvelteKit</span><i>✦</i><span>Angular</span><i>✦</i><span>Tailwind CSS</span><i>✦</i></div></div>
-  <div class="marquee m1" aria-hidden="true"><div><span>Spring Boot</span><i>✦</i><span>Node.js</span><i>✦</i><span>MongoDB</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Stripe Connect</span><i>✦</i><span>JDBC</span><i>✦</i><span>Spring Boot</span><i>✦</i><span>Node.js</span><i>✦</i><span>MongoDB</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Stripe Connect</span><i>✦</i><span>JDBC</span><i>✦</i></div></div>
-  <div class="marquee m2" aria-hidden="true"><div><span>AWS</span><i>✦</i><span>Terraform</span><i>✦</i><span>GitHub Actions</span><i>✦</i><span>Azure Container Apps</span><i>✦</i><span>Jenkins</span><i>✦</i><span>Linux</span><i>✦</i><span>AWS</span><i>✦</i><span>Terraform</span><i>✦</i><span>GitHub Actions</span><i>✦</i><span>Azure Container Apps</span><i>✦</i><span>Jenkins</span><i>✦</i><span>Linux</span><i>✦</i></div></div>
-  <div class="marquee m1" aria-hidden="true"><div><span>Appium</span><i>✦</i><span>WebdriverIO</span><i>✦</i><span>BrowserStack</span><i>✦</i><span>Xcode</span><i>✦</i><span>Android Studio</span><i>✦</i><span>Figma</span><i>✦</i><span>Appium</span><i>✦</i><span>WebdriverIO</span><i>✦</i><span>BrowserStack</span><i>✦</i><span>Xcode</span><i>✦</i><span>Android Studio</span><i>✦</i><span>Figma</span><i>✦</i></div></div>
-  <p class="sr">Languages: TypeScript, JavaScript, Java, Python, SQL, HTML/CSS. Frameworks: React Native, Expo, Next.js, SvelteKit, Angular, Tailwind CSS, Spring Boot, Node.js. Data: MongoDB, PostgreSQL, Stripe Connect, JDBC. Cloud and tools: AWS, Terraform, GitHub Actions, Azure Container Apps, Jenkins, Linux, Appium, WebdriverIO, BrowserStack, Xcode, Android Studio, Figma.</p>
+  <div class="wrap">
+    <h2 class="big">skills.json</h2>
+    <div class="win json">
+      <div class="bar-top"><i></i><i></i><i></i><span>skills.json</span></div>
+      <pre class="code" data-type="view"><code>{
+  <span class="v">"languages"</span>: [<span class="s">"TypeScript"</span>, <span class="s">"JavaScript"</span>, <span class="s">"Java"</span>, <span class="s">"Python"</span>, <span class="s">"SQL"</span>, <span class="s">"HTML/CSS"</span>],
+  <span class="v">"frontend"</span>: [<span class="s">"React Native"</span>, <span class="s">"Expo"</span>, <span class="s">"Next.js"</span>, <span class="s">"SvelteKit"</span>, <span class="s">"Angular"</span>, <span class="s">"Tailwind CSS"</span>],
+  <span class="v">"backend"</span>: [<span class="s">"Spring Boot"</span>, <span class="s">"Node.js"</span>, <span class="s">"Stripe Connect"</span>, <span class="s">"JDBC"</span>],
+  <span class="v">"data"</span>: [<span class="s">"MongoDB"</span>, <span class="s">"PostgreSQL"</span>],
+  <span class="v">"cloud"</span>: [<span class="s">"AWS"</span>, <span class="s">"Terraform"</span>, <span class="s">"GitHub Actions"</span>, <span class="s">"Azure Container Apps"</span>, <span class="s">"Jenkins"</span>, <span class="s">"Linux"</span>],
+  <span class="v">"testing"</span>: [<span class="s">"Appium"</span>, <span class="s">"WebdriverIO"</span>, <span class="s">"BrowserStack"</span>],
+  <span class="v">"tools"</span>: [<span class="s">"Xcode"</span>, <span class="s">"Android Studio"</span>, <span class="s">"Figma"</span>]
+}</code></pre>
+    </div>
+  </div>
 </section>
 
 <section class="school">
   <img src="assets/images/campus.webp" alt="The University of Texas Tower" width="1400" height="933">
   <div class="wrap">
-    <p class="kicker">Education</p>
+    <p class="kicker">## education.md</p>
     <h2>University of Texas at Austin</h2>
     <p>B.S. Computer Software Engineering</p>
     <ul class="tags"><li>Embedded Systems</li><li>Algorithms</li><li>Data Structures</li><li>Software Design I & II</li><li>Digital Systems Design</li><li>Data Science</li></ul>
@@ -121,7 +166,8 @@
 </section>
 
 <section id="contact" class="wrap">
-  <h2 class="huge">Let’s talk.</h2>
+  <h2 class="huge">Let’s build.</h2>
+  <p class="prompt">./contact.sh --to brian</p>
   <div class="contact">
     <div>
       <p class="email"><a href="mailto:brianyoon678@gmail.com">brianyoon678@gmail.com</a></p>
@@ -138,7 +184,7 @@
   </div>
 </section>
 </main>
-<footer class="wrap"><p>© <span id="year">2026</span> Brian Yoon</p><a href="#hero">Back to top ↑</a></footer>
+<footer class="wrap"><p>© <span id="year">2026</span> Brian Yoon · process exited with code 0</p><a href="#hero">cd ~ ↑</a></footer>
 <dialog id="lightbox" aria-label="Screenshot viewer">
   <button type="button" class="close" aria-label="Close">✕</button>
   <img alt=""><p></p>

@@ -6,73 +6,95 @@ if (!motion) root.classList.remove('motion');
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 let lenis;
 
+// Type a highlighted code block out character by character
+function typeCode(block, speed = 14) {
+    if (!motion) return;
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const parts = [];
+    while (walker.nextNode()) parts.push(walker.currentNode);
+    // Remember the full text once, and hold the block's height while it is retyped
+    parts.forEach(n => { if (n.full === undefined) n.full = n.textContent; });
+    block.style.minHeight = block.offsetHeight + 'px';
+    parts.forEach(n => { n.textContent = ''; });
+    cancelAnimationFrame(block.frame);
+    block.classList.add('typing');
+    const start = performance.now();
+    const step = now => {
+        let left = Math.floor((now - start) / speed);
+        parts.forEach(n => { n.textContent = n.full.slice(0, Math.max(0, left)); left -= n.full.length; });
+        if (left < 0) block.frame = requestAnimationFrame(step);
+        else block.classList.remove('typing');
+    };
+    block.frame = requestAnimationFrame(step);
+}
+
 // Which step of the BSN story is on screen
 const steps = $$('.step'), scenes = $$('.scene');
+let current;
 function setScene(step) {
+    if (step === current) return;
+    current = step;
     steps.forEach(s => s.classList.toggle('on', s === step));
-    scenes.forEach(s => s.classList.toggle('on', s.dataset.scene === step.dataset.scene));
+    scenes.forEach(s => {
+        const on = s.dataset.scene === step.dataset.scene;
+        s.classList.toggle('on', on);
+        if (on) typeCode(s.querySelector('.code'), 12);
+    });
 }
 setScene(steps[0]);
 const stepWatch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setScene(e.target)),
-    { rootMargin: matchMedia('(max-width: 860px)').matches ? '-65% 0px -30% 0px' : '-48% 0px -48% 0px' });
+    { rootMargin: matchMedia('(max-width: 860px)').matches ? '-72% 0px -22% 0px' : '-48% 0px -48% 0px' });
 steps.forEach(s => stepWatch.observe(s));
 
-// Flowing colour field behind the hero
-function shader() {
-    const canvas = $('#fx');
-    const gl = canvas.getContext('webgl', { antialias: false });
-    if (!gl) return;
-    const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const program = gl.createProgram();
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, `
-        precision mediump float;
-        uniform vec2 r, m; uniform float t;
-        float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-        float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-          return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-        float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+7.1;a*=.5;}return v;}
-        void main(){
-          vec2 uv=gl_FragCoord.xy/r.y, mouse=m*vec2(r.x/r.y,1.);
-          float pull=exp(-6.*distance(uv,mouse));
-          vec2 q=vec2(fbm(uv*1.6+t*.06), fbm(uv*1.6-t*.05+4.));
-          float f=fbm(uv*1.8+2.2*q+pull*.9);
-          vec3 c=vec3(.027,.031,.047);
-          c=mix(c,vec3(.36,.29,.95),smoothstep(.38,.85,f));
-          c=mix(c,vec3(.10,.80,.68),smoothstep(.45,.95,q.x)*f);
-          c=mix(c,vec3(1.,.35,.62),smoothstep(.55,.95,q.y)*f*.8);
-          c+=pull*vec3(.18,.14,.40);
-          float lines=smoothstep(.93,1.,abs(sin(f*38.)));
-          gl_FragColor=vec4(c*.72+lines*.07,1.);
-        }`));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const p = gl.getAttribLocation(program, 'p');
-    gl.enableVertexAttribArray(p);
-    gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-    const [ur, um, ut] = ['r', 'm', 't'].map(k => gl.getUniformLocation(program, k));
-    const mouse = [0.7, 0.6], target = [0.7, 0.6];
-    addEventListener('pointermove', e => { target[0] = e.clientX / innerWidth; target[1] = 1 - e.clientY / innerHeight; }, { passive: true });
-    let visible = true, frame = 0;
-    function draw(ms) {
+// Falling code behind the hero; glyphs near the pointer light up
+function rain() {
+    const canvas = $('#fx'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const glyphs = '{}[]()<>/=;+-*&|!?01constletasyncawaitreturn';
+    const size = 16;
+    let w = 0, h = 0, drops = [];
+    const mouse = { x: -999, y: -999 };
+    function resize() {
+        w = canvas.width = canvas.clientWidth;
+        h = canvas.height = canvas.clientHeight;
+        drops = Array.from({ length: Math.ceil(w / size) }, () => Math.random() * -h / size);
+        ctx.fillStyle = '#0a0e14';
+        ctx.fillRect(0, 0, w, h);
+    }
+    resize();
+    addEventListener('resize', resize);
+    addEventListener('pointermove', e => {
+        const r = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    }, { passive: true });
+    const pick = () => glyphs[Math.random() * glyphs.length | 0];
+    function paint() {
+        ctx.fillStyle = 'rgba(10,14,20,.09)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.font = size - 2 + 'px "JetBrains Mono", monospace';
+        drops.forEach((y, i) => {
+            const x = i * size, py = y * size;
+            const near = Math.hypot(x - mouse.x, py - mouse.y) < 130;
+            ctx.fillStyle = near ? '#d7ffe4' : 'rgba(74,222,128,.32)';
+            ctx.fillText(pick(), x, py);
+            drops[i] = py > h && Math.random() > 0.975 ? 0 : y + 1;
+        });
+        ctx.fillStyle = 'rgba(74,222,128,.55)';
+        for (let k = 0; k < 14 && mouse.x > 0; k++) ctx.fillText(pick(), mouse.x + (Math.random() - 0.5) * 200, mouse.y + (Math.random() - 0.5) * 200);
+    }
+    if (!motion) { for (let i = 0; i < 60; i++) paint(); return; }
+    let visible = true, frame = 0, last = 0;
+    function loop(now) {
         frame = 0;
-        const w = Math.round(canvas.clientWidth * 0.5), h = Math.round(canvas.clientHeight * 0.5);
-        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-        mouse[0] += (target[0] - mouse[0]) * 0.05;
-        mouse[1] += (target[1] - mouse[1]) * 0.05;
-        gl.uniform2f(ur, w, h); gl.uniform2f(um, mouse[0], mouse[1]); gl.uniform1f(ut, ms / 1000);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        if (motion && visible) frame = requestAnimationFrame(draw);
+        if (now - last > 60) { paint(); last = now; }
+        if (visible) frame = requestAnimationFrame(loop);
     }
     new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
-        if (visible && !frame) frame = requestAnimationFrame(draw);
+        if (visible && !frame) frame = requestAnimationFrame(loop);
     }).observe(canvas);
 }
-shader();
+rain();
 
 function animate() {
     gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -85,25 +107,27 @@ function animate() {
         gsap.ticker.lagSmoothing(0);
     }
 
-    // Loader, then the hero entrance
-    const chars = new SplitText('h1 .line', { type: 'chars', aria: 'none' }).chars;
+    // Boot sequence, then the hero entrance
     const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
     if (!root.classList.contains('seen')) {
+        const lines = '$ git clone brian-yoon\n$ cd brian-yoon && npm install\n✓ react-native  ✓ typescript  ✓ java  ✓ spring-boot\n$ npm run portfolio\n> compiling experience...\n✓ ready';
         const n = { v: 0 };
-        intro.to(n, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => { $('#count').textContent = Math.round(n.v); } })
-            .to('#loader', { yPercent: -100, duration: 0.8, ease: 'power4.inOut' })
+        intro.to(n, { v: lines.length, duration: 1.9, ease: 'none', onUpdate: () => { $('#boot').textContent = lines.slice(0, Math.round(n.v)); } })
+            .to('#loader .bar i', { scaleX: 1, duration: 1.9, ease: 'power1.inOut' }, 0)
+            .to('#loader', { clipPath: 'inset(0 0 100% 0)', duration: 0.6, ease: 'power4.inOut' }, '+=0.25')
             .set('#loader', { display: 'none' });
+        gsap.set('#loader', { clipPath: 'inset(0 0 0% 0)' });
         try { sessionStorage.setItem('seen', '1'); } catch (e) {}
     }
-    intro.from(chars, { yPercent: 110, rotate: 8, duration: 1, stagger: 0.05 }, '-=0.3')
-        .from('.hero-in > p', { y: 40, autoAlpha: 0, stagger: 0.1, duration: 0.8 }, '-=0.7')
-        .from('#polaroid', { y: 200, rotate: -20, autoAlpha: 0, duration: 1.2 }, '-=1')
-        .from('.top', { y: -60, autoAlpha: 0, duration: 0.6 }, '-=0.8');
+    intro.from('.hero-in > *', { x: -50, autoAlpha: 0, stagger: 0.1, duration: 0.7 })
+        .from('#editor', { y: 80, rotateX: 25, autoAlpha: 0, transformPerspective: 900, duration: 1 }, '<0.1')
+        .add(() => typeCode($('#editor .code'), 18), '<0.3')
+        .from('.top', { y: -60, autoAlpha: 0, duration: 0.5 }, '<');
 
     // Scrambling last word of the tagline
     const word = $('#scramble'), words = ['production', 'the App Store', 'real users', 'production'];
     let w = 0;
-    const glyphs = 'abcdefghijklmnopqrstuvwxyz#%&*';
+    const glyphs = '01<>[]{}/#$_=';
     const swap = () => {
         if (w >= words.length - 1) return;
         const next = words[++w], o = { p: 0 };
@@ -113,11 +137,10 @@ function animate() {
     };
     gsap.delayedCall(4, swap);
 
-    // Hero drifts apart as you leave it
+    // Hero layers separate as you leave it
     const out = { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true };
-    gsap.to('h1 .line:first-child', { xPercent: -12, ease: 'none', scrollTrigger: out });
-    gsap.to('h1 .line:last-child', { xPercent: 12, ease: 'none', scrollTrigger: out });
-    gsap.to('#polaroid', { yPercent: -45, rotate: 18, ease: 'none', scrollTrigger: out });
+    gsap.to('.hero-in', { yPercent: -18, ease: 'none', scrollTrigger: out });
+    gsap.to('#editor', { yPercent: -35, ease: 'none', scrollTrigger: out });
     gsap.to('#progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
 
     // Marquees drift, and speed up and lean with the scroll
@@ -137,12 +160,22 @@ function animate() {
     gsap.fromTo(statement.words, { opacity: 0.12 }, { opacity: 1, stagger: 0.1, ease: 'none',
         scrollTrigger: { trigger: '#statement', start: 'top 80%', end: 'bottom 45%', scrub: true } });
 
-    // Section titles rise letter by letter
-    $$('.big, .huge').forEach(h => {
-        const s = new SplitText(h, { type: 'chars', mask: 'chars' });
-        gsap.from(s.chars, { yPercent: 110, duration: 0.9, ease: 'power4.out', stagger: 0.04,
-            scrollTrigger: { trigger: h, start: 'top 90%' } });
+    // Section titles type themselves in, behind a block caret
+    $$('.big, .huge, .prompt').forEach(h => {
+        const s = new SplitText(h, { type: 'words,chars' });
+        gsap.from(s.chars, { autoAlpha: 0, duration: 0.01, stagger: 0.045, ease: 'none',
+            onStart: () => h.classList.add('typing'), onComplete: () => h.classList.remove('typing'),
+            scrollTrigger: { trigger: h, start: 'top 88%' } });
     });
+
+    // The skills file types itself when it comes into view
+    const json = $('.json .code');
+    ScrollTrigger.create({ trigger: json, start: 'top 75%', once: true, onEnter: () => typeCode(json, 7) });
+
+    // The commit line draws down the history, and each commit slides in
+    gsap.fromTo('.branch', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.log', start: 'top 70%', end: 'bottom 60%', scrub: true } });
+    $$('.past').forEach(card => gsap.from(card, { x: 70, autoAlpha: 0, duration: 0.7, ease: 'power3.out',
+        scrollTrigger: { trigger: card, start: 'top 82%' } }));
 
     // Screenshots move sideways while the section is pinned
     gsap.matchMedia().add('(min-width: 861px) and (min-height: 640px)', () => {
@@ -176,12 +209,6 @@ function animate() {
     gsap.set('.card', { autoAlpha: 0, y: 80 });
     ScrollTrigger.batch('.card', { start: 'top 90%', onEnter: els => gsap.to(els, { autoAlpha: 1, y: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out' }) });
 
-    // Older roles stack on top of each other
-    gsap.matchMedia().add('(min-width: 861px) and (min-height: 701px)', () => {
-        $$('.past').slice(0, -1).forEach(card => gsap.to(card, { scale: 0.92, filter: 'brightness(0.65)', ease: 'none',
-            scrollTrigger: { trigger: card.nextElementSibling, start: 'top 45%', end: 'top 15%', scrub: true } }));
-    });
-
     gsap.fromTo('.school > img', { yPercent: -8, scale: 1.15 }, { yPercent: 8, scale: 1, ease: 'none',
         scrollTrigger: { trigger: '.school', start: 'top bottom', end: 'bottom top', scrub: true } });
 
@@ -191,6 +218,7 @@ function animate() {
         const y = gsap.quickTo(cursor, 'y', { duration: 0.25, ease: 'power3' });
         addEventListener('pointermove', e => {
             x(e.clientX); y(e.clientY);
+            cursor.classList.add('seen');
             cursor.classList.toggle('hot', !!e.target.closest('a, button, input, textarea'));
         }, { passive: true });
         $$('.magnetic').forEach(el => {
