@@ -139,8 +139,8 @@ dialog .close{display:block;margin-left:auto}
 @keyframes fly{0%{right:100%;top:4.3rem;rotate:5deg;scale:.6}25%{right:74%;top:3rem;rotate:-45deg}50%{right:47%;top:.2rem;rotate:10deg;scale:1.3}75%{right:23%;top:4rem;rotate:20deg}100%{right:-10%;top:-1rem;rotate:-40deg;scale:1}}
 
 /* Words that rise into place */
-.motion .word{display:inline-block;opacity:0;translate:0 .9em;rotate:6deg;transition:opacity .5s,translate .7s cubic-bezier(.2,1.3,.4,1),rotate .7s}
-.motion .words-in .word{opacity:1;translate:0 0;rotate:0deg}
+.motion .word{display:inline-block;opacity:0;translate:0 .5em;transition:opacity .5s,translate .6s cubic-bezier(.2,.8,.2,1)}
+.motion .words-in .word{opacity:1;translate:0 0}
 
 
 /* Full screens: a code window and the screen it builds */
@@ -167,15 +167,10 @@ main>.screen:not(.hero){background:radial-gradient(#c9d2e6 1px,transparent 1.5px
 /* What each line builds gets a design-tool selection box */
 .el{position:relative}
 .motion .el:not(.in){visibility:hidden;opacity:0}
-.motion .el.in{animation:snap .55s cubic-bezier(.2,1.5,.4,1)}
-@keyframes snap{from{opacity:0;scale:.55;translate:0 30px}}
-.motion .el.in::after{content:attr(data-name);position:absolute;inset:-5px;border:2px solid #7b4dff;border-radius:6px;pointer-events:none;color:#7b4dff;font:700 10px/1 "JetBrains Mono",monospace;text-indent:0;white-space:nowrap;animation:select 1.5s forwards;z-index:9;text-align:left;letter-spacing:0;-webkit-text-fill-color:#7b4dff}
-@keyframes select{0%,65%{opacity:1}100%{opacity:0}}
-.cursor{display:none;position:absolute;left:0;top:0;z-index:12;pointer-events:none;transition:translate .5s cubic-bezier(.3,.8,.2,1),opacity .4s;opacity:0}
-.motion .cursor{display:block}
-.cursor svg{width:22px;fill:#7b4dff;stroke:#fff;stroke-width:1.5}
-.cursor b{position:absolute;left:16px;top:18px;background:#7b4dff;color:#fff;border-radius:4px 10px 10px;padding:0 .5rem;font-size:.72rem}
-.cursor.on{opacity:1}
+.motion .el.in{animation:snap .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes snap{from{opacity:0;scale:.94;translate:0 12px}}
+.motion .el.in::after{content:"";position:absolute;inset:-4px;border:2px solid #7b4dff99;border-radius:8px;pointer-events:none;animation:select 1.1s forwards;z-index:9}
+@keyframes select{0%,40%{opacity:1}100%{opacity:0}}
 
 /* Opening screen */
 .hero .stage{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
@@ -304,7 +299,7 @@ figure.scene{margin:0;position:relative;overflow:hidden}
 
 /* Education: the campus fills the screen behind it */
 .campus{position:relative;min-height:calc(100svh - 4rem);display:flex;align-items:flex-end;overflow:hidden;background:#0b0f19;color:#fff;--p:1}
-.campus>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:translateY(calc((var(--e,1) - 1) * 18%)) scale(1.12)}
+.campus>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.02)}
 .campus::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b0f19f2 8%,#0b0f19b3 40%,#0b0f1900 75%)}
 .campus>.wrap{position:relative;z-index:1;width:100%;padding-block:3.5rem}
 .campus .eyebrow{color:#ffb27a}.campus h2{font-size:clamp(2.2rem,6vw,4.6rem);max-width:52rem}
@@ -335,51 +330,59 @@ figure.scene{margin:0;position:relative;overflow:hidden}
 }
 @media (max-width:700px){.toolkit{grid-template-columns:minmax(0,1fr)}}
 
-/* Pinned scenes: the screen holds still while scrolling writes it */
-.pinned .screen:not(.hero),.pinned #sportship>.screen{display:block;height:230vh;padding:0;overflow:visible;overflow-x:clip}
-.pinned .screen:not(.hero)>.wrap{position:sticky;top:4rem;height:calc(100vh - 4rem);display:flex;flex-direction:column;justify-content:center}
-.pinned #sportship>.screen>.wrap{display:grid;align-content:center}
-.pinned .screen .say{opacity:var(--e,1);translate:0 calc((1 - var(--e,1)) * 5rem)}
-/* the window swings in like a door, the phone flips over from its back */
-.pinned .screen .window{transform-origin:0 50%;transform:perspective(1400px) translateX(calc((1 - var(--e,1)) * -60vw)) rotateY(calc((1 - var(--e,1)) * 55deg))}
-.pinned .screen.flip .window{transform-origin:100% 50%;transform:perspective(1400px) translateX(calc((1 - var(--e,1)) * 60vw)) rotateY(calc((1 - var(--e,1)) * -55deg))}
-.pinned .screen .view>.device{transform:perspective(1200px) translateY(calc((1 - var(--e,1)) * 70vh)) rotateY(calc((1 - var(--e,1)) * -180deg + (var(--s,.5) - .5) * -18deg));backface-visibility:hidden}
-.pinned .compare .device{transform:perspective(1200px) rotateY(calc((var(--s,.5) - .55) * -34deg)) rotate(calc((1 - var(--e,1)) * -12deg))}
-/* how far the scene has been written */
-.pinned .screen .window::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#2f55e6,#8b5cf6,#12a883);transform-origin:0 50%;transform:scaleX(var(--t,0))}
-@media (max-height:880px){.pinned .screen .device{zoom:.88}.pinned .screen .say{margin-bottom:1rem}.pinned .say h3{font-size:2rem}}
-@media (max-height:760px){.pinned .screen .device{zoom:.78}.pinned .code{font-size:.82rem;line-height:1.85}.pinned .code li{min-height:1.85em}}
-
-/* Giant titles assemble from scattered letters */
-.letter{display:inline-block;white-space:pre}
-.motion .letter{--q:clamp(0,calc(var(--e,1) * 2 - var(--i) * .09),1);transform:translate(calc((1 - var(--q)) * (var(--i) - 4) * .35em),calc((1 - var(--q)) * 1.1em)) rotate(calc((1 - var(--q)) * (var(--i) - 4) * 14deg));opacity:var(--q);background:linear-gradient(180deg,currentColor 55%,#8b5cf6)}
-.motion .letter{background:none}
-.motion .chapter .lead{clip-path:inset(0 calc((1 - clamp(0,calc(var(--e,1) * 2 - 1),1)) * 100%) 0 0)}
-
-/* Education lines slide in one after another */
-.motion .campus .reveal{opacity:1;transform:none}
-.motion .campus .reveal>*{translate:calc((1 - clamp(0,calc(var(--e,1) * 2.4 - var(--n) * .3),1)) * -60vw) 0}
-.campus .reveal>:nth-child(1){--n:0}.campus .reveal>:nth-child(2){--n:1}.campus .reveal>:nth-child(3){--n:2}.campus .reveal>:nth-child(4){--n:3}.campus .reveal>:nth-child(5){--n:4}
-.campus{overflow:hidden}
-
-/* Earlier roles: the two halves come together, and the chart draws as you scroll */
-.motion .job.reveal{opacity:1;transform:none}
-.motion .job>div{translate:calc((1 - var(--e,1)) * -45vw) 0}
-.motion .job>figure{translate:calc((1 - var(--e,1)) * 45vw) 0;rotate:calc((1 - var(--e,1)) * 12deg)}
-.motion .s-graph .slow,.motion .s-graph .fast{animation:none;stroke-dashoffset:calc(1 - clamp(0,calc(var(--e,1) * 1.6 - .6),1))}
-#earlier{overflow-x:clip}
-
-/* Sportship cards tip up into place */
-.motion .card.show.reveal{transform:perspective(900px) rotateX(-70deg) translateY(80px);transform-origin:50% 100%}
-.motion .card.show.reveal.in{transform:none;transition:opacity .6s,transform 1s cubic-bezier(.2,1.4,.4,1)}
-
-/* The gallery pans sideways while you scroll down */
-.pinned .gallery .pinbox{position:sticky;top:4rem;height:calc(100vh - 4rem);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-.pinned .board .shots{display:flex;width:max-content;gap:3rem;padding:2rem calc(50vw - 8rem) 3rem}
-.pinned .board li{width:min(16rem,calc((100vh - 17rem) * .46))}
 
 .toolkit{align-items:start;align-self:center}
 #sportship{overflow-x:clip}
-.motion .job{--e2:clamp(0,calc(var(--e,1) * 1.9),1)}
-.motion .job>div{translate:calc((1 - var(--e2)) * -20vw) 0;opacity:var(--e2)}
-.motion .job>figure{translate:calc((1 - var(--e2)) * 20vw) 0;rotate:calc((1 - var(--e2)) * 12deg);opacity:var(--e2)}
+
+/* Titles rise letter by letter */
+.letter{display:inline-block;white-space:pre}
+.motion .letter{opacity:0;translate:0 .35em;transition:opacity .5s,translate .7s cubic-bezier(.2,.8,.2,1)}
+.motion .words-in .letter{opacity:1;translate:0 0}
+
+/* Shorter title screens, so there is less empty scrolling between scenes */
+.chapter{min-height:72svh}
+#skills{min-height:0;padding-block:5rem}
+h2{text-wrap:balance}
+
+/* The BSN scenes share one held frame and cross-fade inside it */
+.frame{position:relative}
+.dots{display:none}
+.pinned .reel{height:520vh}
+.pinned .frame{position:sticky;top:4rem;height:calc(100vh - 4rem);overflow:hidden;background:var(--bg) radial-gradient(#c9d2e6 1px,transparent 1.5px) 0 0/22px 22px;border-top:1px solid var(--line)}
+.pinned .frame>.screen{position:absolute;inset:0;min-height:0;padding-block:1rem;background:none;border:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.pinned .frame>.screen.on{opacity:1;visibility:visible;transition:opacity .5s .15s,visibility 0s .15s}
+.pinned .frame .say,.pinned .frame .window,.pinned .frame .view{translate:0 2.5rem;transition:translate .7s cubic-bezier(.2,.8,.2,1)}
+.pinned .frame .on .say,.pinned .frame .on .window,.pinned .frame .on .view{translate:0 0}
+.pinned .frame .on .window{transition-delay:.2s}.pinned .frame .on .view{transition-delay:.27s}
+.pinned .frame .window::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#2f55e6,#8b5cf6,#12a883);transform-origin:0 50%;transform:scaleX(var(--t,0))}
+.pinned .dots{display:flex;flex-direction:column;gap:.6rem;position:absolute;right:1.25rem;top:50%;translate:0 -50%}
+.dots button{width:10px;height:10px;padding:0;border:0;border-radius:9px;background:#b9c3da;cursor:pointer;transition:height .3s,background .3s}
+.dots button[aria-current=true]{height:28px;background:var(--accent)}
+@media (max-height:880px){.pinned .frame .device{zoom:.88}.pinned .frame .say{margin-bottom:1rem}.pinned .frame h3{font-size:2rem}}
+@media (max-height:760px){.pinned .frame .device{zoom:.76}.pinned .frame .code{font-size:.82rem;line-height:1.85}.pinned .frame .code li{min-height:1.85em}}
+
+/* Sportship: the phone holds still while the wireframe becomes the app */
+.pinned #sportship>.screen{display:block;min-height:0;height:190vh;padding:0;overflow:visible}
+.pinned #sportship>.screen>.wrap{position:sticky;top:4rem;height:calc(100vh - 4rem);align-content:center}
+@media (max-height:760px){.pinned .device.big{width:15rem}}
+
+/* The gallery pans sideways while you scroll down */
+.pinned .gallery .pinbox{position:sticky;top:4rem;height:calc(100vh - 4rem);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.pinned .board .shots{display:flex;width:max-content;gap:2.5rem;padding:2rem max(1.25rem,calc(50vw - 34.75rem)) 3rem}
+.pinned .board li{width:min(16rem,calc((100vh - 17rem) * .46))}
+
+.motion .card.show.reveal{transform:translateY(40px)}
+.motion .card.show.reveal.in{transform:none}
+
+/* Skills: the file and the cards it fills start on the same line */
+#skills .stage{align-items:start}
+/* Cards and pipeline steps hold their place faintly until their line is written */
+.motion .toolkit .el:not(.in),.motion .pipeline .el:not(.in){visibility:visible;opacity:.22}
+
+/* The pipeline is the tallest screen, so it tightens on shorter windows */
+@media (max-height:880px){.pinned .frame .pipeline{gap:.5rem}.pinned .frame .pipeline .job{padding:.55rem 1rem;font-size:.92rem}}
+@media (max-height:760px){.pinned .frame .pipeline{gap:.35rem}.pinned .frame .pipeline .job{padding:.35rem .9rem;font-size:.85rem}.pinned .frame .matrix span{width:14rem}.pinned .frame .say p:last-of-type{font-size:.92rem}}
+
+/* Pipeline steps share the "job" class with the role cards; keep the cards' spacing off them */
+.pipeline .job{margin-top:0}
+.pinned .dots{right:.3rem}
