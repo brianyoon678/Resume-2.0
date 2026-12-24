@@ -854,31 +854,35 @@ html{scroll-padding-top:4rem}
 .take-apart{display:none;font:700 .72rem/1 Inter,system-ui,sans-serif;color:#fff;background:#e0243a;border:0;border-radius:8px;padding:.35rem .6rem;cursor:pointer}
 @media (min-width:1000px){.motion .take-apart{display:table;margin:.45rem 0 0}}
 .take-apart:hover{background:#ff3a51}
-.xplode{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse at 50% 55%,#1b2d63,#070d20 70%)}
-.xplode .head{margin:0;text-align:center}
-.xplode .head b{display:block;font:italic 900 clamp(1.8rem,4vw,3rem)/1.05 Inter,system-ui,sans-serif;text-transform:uppercase;text-shadow:3px 3px 0 #e0243a}
-.xplode .head span{display:block;margin-top:.4rem;color:#c3cbe4}
-.xplode .deck{--h:min(26rem,calc(100svh - 18rem));position:relative;width:min(70rem,94%);height:var(--h);perspective:1400px;transform-style:preserve-3d}
-.slab{position:absolute;left:50%;top:0;width:calc(var(--h) * .56);margin-left:calc(var(--h) * -.28);height:100%;border-radius:26px;padding:.9rem;display:flex;flex-direction:column;gap:.7rem;color:#111827;will-change:transform}
-.slab h4{margin:0;font:800 1.05rem/1.2 Inter,system-ui,sans-serif;text-align:center}
-.slab h4 small{display:block;font:500 .72rem/1.4 "JetBrains Mono",ui-monospace,monospace;opacity:.7}
-.slab.native{background:#fff;border:7px solid #0b0f19;box-shadow:0 0 0 2px #ff7385}
-.slab.web{background:#eef2ff;border:3px dashed #5b7cff}
-.slab.link{width:calc(var(--h) * .3);margin-left:calc(var(--h) * -.15);background:#ffffff0d;border:1.5px solid #7df0c8;color:#eafff7;align-items:center}
-.slab .spine{flex:1;width:4px;border-radius:4px;background:repeating-linear-gradient(#7df0c8 0 10px,transparent 10px 18px)}
-.slab .top{display:flex;justify-content:space-between;gap:.4rem;font:700 .75rem/1 Inter,system-ui,sans-serif}
-.slab .top span{border-radius:99px;padding:.45rem .6rem;background:#eef0f6;white-space:nowrap}
-.slab .session.got{background:#0f9d6b;color:#fff}
-.slab .bag em{font-style:normal}
-.slab .bag.got{background:#e0243a;color:#fff}
-.slab ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;flex:1;align-content:center}
-.slab li{border:1.5px dashed #c6ccdc;border-radius:8px;padding:.5rem;text-align:center;font-size:.8rem;font-weight:600}
-.slab .dock{display:flex;justify-content:space-around}.slab .dock i{width:1.2rem;height:1.2rem;border-radius:6px;background:#c6ccdc}
-.slab .goods{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.slab .goods i{border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #c9d3ff}
-.slab .add{border-radius:10px;padding:.6rem;text-align:center;background:#2f55e6;color:#fff;font:700 .85rem/1 Inter,system-ui,sans-serif}
-.packet{position:absolute;left:50%;top:50%;z-index:5;opacity:0;white-space:nowrap;font:700 .9rem/1 "JetBrains Mono",ui-monospace,monospace;color:#062a1e;background:#7df0c8;border-radius:99px;padding:.6rem .9rem;box-shadow:0 0 24px #7df0c8aa}
-.xplode .skip{margin:0;font-size:.75rem;color:#8b95b8}
+.xplode{position:absolute;left:0;right:0;top:0;z-index:20;overflow:hidden;cursor:pointer;background-color:#070d20}
+.flood{position:absolute;top:-10%;width:60%;height:120%;opacity:.35;pointer-events:none;background:conic-gradient(from 150deg at 50% 0,#cfe0ff00,#cfe0ff38 30deg,#cfe0ff00 60deg)}
+.flood.l{left:-12%;rotate:-22deg}.flood.r{right:-12%;rotate:22deg}
+.board{position:absolute;left:50%;top:50%;width:1000px;height:600px;margin:-300px 0 0 -500px}
+.board>*{position:absolute;margin:0;transform-origin:0 0}
+.board>.call,.board>.site{transform-origin:50% 50%}
+.call{left:-40px;right:-40px;top:6px;text-align:center;white-space:nowrap;opacity:0;color:#fff;font:italic 900 56px/1.1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.02em;text-shadow:4px 4px 0 #e0243a}
+.call:nth-child(4){font-size:44px}
+.site{left:150px;top:120px;width:700px;height:420px;border-radius:18px;background:#eef2ff;opacity:0;box-shadow:0 0 0 2px #ffffff55}
+.site .url{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:2px solid #d6ddf5}
+.site .url i{width:13px;height:13px;border-radius:50%;background:#c3cbe4}
+.site .url span{margin-left:14px;padding:6px 18px;border-radius:99px;background:#fff;color:#4b5563;font:600 15px/1 Inter,system-ui,sans-serif}
+.flyer,.throw,.board>s{left:0;top:0;opacity:0;pointer-events:none}
+.flyer,.shelf i{width:100px;height:100px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #d6ddf5}
+.flyer{z-index:3}
+.flyer svg,.shelf svg{display:block;width:100%;height:100%;padding:10px}
+.handset{left:0;top:0;width:240px;height:470px;border-radius:34px;border:8px solid #0b0f19;background:#eef2ff;color:#111827;box-shadow:0 0 0 2px #ffffff55;opacity:0;font-family:Inter,system-ui,sans-serif}
+.handset .top{position:absolute;left:8px;right:8px;top:12px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.handset .bag{padding:6px 10px;border-radius:99px;background:#fff;font-weight:700;font-size:13px}
+.handset .bag em{font-style:normal}
+.handset .bag.got{background:#e0243a;color:#fff}
+.shelf{position:absolute;left:6px;top:54px;display:grid;grid-template-columns:100px 100px;gap:12px;visibility:hidden}
+.stocked .shelf{visibility:visible}
+.handset .buy{position:absolute;left:8px;right:8px;bottom:24px;padding:10px;border-radius:10px;text-align:center;background:#2f55e6;color:#fff;font-weight:700;font-size:15px}
+.handset .os{position:absolute;left:50%;bottom:-22px;translate:-50% 0;margin:0;opacity:0;padding:8px 18px;border-radius:99px;background:#fff;color:#111827;font-weight:800;font-size:17px;box-shadow:0 0 0 3px #e0243a}
+.throw{width:80px;height:80px;z-index:4}
+.throw svg{width:100%;height:100%}
+.board>s{width:11px;height:18px;border-radius:2px;z-index:6}
+.xplode .skip{position:absolute;right:1rem;bottom:.7rem;margin:0;font-size:.75rem;color:#8b95b8}
 /* nothing behind the big moment needs to keep moving */
 .bsn.apart>:not(.xplode),.bsn.apart>:not(.xplode) *{animation-play-state:paused!important}
 .bsn.apart>.wrap,.bsn.apart>.arena,.bsn.apart>.scoreboard{visibility:hidden;transition:visibility 0s .3s}
