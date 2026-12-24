@@ -28,6 +28,7 @@ function build(stage) {
             line.parts.forEach(p => { p.node.textContent = p.text.slice(0, Math.max(0, typed)); typed -= p.text.length; });
             if (line.el) {
                 const done = left >= line.length;
+                if (done && !line.el.classList.contains('in')) spark(line.li, line.el);
                 line.el.classList.toggle('in', done);
             }
             left -= line.length + line.pause;
@@ -154,14 +155,6 @@ if (motion) {
     }, { threshold: 0.3 }).observe(carousel);
 }
 
-// Skill groups light up when picked
-const toolbox = $('.toolbox');
-toolbox.querySelectorAll('.legend button').forEach(button => button.addEventListener('click', () => {
-    const picked = button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.group;
-    toolbox.querySelectorAll('.legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.group === picked));
-    toolbox.querySelectorAll('.elements li').forEach(li => li.classList.toggle('dim', !!picked && li.dataset.group !== picked));
-}));
-
 if (motion) {
     $$('.reveal').forEach(el => once(el, 0.15, () => {
         el.classList.add('in');
@@ -193,13 +186,15 @@ if (motion) {
     }));
 }
 
-// Mark the section being read, and match the header to the landing screen
+// Mark the section being read, and colour the top bar for it
 const links = $$('nav a');
 function onScroll() {
-    $('.top').classList.toggle('over', $('.land').getBoundingClientRect().bottom > 64);
+    const under = $$('main > section').filter(s => s.getBoundingClientRect().top < 64 + innerHeight * 0.2).pop();
+    $('.top').dataset.at = under ? under.id : 'hero';
     $('.top').style.setProperty('--read', Math.min(1, scrollY / (document.documentElement.scrollHeight - innerHeight)).toFixed(3));
     let current;
     links.forEach(a => { if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) current = a; });
+    if (under && under.id === 'earlier') current = links.find(a => a.hash === '#experience');
     links.forEach(a => a === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
 addEventListener('scroll', onScroll, { passive: true });
@@ -247,3 +242,158 @@ form.addEventListener('submit', e => {
 });
 
 $('#year').textContent = new Date().getFullYear();
+
+// Keep the Tower in frame whatever shape the picture is
+const scenery = $('.scenery');
+new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect, shape = width / height;
+    const span = Math.round(216 * shape);
+    scenery.setAttribute('viewBox', shape < 1.45 ? `${Math.max(0, Math.min(520 - span, 192 - span / 2))} 0 ${Math.min(520, span)} 216` : '0 0 520 216');
+}).observe(scenery);
+
+// The periodic table: hover, tap or focus an element to see where it was used
+(function () {
+    const toolbox = $('.toolbox'), table = toolbox.querySelector('.table'), items = [...toolbox.querySelectorAll('.elements li')];
+    const card = toolbox.querySelector('.specimen'), formula = toolbox.querySelector('.formula');
+    let shown, taken = false, timer;
+    // Elements that belong together hop one after another
+    const wave = lit => {
+        if (motion) lit.forEach((li, i) => li.querySelector('button').animate(
+            [{ translate: '0 0', scale: 1 }, { translate: '0 -22px', scale: 1.16 }, { translate: '0 0', scale: 1 }],
+            { duration: 520, delay: i * 85, easing: 'cubic-bezier(.3,.7,.4,1.4)' }));
+    };
+    const inspect = item => {
+        if (item === shown) return;
+        shown = item;
+        items.forEach(li => li.classList.toggle('on', li === item));
+        card.className = 'specimen ' + item.dataset.group;
+        card.querySelector('.symbol').textContent = item.querySelector('b').textContent;
+        card.querySelector('h3').textContent = item.querySelector('span').textContent;
+        const list = card.querySelector('ul'), uses = item.querySelector('template').content.cloneNode(true);
+        if (uses.children.length) list.replaceChildren(uses);
+        else list.innerHTML = '<li class="none">Part of my toolkit.</li>';
+        void card.offsetWidth; // replay the entrance
+        card.classList.add('swap');
+    };
+    const take = item => { taken = true; clearInterval(timer); inspect(item); };
+    items.forEach(item => {
+        const button = item.querySelector('button');
+        button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') take(item); });
+        button.addEventListener('focus', () => take(item));
+        button.addEventListener('click', () => take(item));
+    });
+
+    const buttons = [...toolbox.querySelectorAll('.legend button')];
+    buttons.forEach(button => button.addEventListener('click', () => {
+        const on = button.getAttribute('aria-pressed') !== 'true';
+        buttons.forEach(b => b.setAttribute('aria-pressed', on && b === button));
+        const { group, place } = button.dataset;
+        const match = li => !on || (group ? li.dataset.group === group : li.dataset.used.split(' ').includes(place));
+        items.forEach(li => li.classList.toggle('dim', !match(li)));
+        const lit = items.filter(match);
+        formula.textContent = on && place ? `${button.textContent} = ${lit.map(li => li.querySelector('b').textContent).join(' · ')}` : '';
+        if (on) { take(lit[0]); wave(lit); }
+    }));
+
+    inspect(items[5]);
+    once(table, 0.3, () => {
+        if (!motion) return;
+        setTimeout(() => { table.classList.add('settled'); if (!taken) wave(items.filter(li => li.dataset.used.split(' ').includes('bsn'))); }, 1600);
+        // Until someone takes over, walk through a few elements to show what the card does
+        const tour = [5, 8, 12, 15, 2, 10];
+        let i = 0;
+        timer = setInterval(() => { if (!taken) inspect(items[tour[++i % tour.length]]); }, 2600);
+    });
+})();
+
+// BSN Pocket: light travels from a finished line of code to the thing it builds
+function spark(line, target) {
+    if (!motion || !line.closest('.bsn') || innerWidth < 1000) return;
+    const from = line.getBoundingClientRect(), to = target.getBoundingClientRect();
+    if (from.bottom < 0 || from.top > innerHeight || !to.width) return;
+    const x0 = from.left + Math.min(from.width * 0.7, 260), y0 = from.top + from.height / 2;
+    const x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
+    const at = (x, y, s) => `translate(${x}px,${y}px) scale(${s})`;
+    const dot = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'spark' }));
+    // two fainter dots trail behind the bright one
+    [1, 2].forEach(n => {
+        const tail = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'spark' }));
+        tail.animate([{ transform: at(x0, y0, 0.3), opacity: 0.6 / n }, { transform: at((x0 + x1) / 2, Math.min(y0, y1) - 70, 0.9 / n), opacity: 0.6 / n }, { transform: at(x1, y1, 0.3), opacity: 0 }],
+            { duration: 520, delay: n * 55, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'backwards' }).onfinish = () => tail.remove();
+    });
+    dot.animate([{ transform: at(x0, y0, 0.4) }, { transform: at((x0 + x1) / 2, Math.min(y0, y1) - 70, 1.3) }, { transform: at(x1, y1, 0.7) }],
+        { duration: 520, easing: 'cubic-bezier(.45,0,.35,1)' }).onfinish = () => {
+        dot.remove();
+        target.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
+        const ring = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'ring' }));
+        ring.style.left = x1 + 'px';
+        ring.style.top = y1 + 'px';
+        ring.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(7)', opacity: 0 }], { duration: 500, easing: 'ease-out' })
+            .onfinish = () => ring.remove();
+    };
+}
+
+function wipe(section) {
+    const stripe = section.querySelector('.wipe');
+    if (!motion || !stripe || !section.classList.contains('arrived')) return;
+    stripe.classList.remove('go');
+    void stripe.offsetWidth;
+    stripe.classList.add('go');
+}
+
+if (motion) {
+    const bsn = $('.bsn');
+    once(bsn.querySelector('.intro'), 0.35, () => { bsn.classList.add('arrived'); wipe(bsn); });
+    bsn.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        bsn.style.setProperty('--tilt-y', ((e.clientX / innerWidth - 0.65) * 26).toFixed(1) + 'deg');
+        bsn.style.setProperty('--tilt-x', ((0.5 - e.clientY / innerHeight) * 10).toFixed(1) + 'deg');
+    });
+}
+
+// Scrolling settles: once it stops with the next section well into view, glide the rest of the way
+if (motion) {
+    const stops = [$('.land'), ...$$('section[id]')].filter((s, i, all) => all.indexOf(s) === i);
+    let timer, last = scrollY, down = true, touching = false, gliding = 0;
+    const stop = () => { cancelAnimationFrame(gliding); gliding = 0; };
+    const glideTo = goal => {
+        const from = scrollY, way = goal - from, start = performance.now();
+        const length = Math.min(900, 420 + Math.abs(way) * 0.6);
+        stop();
+        gliding = requestAnimationFrame(function step(now) {
+            const t = clamp((now - start) / length);
+            const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            scrollTo({ top: from + way * eased, behavior: 'instant' });
+            gliding = t < 1 ? requestAnimationFrame(step) : 0;
+        });
+    };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(name => addEventListener(name, stop, { passive: true }));
+    const settle = () => {
+        if (touching || innerWidth < 1000 || $('#lightbox').open || document.activeElement.matches('input, textarea')) return;
+        const head = 64, screen = innerHeight - head;
+        // The section whose top edge is inside the screen is the one arriving (going down) or leaving (going up)
+        const i = stops.findIndex(s => { const top = s.getBoundingClientRect().top - head; return top > 2 && top < screen - 2; });
+        if (i < 1) return;
+        const top = stops[i].getBoundingClientRect().top - head;
+        let target;
+        if (down && top < screen * 0.72) target = stops[i];
+        else if (!down && top > screen * 0.28) target = stops[i - 1];
+        if (target) glideTo(Math.max(0, target.getBoundingClientRect().top + scrollY - head));
+    };
+    addEventListener('scroll', () => {
+        if (scrollY !== last) down = scrollY > last;
+        last = scrollY;
+        clearTimeout(timer);
+        if (!gliding) timer = setTimeout(settle, 170);
+    }, { passive: true });
+    // Never fight a finger that is still on the screen
+    addEventListener('touchstart', () => { touching = true; clearTimeout(timer); }, { passive: true });
+    addEventListener('touchend', () => { touching = false; timer = setTimeout(settle, 170); }, { passive: true });
+}
+
+if (motion) {
+    once(carousel, 0.45, () => {
+        carousel.classList.add('dealt');
+        setTimeout(() => carousel.classList.add('settled'), 1600);
+    });
+}
