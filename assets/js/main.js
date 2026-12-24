@@ -3,7 +3,6 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const motion = root.classList.contains('motion') && !!window.gsap;
 if (!motion) root.classList.remove('motion');
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 let lenis;
 
 // Type a highlighted code block out character by character
@@ -38,63 +37,12 @@ function setScene(step) {
     scenes.forEach(s => {
         const on = s.dataset.scene === step.dataset.scene;
         s.classList.toggle('on', on);
-        if (on) typeCode(s.querySelector('.code'), 12);
     });
 }
 setScene(steps[0]);
 const stepWatch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && setScene(e.target)),
     { rootMargin: matchMedia('(max-width: 860px)').matches ? '-72% 0px -22% 0px' : '-48% 0px -48% 0px' });
 steps.forEach(s => stepWatch.observe(s));
-
-// Falling code behind the hero; glyphs near the pointer light up
-function rain() {
-    const canvas = $('#fx'), ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const glyphs = '{}[]()<>/=;+-*&|!?01constletasyncawaitreturn';
-    const size = 16;
-    let w = 0, h = 0, drops = [];
-    const mouse = { x: -999, y: -999 };
-    function resize() {
-        w = canvas.width = canvas.clientWidth;
-        h = canvas.height = canvas.clientHeight;
-        drops = Array.from({ length: Math.ceil(w / size) }, () => Math.random() * -h / size);
-        ctx.fillStyle = '#0a0e14';
-        ctx.fillRect(0, 0, w, h);
-    }
-    resize();
-    addEventListener('resize', resize);
-    addEventListener('pointermove', e => {
-        const r = canvas.getBoundingClientRect();
-        mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-    }, { passive: true });
-    const pick = () => glyphs[Math.random() * glyphs.length | 0];
-    function paint() {
-        ctx.fillStyle = 'rgba(10,14,20,.09)';
-        ctx.fillRect(0, 0, w, h);
-        ctx.font = size - 2 + 'px "JetBrains Mono", monospace';
-        drops.forEach((y, i) => {
-            const x = i * size, py = y * size;
-            const near = Math.hypot(x - mouse.x, py - mouse.y) < 130;
-            ctx.fillStyle = near ? '#d7ffe4' : 'rgba(74,222,128,.32)';
-            ctx.fillText(pick(), x, py);
-            drops[i] = py > h && Math.random() > 0.975 ? 0 : y + 1;
-        });
-        ctx.fillStyle = 'rgba(74,222,128,.55)';
-        for (let k = 0; k < 14 && mouse.x > 0; k++) ctx.fillText(pick(), mouse.x + (Math.random() - 0.5) * 200, mouse.y + (Math.random() - 0.5) * 200);
-    }
-    if (!motion) { for (let i = 0; i < 60; i++) paint(); return; }
-    let visible = true, frame = 0, last = 0;
-    function loop(now) {
-        frame = 0;
-        if (now - last > 60) { paint(); last = now; }
-        if (visible) frame = requestAnimationFrame(loop);
-    }
-    new IntersectionObserver(([e]) => {
-        visible = e.isIntersecting;
-        if (visible && !frame) frame = requestAnimationFrame(loop);
-    }).observe(canvas);
-}
-rain();
 
 function animate() {
     gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -107,70 +55,22 @@ function animate() {
         gsap.ticker.lagSmoothing(0);
     }
 
-    // Boot sequence, then the hero entrance
-    const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
-    if (!root.classList.contains('seen')) {
-        const lines = '$ git clone brian-yoon\n$ cd brian-yoon && npm install\n✓ react-native  ✓ typescript  ✓ java  ✓ spring-boot\n$ npm run portfolio\n> compiling experience...\n✓ ready';
-        const n = { v: 0 };
-        intro.to(n, { v: lines.length, duration: 1.9, ease: 'none', onUpdate: () => { $('#boot').textContent = lines.slice(0, Math.round(n.v)); } })
-            .to('#loader .bar i', { scaleX: 1, duration: 1.9, ease: 'power1.inOut' }, 0)
-            .to('#loader', { clipPath: 'inset(0 0 100% 0)', duration: 0.6, ease: 'power4.inOut' }, '+=0.25')
-            .set('#loader', { display: 'none' });
-        gsap.set('#loader', { clipPath: 'inset(0 0 0% 0)' });
-        try { sessionStorage.setItem('seen', '1'); } catch (e) {}
-    }
-    intro.from('.hero-in > *', { x: -50, autoAlpha: 0, stagger: 0.1, duration: 0.7 })
-        .from('#editor', { y: 80, rotateX: 25, autoAlpha: 0, transformPerspective: 900, duration: 1 }, '<0.1')
-        .add(() => typeCode($('#editor .code'), 18), '<0.3')
-        .from('.top', { y: -60, autoAlpha: 0, duration: 0.5 }, '<');
+    // Hero entrance, then the editor types itself once
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+        .from('.hero-in > *', { y: 24, autoAlpha: 0, stagger: 0.08, duration: 0.6 })
+        .from('#editor', { y: 40, autoAlpha: 0, duration: 0.8 }, '<0.1')
+        .add(() => typeCode($('#editor .code'), 16), '<0.3');
 
-    // Scrambling last word of the tagline
-    const word = $('#scramble'), words = ['production', 'the App Store', 'real users', 'production'];
-    let w = 0;
-    const glyphs = '01<>[]{}/#$_=';
-    const swap = () => {
-        if (w >= words.length - 1) return;
-        const next = words[++w], o = { p: 0 };
-        gsap.to(o, { p: 1, duration: 0.8, ease: 'none', onUpdate: () => {
-            word.textContent = [...next].map((c, i) => i < o.p * next.length || c === ' ' ? c : glyphs[Math.random() * glyphs.length | 0]).join('');
-        }, onComplete: () => gsap.delayedCall(1.8, swap) });
-    };
-    gsap.delayedCall(4, swap);
-
-    // Hero layers separate as you leave it
-    const out = { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true };
-    gsap.to('.hero-in', { yPercent: -18, ease: 'none', scrollTrigger: out });
-    gsap.to('#editor', { yPercent: -35, ease: 'none', scrollTrigger: out });
     gsap.to('#progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
-
-    // Marquees drift, and speed up and lean with the scroll
-    const rows = $$('.marquee > div').map((el, i) => ({
-        el,
-        tween: gsap.fromTo(el, { xPercent: i % 2 ? -50 : 0 }, { xPercent: i % 2 ? 0 : -50, duration: 28, ease: 'none', repeat: -1 })
-    }));
-    let boost = 0;
-    gsap.ticker.add(() => {
-        const v = lenis ? lenis.velocity : 0;
-        boost += (Math.min(Math.abs(v) / 6, 5) - boost) * 0.1;
-        rows.forEach(r => { r.tween.timeScale(1 + boost); gsap.set(r.el, { skewX: gsap.utils.clamp(-8, 8, v / 6) }); });
-    });
 
     // Statement lights up word by word
     const statement = new SplitText('#statement', { type: 'words' });
     gsap.fromTo(statement.words, { opacity: 0.12 }, { opacity: 1, stagger: 0.1, ease: 'none',
         scrollTrigger: { trigger: '#statement', start: 'top 80%', end: 'bottom 45%', scrub: true } });
 
-    // Section titles type themselves in, behind a block caret
-    $$('.big, .huge, .prompt').forEach(h => {
-        const s = new SplitText(h, { type: 'words,chars' });
-        gsap.from(s.chars, { autoAlpha: 0, duration: 0.01, stagger: 0.045, ease: 'none',
-            onStart: () => h.classList.add('typing'), onComplete: () => h.classList.remove('typing'),
-            scrollTrigger: { trigger: h, start: 'top 88%' } });
-    });
-
-    // The skills file types itself when it comes into view
-    const json = $('.json .code');
-    ScrollTrigger.create({ trigger: json, start: 'top 75%', once: true, onEnter: () => typeCode(json, 7) });
+    // Section titles ease up into place
+    $$('.big, .huge').forEach(h => gsap.from(h, { y: 40, autoAlpha: 0, duration: 0.7, ease: 'power3.out',
+        scrollTrigger: { trigger: h, start: 'top 90%' } }));
 
     // The commit line draws down the history, and each commit slides in
     gsap.fromTo('.branch', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.log', start: 'top 70%', end: 'bottom 60%', scrub: true } });
@@ -211,29 +111,6 @@ function animate() {
 
     gsap.fromTo('.school > img', { yPercent: -8, scale: 1.15 }, { yPercent: 8, scale: 1, ease: 'none',
         scrollTrigger: { trigger: '.school', start: 'top bottom', end: 'bottom top', scrub: true } });
-
-    if (fine) {
-        const cursor = $('#cursor');
-        const x = gsap.quickTo(cursor, 'x', { duration: 0.25, ease: 'power3' });
-        const y = gsap.quickTo(cursor, 'y', { duration: 0.25, ease: 'power3' });
-        addEventListener('pointermove', e => {
-            x(e.clientX); y(e.clientY);
-            cursor.classList.add('seen');
-            cursor.classList.toggle('hot', !!e.target.closest('a, button, input, textarea'));
-        }, { passive: true });
-        $$('.magnetic').forEach(el => {
-            el.addEventListener('pointermove', e => {
-                const r = el.getBoundingClientRect();
-                gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.35, y: (e.clientY - r.top - r.height / 2) * 0.45, duration: 0.3 });
-            });
-            el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.35)' }));
-        });
-        $$('.card').forEach(c => c.addEventListener('pointermove', e => {
-            const r = c.getBoundingClientRect();
-            c.style.setProperty('--x', e.clientX - r.left + 'px');
-            c.style.setProperty('--y', e.clientY - r.top + 'px');
-        }));
-    }
 }
 if (motion) document.fonts.ready.then(animate);
 
