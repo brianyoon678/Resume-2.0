@@ -351,7 +351,20 @@ if (motion) {
 // Scrolling settles: once it stops with the next section well into view, glide the rest of the way
 if (motion) {
     const stops = [$('.land'), ...$$('section[id]')].filter((s, i, all) => all.indexOf(s) === i);
-    let timer, last = scrollY, down = true, touching = false;
+    let timer, last = scrollY, down = true, touching = false, gliding = 0;
+    const stop = () => { cancelAnimationFrame(gliding); gliding = 0; };
+    const glideTo = goal => {
+        const from = scrollY, way = goal - from, start = performance.now();
+        const length = Math.min(900, 420 + Math.abs(way) * 0.6);
+        stop();
+        gliding = requestAnimationFrame(function step(now) {
+            const t = clamp((now - start) / length);
+            const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            scrollTo({ top: from + way * eased, behavior: 'instant' });
+            gliding = t < 1 ? requestAnimationFrame(step) : 0;
+        });
+    };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(name => addEventListener(name, stop, { passive: true }));
     const settle = () => {
         if (touching || innerWidth < 1000 || $('#lightbox').open || document.activeElement.matches('input, textarea')) return;
         const head = 64, screen = innerHeight - head;
@@ -362,13 +375,13 @@ if (motion) {
         let target;
         if (down && top < screen * 0.72) target = stops[i];
         else if (!down && top > screen * 0.28) target = stops[i - 1];
-        if (target) scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + scrollY - head), behavior: 'smooth' });
+        if (target) glideTo(Math.max(0, target.getBoundingClientRect().top + scrollY - head));
     };
     addEventListener('scroll', () => {
         if (scrollY !== last) down = scrollY > last;
         last = scrollY;
         clearTimeout(timer);
-        timer = setTimeout(settle, 170);
+        if (!gliding) timer = setTimeout(settle, 170);
     }, { passive: true });
     // Never fight a finger that is still on the screen
     addEventListener('touchstart', () => { touching = true; clearTimeout(timer); }, { passive: true });
