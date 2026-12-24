@@ -71,13 +71,8 @@ addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
 onScroll();
 
-// Screenshots: arrows and a full-size viewer
-const strip = $('.shots ul');
-$$('[data-scroll]').forEach(b => b.addEventListener('click', () =>
-    strip.scrollBy({ left: Number(b.dataset.scroll) * strip.clientWidth * 0.8 })));
-if (motion) strip.style.scrollBehavior = 'smooth';
-
-const box = $('#lightbox'), shots = $$('.shots li button');
+// Screenshot viewer
+const box = $('#lightbox'), shots = $$('.shots button');
 let index = 0;
 function show(i) {
     index = (i + shots.length) % shots.length;
