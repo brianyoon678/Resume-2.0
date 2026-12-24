@@ -79,7 +79,9 @@ $$('[data-tabs]').forEach(section => {
     let current = 0, timer, visible = false, held = false, run = 0;
 
     const open = i => {
+        const previous = current;
         current = (i + tabs.length) % tabs.length;
+        panels.forEach((panel, n) => panel.classList.toggle('was', n === previous && previous !== current));
         tabs.forEach((tab, n) => {
             tab.setAttribute('aria-selected', n === current);
             tab.tabIndex = n === current ? 0 : -1;
