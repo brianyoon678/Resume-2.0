@@ -221,7 +221,8 @@
   }
 
   function frame(now) {
-    const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
+    if (last && now - last < 31) { raf = requestAnimationFrame(frame); return; }
+    const dt = Math.min(.05, last ? (now - last) / 1000 : .033);
     last = now; life += dt;
     if (arrived) clock += dt;
     const was = onTower;

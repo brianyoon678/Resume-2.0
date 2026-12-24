@@ -462,7 +462,7 @@ new ResizeObserver(([entry]) => {
 
 // BSN Pocket: light travels from a finished line of code to the thing it builds
 function spark(line, target) {
-    if (!motion || !line.closest('.bsn') || innerWidth < 1000) return;
+    if (!motion || !line.closest('.bsn') || innerWidth < 1000 || document.querySelector('.xplode')) return;
     const from = line.getBoundingClientRect(), to = target.getBoundingClientRect();
     if (from.bottom < 0 || from.top > innerHeight || !to.width) return;
     const x0 = from.left + Math.min(from.width * 0.7, 260), y0 = from.top + from.height / 2;
@@ -551,3 +551,9 @@ if (motion) {
         setTimeout(() => carousel.classList.add('settled'), 1600);
     });
 }
+
+/* sections out of sight stop animating, so the one being read gets the whole frame */
+(() => {
+    const watch = new IntersectionObserver(hits => hits.forEach(h => h.target.classList.toggle('offstage', !h.isIntersecting)), { rootMargin: '80px 0px' });
+    document.querySelectorAll('section').forEach(s => watch.observe(s));
+})();

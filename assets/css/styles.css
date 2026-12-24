@@ -173,17 +173,14 @@ figure.scene{margin:0;position:relative;overflow:hidden}
 .sky i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;background:radial-gradient(closest-side,#3f63ff66,transparent);right:-12vmax;top:-18vmax}
 .sky i:nth-child(2){background:radial-gradient(closest-side,#8b5cf655,transparent);left:-22vmax;right:auto;top:10%}
 .sky i:nth-child(3){background:radial-gradient(closest-side,#12c99a3d,transparent);right:18%;top:auto;bottom:-28vmax}
-.motion .sky i{animation:wander 11s ease-in-out infinite alternate}
-.motion .sky i:nth-child(2){animation-duration:15s}
-.motion .sky i:nth-child(3){animation-duration:19s}
-@keyframes wander{to{translate:-14vmax 9vmax;scale:1.3}}
-.sky b{position:absolute;left:-50%;right:-50%;bottom:0;height:46%;background:linear-gradient(#8ea2ff38 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,#8ea2ff30 1px,transparent 1px) 0 0/64px 100%;transform:perspective(420px) rotateX(58deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
-.motion .sky b{animation:floor 2.2s linear infinite}
-@keyframes floor{to{background-position:0 48px,0 0}}
+.sky b::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(#8ea2ff38 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,#8ea2ff30 1px,transparent 1px) 0 0/64px 100%}
+.sky b{position:absolute;left:-50%;right:-50%;bottom:0;height:46%;overflow:hidden;transform:perspective(420px) rotateX(58deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
 .scene3d{--w:min(15rem,calc((100svh - 19rem) * .46),17.5vw);height:calc(var(--w) * 2.17);perspective:1500px;display:flex;justify-content:center;translate:0 calc(var(--go) * -2rem)}
 .stack{position:relative;width:var(--w);height:100%;transform-style:preserve-3d;transform:rotateX(calc(6deg + var(--my) * -10deg)) rotateY(calc(-20deg + var(--mx) * 14deg + var(--go) * -14deg));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.motion .stack{animation:arrive 1.8s .2s cubic-bezier(.2,.85,.2,1) backwards}
-@keyframes arrive{from{opacity:0;translate:0 40vh;rotate:y 200deg;scale:.4}}
+.motion .stack{animation:arrive 1.3s .15s cubic-bezier(.2,.85,.2,1) backwards;will-change:transform}
+@keyframes arrive{from{translate:0 30vh;rotate:y 70deg;scale:.6}}
+.motion .scene3d{animation:appear .5s .15s backwards}
+@keyframes appear{from{opacity:0}}
 .layer{position:absolute;inset:0;border-radius:calc(var(--w) * .14);transform-style:preserve-3d}
 .layer>em{position:absolute;left:50%;top:-1.9rem;translate:-50% 0;font:700 .72rem/1 "JetBrains Mono",monospace;font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:#b9c6ff;white-space:nowrap}
 .source{background:#10172acc;border:1px solid #7c96ff66;transform:translateX(calc(var(--w) * -.84 * (1 + var(--go) * .3))) translateZ(calc(var(--w) * -.45 * (1 + var(--go))))}
@@ -196,16 +193,16 @@ figure.scene{margin:0;position:relative;overflow:hidden}
 .blueprint .ink{fill:#8ea6ff66;stroke:none}
 .built{transform:translateX(calc(var(--w) * .84 * (1 + var(--go) * .3))) translateZ(calc(var(--w) * .45 * (1 + var(--go))))}
 .built::before{content:"";position:absolute;inset:-6px;border:6px solid #1d2438;border-radius:inherit;box-shadow:0 40px 80px #000a;opacity:0}
-.piece{position:absolute;background-image:url("../images/sportship/home.webp");border-radius:8px;box-shadow:0 14px 30px #0008;outline:1px solid #ffffff24;transform:translateZ(calc(var(--n) * 7px))}
-.motion .source span{animation:write 9s calc(var(--n) * .14s) steps(24) infinite backwards}
+.piece{position:absolute;background-image:url("../images/sportship/home.webp");border-radius:8px;box-shadow:0 6px 12px #0007;outline:1px solid #ffffff24;transform:translateZ(calc(var(--n) * 7px))}
+.motion .source span{animation:write 9s calc(1.5s + var(--n) * .14s) steps(24) infinite backwards}
 @keyframes write{0%,12%{clip-path:inset(0 100% 0 0)}30%,100%{clip-path:inset(0 0 0 0)}}
-.motion .source{animation:apart-back 9s ease-in-out infinite}
-.motion .blueprint{animation:apart-mid 9s ease-in-out infinite}
-.motion .built{animation:apart-front 9s ease-in-out infinite}
-.motion .built::before{animation:whole 9s ease-in-out infinite}
-.motion .piece{animation:lift 9s calc(var(--n) * .09s) cubic-bezier(.45,0,.2,1) infinite}
-.motion .layer>em{animation:label 9s ease-in-out infinite}
-.motion .built>em{animation:label-end 9s ease-in-out infinite}
+.motion .source{animation:apart-back 9s 1.5s ease-in-out infinite backwards;will-change:transform,opacity}
+.motion .blueprint{animation:apart-mid 9s 1.5s ease-in-out infinite backwards;will-change:transform,opacity}
+.motion .built{animation:apart-front 9s 1.5s ease-in-out infinite backwards;will-change:transform,opacity}
+.motion .built::before{animation:whole 9s 1.5s ease-in-out infinite backwards}
+.motion .piece{animation:lift 9s calc(1.5s + var(--n) * .09s) cubic-bezier(.45,0,.2,1) infinite backwards}
+.motion .layer>em{animation:label 9s 1.5s ease-in-out infinite backwards}
+.motion .built>em{animation:label-end 9s 1.5s ease-in-out infinite backwards}
 @keyframes apart-back{0%,6%,94%,100%{transform:translateZ(-2px);opacity:0}26%,76%{transform:translateX(calc(var(--w) * -.84 * (1 + var(--go) * .3))) translateZ(calc(var(--w) * -.45 * (1 + var(--go))));opacity:1}}
 @keyframes apart-mid{0%,8%,92%,100%{transform:translateZ(-1px);opacity:0}26%,76%{transform:translateZ(calc(var(--go) * var(--w) * .1));opacity:1}}
 @keyframes apart-front{0%,6%,94%,100%{transform:translateZ(0)}26%,76%{transform:translateX(calc(var(--w) * .84 * (1 + var(--go) * .3))) translateZ(calc(var(--w) * .45 * (1 + var(--go))))}}
@@ -440,7 +437,7 @@ html{scroll-padding-top:4rem}
 /* ---------- BSN Pocket: game night ---------- */
 .bsn{isolation:isolate}
 .arena{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.beam{position:absolute;top:-6%;width:46%;height:105%;background:linear-gradient(#cfe0ff22,#cfe0ff00 85%);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;filter:blur(10px)}
+.beam{position:absolute;top:-6%;width:46%;height:105%;background:conic-gradient(from 155deg at 50% 0,#cfe0ff00,#cfe0ff1f 18deg,#cfe0ff2b 25deg,#cfe0ff1f 32deg,#cfe0ff00 50deg);-webkit-mask:linear-gradient(#000,#0000 88%);mask:linear-gradient(#000,#0000 88%);transform-origin:50% 0;will-change:rotate}
 .beam.left{left:-4%;rotate:-24deg}.beam.right{right:-4%;rotate:24deg}
 .motion .beam.left{animation:sweep-l 13s ease-in-out infinite alternate}
 .motion .beam.right{animation:sweep-r 16s ease-in-out infinite alternate}
@@ -460,7 +457,7 @@ html{scroll-padding-top:4rem}
 .bsn h2{text-shadow:4px 4px 0 #e0243a}
 @media (min-width:1000px){
   .bsn .view{perspective:1100px}
-  .motion .bsn .device{transform:rotateY(var(--tilt-y,-9deg)) rotateX(var(--tilt-x,3deg));transition:transform .7s cubic-bezier(.22,.7,.25,1);box-shadow:0 0 0 1px #ffffff30,0 30px 60px #0008,0 0 70px #3d6bff55}
+  .motion .bsn .device{transform:rotateY(var(--tilt-y,-9deg)) rotateX(var(--tilt-x,3deg));transition:transform .7s cubic-bezier(.22,.7,.25,1);box-shadow:0 0 0 1px #ffffff30,0 18px 30px #0007,0 0 28px #3d6bff55}
 }
 .spark{position:fixed;left:0;top:0;z-index:30;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #ff5a6e,0 0 26px 10px #e0243a88;pointer-events:none}
 .ring{position:fixed;z-index:30;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #ff7385;pointer-events:none}
@@ -692,6 +689,7 @@ html{scroll-padding-top:4rem}
 .campus.counting [aria-selected=true] i{animation:count var(--wait) linear forwards}
 .campus .panels{position:relative;background:#bf5700;padding:8px;box-shadow:inset 0 0 0 3px #7a3700,0 6px 0 #7a3700,8px 14px 0 #0004;perspective:2200px}
 .campus .panel{display:grid;grid-template-columns:minmax(0,1fr);transition:none}
+.js .campus .panel.on{transition:none}   /* a fading page showed the orange cover through it */
 .pg{position:relative;min-width:0;background:var(--paper);padding:1.3rem 1.3rem 2.1rem}
 .folio{position:absolute;bottom:.55rem;right:1.2rem;font-size:.75rem;color:#8a6a4c}
 .pg.l .folio{right:auto;left:1.2rem}
@@ -704,7 +702,7 @@ html{scroll-padding-top:4rem}
 .campus h2 span span{display:inline-block}
 .campus .degree{font-style:italic;font-size:1.05rem;line-height:1.35;margin:.6rem 0 0;padding-bottom:.8rem;color:#5d4030;border-bottom:3px double #c9ae84}
 .chapter{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--burnt)}
-.campus .panel h3{margin:.1rem 0 .8rem;font-size:1.5rem;line-height:1.2;padding-bottom:.35rem;border-bottom:2px solid var(--ink)}
+.campus .pg h3{margin:.1rem 0 .8rem;font-size:1.5rem;line-height:1.2;padding-bottom:.35rem;border-bottom:2px solid var(--ink)}
 .lede{margin:1rem 0 0;font-size:.92rem;font-style:italic;line-height:1.55;color:#5d4030}
 .toc{list-style:none;margin:.8rem 0 0;padding:0}
 .toc button{display:flex;align-items:baseline;gap:.6rem;width:100%;font:1.05rem/1.3 Georgia,"Times New Roman",serif;color:var(--ink);background:none;border:0;padding:.6rem .35rem;cursor:pointer;text-align:left}
@@ -735,9 +733,10 @@ html{scroll-padding-top:4rem}
 @media (max-width:999px){.pg.l{border-bottom:2px solid #8d6b45}}
 /* the turning leaf: what was on it in front, what comes next behind */
 .flipper{position:absolute;top:8px;bottom:8px;z-index:5;transform-style:preserve-3d;pointer-events:none}
-.flipper .face{position:absolute;inset:0;display:grid;backface-visibility:hidden;overflow:hidden;background:var(--paper)}
-.flipper .back{transform:rotateY(180deg)}
-.flipper .face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000,#00000024 45%,#ffffff30 60%,#0000)}
+.flipper .face{position:absolute;inset:0;display:grid;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;background:var(--paper);transform:translateZ(1px)}
+.flipper .back{transform:rotateY(180deg) translateZ(1px)}
+.flipper .face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000,#00000024 45%,#ffffff30 60%,#0000);animation:shade .9s both}
+@keyframes shade{0%,100%{opacity:0}50%{opacity:1}}
 .under{position:absolute;top:8px;bottom:8px;z-index:4;display:grid;pointer-events:none}
 @media (min-width:1000px) and (max-height:700px){
   .campus>.wrap{padding-block:.6rem}
@@ -746,10 +745,10 @@ html{scroll-padding-top:4rem}
   .campus .degree{margin-top:.35rem;padding-bottom:.45rem;font-size:.95rem}
   .fig.tower i{height:5rem}
   .fig.layers li{padding:.25rem}
-  .campus .panel h3{font-size:1.2rem;margin-bottom:.5rem}
+  .campus .pg h3{font-size:1.2rem;margin-bottom:.5rem}
   .track{gap:.5rem}
   .controls{margin-top:.7rem}
-  #panel-courses .gloss{display:none}
+  .brief .gloss{display:none}
 }
 /* the book opens, then the ink goes down the first time each page is seen */
 .motion .campus .book{opacity:0}
@@ -845,3 +844,41 @@ html{scroll-padding-top:4rem}
 .contrail{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;pointer-events:none}
 /* a hidden tab panel must never catch the pointer, whatever its children say */
 .js .panel:not(.on){pointer-events:none}
+
+.offstage *,.offstage *::before,.offstage *::after{animation-play-state:paused!important}
+.campus.alive .scenery{display:none}
+/* once the book has been read, nothing on a page is redrawn as it arrives */
+.motion .campus .in .book.read .panel.on *{animation:none}
+
+/* ---------- BSN Pocket: the app comes apart ---------- */
+.take-apart{display:none;font:700 .72rem/1 Inter,system-ui,sans-serif;color:#fff;background:#e0243a;border:0;border-radius:8px;padding:.35rem .6rem;cursor:pointer}
+@media (min-width:1000px){.motion .take-apart{display:table;margin:.45rem 0 0}}
+.take-apart:hover{background:#ff3a51}
+.xplode{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse at 50% 55%,#1b2d63,#070d20 70%)}
+.xplode .head{margin:0;text-align:center}
+.xplode .head b{display:block;font:italic 900 clamp(1.8rem,4vw,3rem)/1.05 Inter,system-ui,sans-serif;text-transform:uppercase;text-shadow:3px 3px 0 #e0243a}
+.xplode .head span{display:block;margin-top:.4rem;color:#c3cbe4}
+.xplode .deck{--h:min(26rem,calc(100svh - 18rem));position:relative;width:min(70rem,94%);height:var(--h);perspective:1400px;transform-style:preserve-3d}
+.slab{position:absolute;left:50%;top:0;width:calc(var(--h) * .56);margin-left:calc(var(--h) * -.28);height:100%;border-radius:26px;padding:.9rem;display:flex;flex-direction:column;gap:.7rem;color:#111827;will-change:transform}
+.slab h4{margin:0;font:800 1.05rem/1.2 Inter,system-ui,sans-serif;text-align:center}
+.slab h4 small{display:block;font:500 .72rem/1.4 "JetBrains Mono",ui-monospace,monospace;opacity:.7}
+.slab.native{background:#fff;border:7px solid #0b0f19;box-shadow:0 0 0 2px #ff7385}
+.slab.web{background:#eef2ff;border:3px dashed #5b7cff}
+.slab.link{width:calc(var(--h) * .3);margin-left:calc(var(--h) * -.15);background:#ffffff0d;border:1.5px solid #7df0c8;color:#eafff7;align-items:center}
+.slab .spine{flex:1;width:4px;border-radius:4px;background:repeating-linear-gradient(#7df0c8 0 10px,transparent 10px 18px)}
+.slab .top{display:flex;justify-content:space-between;gap:.4rem;font:700 .75rem/1 Inter,system-ui,sans-serif}
+.slab .top span{border-radius:99px;padding:.45rem .6rem;background:#eef0f6;white-space:nowrap}
+.slab .session.got{background:#0f9d6b;color:#fff}
+.slab .bag em{font-style:normal}
+.slab .bag.got{background:#e0243a;color:#fff}
+.slab ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;flex:1;align-content:center}
+.slab li{border:1.5px dashed #c6ccdc;border-radius:8px;padding:.5rem;text-align:center;font-size:.8rem;font-weight:600}
+.slab .dock{display:flex;justify-content:space-around}.slab .dock i{width:1.2rem;height:1.2rem;border-radius:6px;background:#c6ccdc}
+.slab .goods{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.slab .goods i{border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #c9d3ff}
+.slab .add{border-radius:10px;padding:.6rem;text-align:center;background:#2f55e6;color:#fff;font:700 .85rem/1 Inter,system-ui,sans-serif}
+.packet{position:absolute;left:50%;top:50%;z-index:5;opacity:0;white-space:nowrap;font:700 .9rem/1 "JetBrains Mono",ui-monospace,monospace;color:#062a1e;background:#7df0c8;border-radius:99px;padding:.6rem .9rem;box-shadow:0 0 24px #7df0c8aa}
+.xplode .skip{margin:0;font-size:.75rem;color:#8b95b8}
+/* nothing behind the big moment needs to keep moving */
+.bsn.apart>:not(.xplode),.bsn.apart>:not(.xplode) *{animation-play-state:paused!important}
+.bsn.apart>.wrap,.bsn.apart>.arena,.bsn.apart>.scoreboard{visibility:hidden;transition:visibility 0s .3s}
