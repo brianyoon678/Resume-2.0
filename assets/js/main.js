@@ -86,7 +86,6 @@ $$('[data-tabs]').forEach(section => {
             panels[n].classList.toggle('on', n === current);
         });
         const scene = scenes[current], mine = ++run;
-        wipe(section);
         if (scene && visible) {
             const start = performance.now();
             (function frame(now) {
@@ -261,6 +260,12 @@ frameTower();
     const toolbox = $('.toolbox'), table = toolbox.querySelector('.table'), items = [...toolbox.querySelectorAll('.elements li')];
     const card = toolbox.querySelector('.specimen'), formula = toolbox.querySelector('.formula');
     let shown, taken = false, timer;
+    // Elements that belong together hop one after another
+    const wave = lit => {
+        if (motion) lit.forEach((li, i) => li.querySelector('button').animate(
+            [{ translate: '0 0', scale: 1 }, { translate: '0 -22px', scale: 1.16 }, { translate: '0 0', scale: 1 }],
+            { duration: 520, delay: i * 85, easing: 'cubic-bezier(.3,.7,.4,1.4)' }));
+    };
     const inspect = item => {
         if (item === shown) return;
         shown = item;
@@ -291,15 +296,15 @@ frameTower();
         items.forEach(li => li.classList.toggle('dim', !match(li)));
         const lit = items.filter(match);
         formula.textContent = on && place ? `${button.textContent} = ${lit.map(li => li.querySelector('b').textContent).join(' · ')}` : '';
-        if (on) take(lit[0]);
+        if (on) { take(lit[0]); wave(lit); }
     }));
 
-    inspect(items[6]);
+    inspect(items[5]);
     once(table, 0.3, () => {
         if (!motion) return;
-        setTimeout(() => table.classList.add('settled'), 1600);
+        setTimeout(() => { table.classList.add('settled'); if (!taken) wave(items.filter(li => li.dataset.used.split(' ').includes('bsn'))); }, 1600);
         // Until someone takes over, walk through a few elements to show what the card does
-        const tour = [6, 12, 16, 19, 2, 14];
+        const tour = [5, 8, 12, 15, 2, 10];
         let i = 0;
         timer = setInterval(() => { if (!taken) inspect(items[tour[++i % tour.length]]); }, 2600);
     });
@@ -314,9 +319,16 @@ function spark(line, target) {
     const x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
     const at = (x, y, s) => `translate(${x}px,${y}px) scale(${s})`;
     const dot = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'spark' }));
+    // two fainter dots trail behind the bright one
+    [1, 2].forEach(n => {
+        const tail = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'spark' }));
+        tail.animate([{ transform: at(x0, y0, 0.3), opacity: 0.6 / n }, { transform: at((x0 + x1) / 2, Math.min(y0, y1) - 70, 0.9 / n), opacity: 0.6 / n }, { transform: at(x1, y1, 0.3), opacity: 0 }],
+            { duration: 520, delay: n * 55, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'backwards' }).onfinish = () => tail.remove();
+    });
     dot.animate([{ transform: at(x0, y0, 0.4) }, { transform: at((x0 + x1) / 2, Math.min(y0, y1) - 70, 1.3) }, { transform: at(x1, y1, 0.7) }],
         { duration: 520, easing: 'cubic-bezier(.45,0,.35,1)' }).onfinish = () => {
         dot.remove();
+        target.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
         const ring = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'ring' }));
         ring.style.left = x1 + 'px';
         ring.style.top = y1 + 'px';
@@ -368,4 +380,20 @@ if (motion) {
     // Never fight a finger that is still on the screen
     addEventListener('touchstart', () => { touching = true; clearTimeout(timer); }, { passive: true });
     addEventListener('touchend', () => { touching = false; timer = setTimeout(settle, 170); }, { passive: true });
+}
+
+if (motion) {
+    // Evening falls on the campus each time you arrive, and the Tower lights up
+    const campus = $('.campus');
+    let dusk;
+    new IntersectionObserver(([hit]) => {
+        clearTimeout(dusk);
+        if (hit.intersectionRatio >= 0.6) dusk = setTimeout(() => campus.classList.add('lit'), 700);
+        else if (!hit.isIntersecting) campus.classList.remove('lit');
+    }, { threshold: [0, 0.6] }).observe(campus);
+
+    once(carousel, 0.45, () => {
+        carousel.classList.add('dealt');
+        setTimeout(() => carousel.classList.add('settled'), 1600);
+    });
 }
