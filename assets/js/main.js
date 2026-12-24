@@ -2,43 +2,59 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const motion = document.documentElement.classList.contains('motion');
 
-// Type a window's code line by line; a finished line builds its piece of the screen
+// A code window and the screen it builds. render(t) shows the state at t (0 to 1),
+// so the same scene can be typed by a timer or written by scrolling.
 function build(stage) {
     const view = stage.querySelector('.view'), cursor = view.querySelector('.cursor');
     const lines = [...stage.querySelectorAll('.code li')].map(li => {
         const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
         const parts = [];
         while (walker.nextNode()) parts.push({ node: walker.currentNode, text: walker.currentNode.textContent });
-        return { li, parts, length: parts.reduce((n, p) => n + p.text.length, 0) };
+        const el = li.dataset.show && view.querySelector(`[data-el="${li.dataset.show}"]`);
+        // Each line also costs a short pause, longer when it builds something
+        return { li, parts, el, length: parts.reduce((n, p) => n + p.text.length, 0), pause: el ? 26 : 6 };
     });
-    lines.forEach(line => line.parts.forEach(p => { p.node.textContent = ''; }));
+    const total = lines.reduce((n, l) => n + l.length + l.pause, 0);
+    let pointed;
 
     const point = el => {
         let x = el.offsetWidth * 0.7, y = el.offsetHeight * 0.6;
         for (let node = el; node && node !== view; node = node.offsetParent) { x += node.offsetLeft; y += node.offsetTop; }
         cursor.style.translate = `${Math.min(x, view.offsetWidth - 70)}px ${y}px`;
-        cursor.classList.add('on');
     };
 
-    return () => {
-        let i = 0, typed = 0;
-        (function tick() {
-            const line = lines[i];
-            if (!line) return setTimeout(() => cursor.classList.remove('on'), 1600);
-            line.li.classList.add('typing');
-            typed += 2;
-            let left = typed;
-            line.parts.forEach(p => { p.node.textContent = p.text.slice(0, Math.max(0, left)); left -= p.text.length; });
-            if (typed < line.length) return setTimeout(tick, 24);
-            line.li.classList.remove('typing');
-            const el = line.li.dataset.show && view.querySelector(`[data-el="${line.li.dataset.show}"]`);
-            if (el) { el.classList.add('in'); point(el); }
-            i++;
-            typed = 0;
-            setTimeout(tick, el ? 420 : 90);
-        })();
+    const render = t => {
+        let left = Math.round(t * total), last;
+        lines.forEach(line => {
+            let typed = Math.max(0, Math.min(line.length, left));
+            line.li.classList.toggle('typing', left > 0 && left < line.length + line.pause);
+            line.parts.forEach(p => { p.node.textContent = p.text.slice(0, Math.max(0, typed)); typed -= p.text.length; });
+            if (line.el) {
+                const done = left >= line.length;
+                line.el.classList.toggle('in', done);
+                if (done) last = line.el;
+            }
+            left -= line.length + line.pause;
+        });
+        stage.style.setProperty('--t', t.toFixed(3));
+        cursor.classList.toggle('on', !!last && t < 0.999);
+        if (last && last !== pointed) point(pointed = last);
     };
+    render(0);
+    return { render, duration: total * 13 };
 }
+
+// Type a scene at its own pace
+function type({ render, duration }) {
+    const start = performance.now();
+    (function frame(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / duration));
+        render(t);
+        if (t < 1) requestAnimationFrame(frame);
+    })(start);
+}
+
+const clamp = n => Math.min(1, Math.max(0, n));
 
 function countUp(el) {
     const target = Number(el.dataset.count), start = performance.now();
@@ -63,60 +79,96 @@ const cut = value => compare.style.setProperty('--cut', value + '%');
 slider.addEventListener('input', () => { touched = true; cut(slider.value); });
 
 if (motion) {
-    $$('.stage').forEach(stage => once(stage, 0.3, build(stage)));
+    // On a roomy screen each scene is pinned and scrolling writes it.
+    // Otherwise it types itself when it comes into view.
+    const pinned = matchMedia('(min-width:901px) and (min-height:680px)').matches;
+    document.documentElement.classList.toggle('pinned', pinned);
+    const scrubbed = [];
+    $$('.screen').forEach(screen => {
+        const stage = screen.querySelector('.stage');
+        const scene = stage && build(stage);
+        if (pinned && !screen.classList.contains('hero')) scrubbed.push({ screen, scene });
+        else if (scene) once(stage, 0.3, () => type(scene));
+    });
     $$('.reveal').forEach(el => once(el, 0.15, () => {
         el.classList.add('in');
         el.querySelectorAll('[data-count]').forEach(countUp);
     }));
-
-    // Show the slider working once, unless the visitor is already using it
-    once(compare, 0.5, () => {
-        const start = performance.now();
-        (function sweep(now) {
-            if (touched) return;
-            const t = Math.min(1, Math.max(0, (now - start) / 3600));
-            const value = 50 + 50 * Math.sin(t * Math.PI * 2);
-            slider.value = value;
-            cut(value);
-            if (t < 1) requestAnimationFrame(sweep);
-        })(start);
-    });
 
     // Loop a scene only while it is on screen
     const playing = new IntersectionObserver(entries => entries.forEach(e =>
         e.target.classList.toggle('play', e.isIntersecting)), { threshold: 0.2 });
     $$('.scene').forEach(el => playing.observe(el));
 
-    // Headlines rise word by word
-    $$('h2, .say h3').forEach(h => {
-        const words = h.textContent.trim().split(/\s+/);
-        h.setAttribute('aria-label', words.join(' '));
-        h.textContent = '';
-        words.forEach((word, i) => {
+    const split = (el, pieces, className, gap) => {
+        el.setAttribute('aria-label', el.textContent.trim());
+        el.textContent = '';
+        pieces.forEach((piece, i) => {
             const span = document.createElement('span');
-            span.className = 'word';
+            span.className = className;
             span.setAttribute('aria-hidden', 'true');
-            span.textContent = word;
-            span.style.transitionDelay = i * 90 + 'ms';
-            h.append(span, ' ');
+            span.textContent = piece;
+            span.style.setProperty('--i', i);
+            span.style.transitionDelay = i * gap + 'ms';
+            el.append(span, className === 'word' ? ' ' : '');
         });
+    };
+    // Headlines rise word by word; the giant titles assemble letter by letter with the scroll
+    $$('h2:not(.giant), .say h3').forEach(h => {
+        split(h, h.textContent.trim().split(/\s+/), 'word', 90);
         once(h, 0.6, () => h.classList.add('words-in'));
     });
+    $$('.giant:not(.mid)').forEach(h => split(h, [...h.textContent.trim()], 'letter', 0));
 
-    // Windows and screens swing into place as they scroll up
-    const growers = $$('[data-grow]:not(.hero [data-grow])');
-    const grow = () => growers.forEach(el => {
-        const p = (innerHeight - el.getBoundingClientRect().top) / (innerHeight * 0.75);
-        el.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(3));
+    // Everything that follows the scroll position. --e runs 0 to 1 as an element enters.
+    const entering = $$('.chapter, .campus, .screen:not(.hero), .job');
+    const gallery = $('.gallery'), track = gallery.querySelector('.shots'), artboards = [...track.children];
+    let travel = 0;
+    const measure = () => {
+        // The gallery is as tall as the sideways distance it has to cover
+        travel = pinned ? track.scrollWidth - innerWidth : 0;
+        gallery.style.height = pinned ? travel + innerHeight + 'px' : '';
+    };
+    const update = () => {
+        entering.forEach(el => el.style.setProperty('--e', clamp((innerHeight - el.getBoundingClientRect().top) / (innerHeight * 0.85)).toFixed(3)));
+        scrubbed.forEach(({ screen, scene }) => {
+            const box = screen.getBoundingClientRect();
+            const t = clamp((innerHeight * 0.5 - box.top) / (innerHeight * 0.5 + (box.height - innerHeight) * 0.8));
+            screen.style.setProperty('--s', t.toFixed(3));
+            if (scene) scene.render(t);
+            else if (!touched) {
+                // Scrolling turns the wireframe into the shipped screen
+                const value = 100 * (1 - clamp((t - 0.2) / 0.7));
+                slider.value = value;
+                cut(value);
+            }
+        });
+        if (!pinned) return;
+        track.style.translate = `${-travel * clamp(-gallery.getBoundingClientRect().top / (gallery.offsetHeight - innerHeight))}px`;
+        // Artboards turn toward the middle of the screen as they pass
+        artboards.forEach(li => {
+            const box = li.getBoundingClientRect();
+            const d = Math.max(-1, Math.min(1, (box.left + box.width / 2 - innerWidth / 2) / (innerWidth / 2)));
+            li.style.transform = `perspective(900px) rotateY(${(-38 * d).toFixed(1)}deg) translateY(${(d * d * 2.5).toFixed(2)}rem)`;
+        });
+    };
+    // Keyboard users reach off-screen artboards by scrolling to them
+    if (pinned) track.addEventListener('focusin', e => {
+        const li = e.target.closest('li');
+        gallery.parentElement.scrollLeft = 0;
+        scrollTo({ top: gallery.offsetTop + Math.min(travel, Math.max(0, li.offsetLeft + li.offsetWidth / 2 - innerWidth / 2)), behavior: 'instant' });
     });
-    addEventListener('scroll', grow, { passive: true });
-    addEventListener('resize', grow);
-    grow();
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', () => { measure(); update(); });
+    addEventListener('load', () => { measure(); update(); });
+    measure();
+    update();
 }
 
 // Mark the section being read in the navigation
 const links = $$('nav a');
 function onScroll() {
+    $('.top').style.setProperty('--read', Math.min(1, scrollY / (document.documentElement.scrollHeight - innerHeight)).toFixed(3));
     let current;
     links.forEach(a => { if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) current = a; });
     links.forEach(a => a === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
