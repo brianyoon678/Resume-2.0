@@ -21,6 +21,8 @@
   const order = windows.map(() => rnd());
   const stars = Array.from({ length: 90 }, () => [rnd() * W | 0, rnd() * 140 | 0, rnd() * 6.3, rnd() < .12]);
   const tints = {};
+  let pointer = null, glow = 0;   // where the mouse is on the art, and how lit it has made the Tower
+  const near = (x, y, r) => pointer && Math.hypot(pointer.x - x, pointer.y - y) < r;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const steps = v => Math.round(clamp(v) * 8) / 8;   // fades move in pixel-art steps
@@ -50,7 +52,7 @@
   function walker(w, t, dim) {
     const x = ((w.at + w.speed * t) % (W + 20) + W + 20) % (W + 20) - 10;
     const step = Math.floor(t * 6 + w.at) % 2;
-    const y = w.y - step * .4;
+    const y = w.y - step * .4 - (near(x, w.y, 12) ? Math.abs(Math.sin(t * 11)) * 6 : 0);
     g.globalAlpha = 1 - dim * .45;
     dot(x, y - 3, 2, 2, '#f0c29a'); dot(x, y - 4, 2, 1, '#4a2e1d');
     dot(x - 1, y - 1, 4, 3, w.shirt);
@@ -60,7 +62,7 @@
   }
   // a longhorn ambling across the lawn
   function longhorn(t, dim) {
-    const x = Math.round(((t * 5 + 300) % (W + 80)) - 40), y = 205;
+    const x = Math.round(((t * 5 + 300) % (W + 80)) - 40), y = 205 - (near(x + 9, 202, 16) ? Math.round(Math.abs(Math.sin(t * 9)) * 7) : 0);
     const step = Math.floor(t * 4) % 2;
     const hide = '#bf5700', pale = '#f6e7cf', dark = '#3a2214';
     g.globalAlpha = 1 - dim * .4;
@@ -81,7 +83,11 @@
       const base = flock ? 96 : 48;
       for (let i = 0; i < 7; i++) {
         const side = i % 2 ? 1 : -1, rank = Math.ceil(i / 2);
-        const x = lead - rank * 9, y = base + side * rank * 5 + Math.sin(t * 2 + i) * 2;
+        let x = lead - rank * 9, y = base + side * rank * 5 + Math.sin(t * 2 + i) * 2;
+        if (near(x, y, 46)) {
+          const away = Math.hypot(x - pointer.x, y - pointer.y) || 1, push = (46 - away) / away;
+          x += (x - pointer.x) * push; y += (y - pointer.y) * push;
+        }
         const up = Math.floor(t * 7 + i * .7) % 2;
         const c = flock ? '#2c4a6a' : '#1c2f46';
         dot(x, y, 1, 1, c);
@@ -191,6 +197,11 @@
       const from = Math.round(135 - up * 117);
       g.drawImage(art['tower-lit'], 0, from, W, 135 - from, 0, from, W, 135 - from);
     }
+    // pointing at the Tower lights it, whatever the hour
+    if (glow > 0 && up < 1) {
+      const from = Math.round(135 - glow * 117);
+      g.drawImage(art['tower-lit'], 0, from, W, 135 - from, 0, from, W, 135 - from);
+    }
     longhorn(life, night);
     walkers.forEach(w => walker(w, life, night));
   }
@@ -199,6 +210,9 @@
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
     last = now; life += dt;
     if (arrived) clock += dt;
+    const onTower = pointer && Math.abs(pointer.x - TOWER) < 22 && pointer.y > 16 && pointer.y < 136;
+    glow = clamp(glow + (onTower ? dt : -dt) * 2.4);
+    canvas.style.cursor = onTower ? 'pointer' : 'crosshair';
     draw(dt);
     raf = requestAnimationFrame(frame);
   }
@@ -232,12 +246,17 @@
     if (canvas.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: 'smooth' });
     play();
   });
-  canvas.addEventListener('click', e => {
+  const onArt = e => {
     const box = canvas.getBoundingClientRect();
     const scale = Math.max(box.width / W, box.height / H);
-    const shownW = box.width / scale;
-    const left = (W - shownW) * parseFloat(canvas.style.objectPosition || '50') / 100;
-    launch(left + (e.clientX - box.left) / scale, clamp(H - (box.bottom - e.clientY) / scale, 14, 130));
+    const left = (W - box.width / scale) * parseFloat(canvas.style.objectPosition || '50') / 100;
+    return { x: left + (e.clientX - box.left) / scale, y: H - (box.bottom - e.clientY) / scale };
+  };
+  canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = onArt(e); });
+  canvas.addEventListener('pointerleave', () => { pointer = null; });
+  canvas.addEventListener('click', e => {
+    const p = onArt(e);
+    launch(p.x, clamp(p.y, 14, 130));
   });
 
   new IntersectionObserver(([entry]) => {

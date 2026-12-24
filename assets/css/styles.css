@@ -755,3 +755,72 @@ html{scroll-padding-top:4rem}
 .motion .campus .in .panel.on em+em{animation-delay:calc(1.45s + var(--i,0)*.35s)}
 .motion .campus .in .panel.on em+em+em{animation-delay:calc(1.7s + var(--i,0)*.35s)}
 @keyframes edu-mark{from{background-size:0 .5em}}
+
+/* ---------- things to do with the mouse ---------- */
+.try{display:none}
+@media (pointer:fine){
+  .try{display:block;position:absolute;z-index:3;top:.6rem;right:1.2rem;margin:0;font:600 .72rem/1 "JetBrains Mono",ui-monospace,monospace;padding:.45rem .7rem;border-radius:99px;background:#0b0f19d9;color:#fff;pointer-events:none}
+  .try::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.45rem;border-radius:50%;background:#7df0c8;animation:blink 1.6s ease-in-out infinite}
+}
+@keyframes blink{50%{opacity:.25}}
+.inspect-tag{position:fixed;left:0;top:0;z-index:50;margin:0;pointer-events:none;font:600 .75rem/1 "JetBrains Mono",ui-monospace,monospace;background:#7b4dff;color:#fff;padding:.4rem .6rem;border-radius:6px;white-space:nowrap}
+.inspect-tag[hidden]{display:none}
+/* landing */
+.picking .piece{filter:brightness(.55)}
+.piece{transition:filter .2s}
+.picking .piece.picked{filter:none;outline:3px solid #7df0c8;box-shadow:0 0 30px #7df0c8aa}
+.source pre span.picked{background:#7df0c833;box-shadow:-4px 0 0 #7df0c8}
+.blueprint svg .picked{stroke:#7df0c8;stroke-width:8}
+.blueprint svg .ink.picked{fill:#7df0c8}
+/* education: let the pointer through to the sky, and lift the page corner */
+.campus>.wrap{pointer-events:none}
+.campus>.wrap>*{pointer-events:auto}
+.turnable{cursor:pointer}
+.turnable::after{content:"";position:absolute;right:0;bottom:0;width:0;height:0;background:linear-gradient(315deg,#bf5700 0 50%,#e6d3a8 50% 62%,#fffaf0 62%);box-shadow:-3px -3px 8px #0003;transition:width .25s,height .25s;z-index:3}
+.turnable:hover::after{width:2.6rem;height:2.6rem}
+/* skills */
+.ghost{position:fixed;left:0;top:0;z-index:60;width:5rem;height:5rem;margin:-2.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--hue);color:#1c1b18;border:2px solid #1c1b18;border-radius:8px;box-shadow:8px 10px 0 #0004;pointer-events:none;rotate:-6deg}
+.ghost b{font-size:1.7rem;line-height:1}.ghost span{font-size:.62rem}.ghost em,.ghost small{display:none}
+.elements li.target button{outline:3px dashed #1c1b18;outline-offset:3px;scale:1.12;opacity:1!important}
+@media (min-width:1000px) and (pointer:fine){.elements button{cursor:grab;user-select:none}}
+/* BSN: X-ray lens and linked code */
+.xray{position:absolute;inset:0;z-index:12;display:grid;grid-template-rows:auto auto 1fr;gap:.5rem;padding:.7rem;background:#0b1430;color:#fff;pointer-events:none;clip-path:inset(0 0 100% 0);transition:clip-path .3s}
+.xray.on{clip-path:inset(0 0 calc(100% - var(--y,50%)) 0);transition:none}
+.xray::after{content:"";position:absolute;left:0;right:0;top:calc(var(--y,50%) - 3px);height:3px;background:#7df0c8;box-shadow:0 0 14px 4px #7df0c899}
+.xray div{border-radius:12px;padding:.7rem;text-align:center}
+.xray b{display:block;font:800 .8rem/1.3 "JetBrains Mono",ui-monospace,monospace}
+.xray span{font-size:.72rem;opacity:.85}
+.xray .shell{order:0;border:2px solid #ff7385;margin-top:1.4rem}
+.xray .wire{order:1}.xray .web{order:2}
+.xray .web{border:2px dashed #7df0c8;display:grid;align-content:center;background:repeating-linear-gradient(0deg,#7df0c814 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,#7df0c814 0 1px,transparent 1px 14px)}
+.xray .wire{display:grid;justify-items:center;gap:.35rem;padding:0}
+.xray .wire i{width:7px;height:7px;border-radius:50%;background:#ffd166;animation:hop 1s ease-in-out infinite alternate}
+.xray .wire i:nth-child(2){animation-delay:.2s}.xray .wire i:nth-child(3){animation-delay:.4s}
+.xray .wire b{color:#ffd166;font-size:.68rem}
+@keyframes hop{from{translate:-14px 0}to{translate:14px 0}}
+.bsn .code li.picked{background:#7b4dff55;box-shadow:inset 4px 0 0 #7b4dff}
+.bsn .el.picked{outline:3px solid #7b4dff;outline-offset:2px}
+/* Sportship: the ball */
+.ball{position:absolute;left:0;top:0;z-index:4;width:48px;height:48px;pointer-events:none;will-change:transform}
+.ball svg{width:100%;height:100%;fill:#d9ff57;stroke:#0d0f0c;stroke-width:2.2;filter:drop-shadow(0 8px 10px #0008)}
+.ball svg path{fill:none}
+.rally{position:absolute;z-index:3;left:50%;translate:-50% 0;top:.6rem;margin:0;font:800 italic .85rem/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#d9ff57}
+@media not all and (pointer:fine){.ball,.rally{display:none}}
+/* earlier work */
+.s-graph .scrub{stroke:#1c1b18;stroke-width:1.5;opacity:0}
+.s-graph .slow-dot{fill:#e5484d;stroke:#fff;stroke-width:2}
+.s-graph .fast-dot{fill:var(--ok);stroke:#fff;stroke-width:2}
+.s-graph.scrubbing .scrub{opacity:1}
+.s-graph.scrubbing .slow,.s-graph.scrubbing .fast{animation:none}
+.s-graph{cursor:crosshair}
+.readout{margin:.3rem 0 0;font:600 .72rem/1.4 "JetBrains Mono",ui-monospace,monospace;text-align:center;min-height:1.4em}
+.s-upload{cursor:copy}
+.s-upload .file{position:absolute;width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#fff 0 45%,#c9b8ff 45%);box-shadow:0 6px 14px #0006;pointer-events:none;z-index:3}
+/* contact */
+.courier{position:absolute;left:0;top:0;z-index:2;width:3rem;height:3rem;margin:-1.5rem;pointer-events:none;opacity:0;transition:opacity .3s}
+.courier svg{width:100%;height:100%;fill:#fff;filter:drop-shadow(0 6px 10px #0006)}
+.outro.flying .courier{opacity:1}
+.outro.flying .flight .plane{opacity:0}
+.contrail{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;pointer-events:none}
+/* a hidden tab panel must never catch the pointer, whatever its children say */
+.js .panel:not(.on){pointer-events:none}

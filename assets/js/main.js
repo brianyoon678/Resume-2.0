@@ -343,7 +343,7 @@ new ResizeObserver(([entry]) => {
     const take = item => { taken = true; clearInterval(timer); inspect(item); };
     items.forEach(item => {
         const button = item.querySelector('button');
-        button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') take(item); });
+        button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) take(item); });
         button.addEventListener('focus', () => take(item));
         button.addEventListener('click', () => take(item));
     });
@@ -366,6 +366,66 @@ new ResizeObserver(([entry]) => {
     }));
 
     inspect(items[5]);
+
+    // Hovering a compound previews its molecule
+    buttons.filter(b => b.dataset.place).forEach(button => {
+        button.addEventListener('pointerenter', e => {
+            if (e.pointerType !== 'mouse') return;
+            const lit = items.filter(li => li.dataset.used.split(' ').includes(button.dataset.place));
+            molecule = lit.slice(1).map((li, i) => [lit[i], li, button.dataset.place]);
+            draw();
+            wave(lit);
+        });
+        button.addEventListener('pointerleave', () => {
+            if (button.getAttribute('aria-pressed') === 'true') return;
+            molecule = shown && bondsOf(shown);
+            draw();
+        });
+    });
+
+    // Drag one element onto another to react them: what have the two built together?
+    if (motion && matchMedia('(pointer: fine)').matches) {
+        const names = { bsn: 'BSN Pocket', sp: 'Sportship', rad: 'Radiosity Labs', hrm: 'Harry Ransom', side: 'Side projects' };
+        const symbol = li => li.querySelector('b').textContent;
+        let drag;
+        const tileAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.elements li');
+        items.forEach(item => item.querySelector('button').addEventListener('pointerdown', e => {
+            if (e.pointerType !== 'mouse' || e.button || !wide.matches) return;
+            drag = { item, x: e.clientX, y: e.clientY };
+        }));
+        addEventListener('pointermove', e => {
+            if (!drag) return;
+            if (!drag.ghost) {
+                if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+                take(drag.item);
+                drag.ghost = drag.item.querySelector('button').cloneNode(true);
+                drag.ghost.className = 'ghost';
+                drag.ghost.style.setProperty('--hue', getComputedStyle(drag.item).getPropertyValue('--hue'));
+                document.body.appendChild(drag.ghost);
+            }
+            drag.ghost.style.translate = `${e.clientX}px ${e.clientY}px`;
+            const over = tileAt(e);
+            items.forEach(li => li.classList.toggle('target', li === over && li !== drag.item));
+        });
+        const drop = e => {
+            if (!drag) return;
+            const { item, ghost } = drag, other = e.type === 'pointerup' && tileAt(e);
+            drag = null;
+            items.forEach(li => li.classList.remove('target'));
+            ghost?.remove();
+            if (!ghost || !other || other === item) return;
+            const shared = item.dataset.used.split(' ').filter(p => other.dataset.used.split(' ').includes(p));
+            formula.textContent = `${symbol(item)} + ${symbol(other)} → ${shared.length ? shared.map(p => names[p]).join(' · ') : 'no reaction yet'}`;
+            molecule = shared.map(p => [item, other, p]);
+            draw();
+            formula.animate([{ scale: 1.25 }, { scale: 1 }], 450);
+            if (shared.length) wave([item, other]);
+            else [item, other].forEach(li => li.querySelector('button').animate(
+                [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], 320));
+        };
+        addEventListener('pointerup', drop);
+        addEventListener('pointercancel', drop);
+    }
     // the whole table leans towards the pointer
     if (motion && matchMedia('(pointer: fine)').matches) {
         toolbox.addEventListener('pointermove', e => {
