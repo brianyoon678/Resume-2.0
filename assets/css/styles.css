@@ -177,7 +177,7 @@ figure.scene{margin:0;position:relative;overflow:hidden}
 .sky b{position:absolute;left:-50%;right:-50%;bottom:0;height:46%;overflow:hidden;transform:perspective(420px) rotateX(58deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
 .scene3d{--w:min(15rem,calc((100svh - 19rem) * .46),17.5vw);height:calc(var(--w) * 2.17);perspective:1500px;display:flex;justify-content:center;translate:0 calc(var(--go) * -2rem)}
 .stack{position:relative;width:var(--w);height:100%;transform-style:preserve-3d;transform:rotateX(calc(6deg + var(--my) * -10deg)) rotateY(calc(-20deg + var(--mx) * 14deg + var(--go) * -14deg));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.motion .stack{animation:arrive 1.3s .15s cubic-bezier(.2,.85,.2,1) backwards;will-change:transform}
+.motion .stack{animation:arrive 1.3s .15s cubic-bezier(.2,.85,.2,1) backwards}
 @keyframes arrive{from{translate:0 30vh;rotate:y 70deg;scale:.6}}
 .motion .scene3d{animation:appear .5s .15s backwards}
 @keyframes appear{from{opacity:0}}

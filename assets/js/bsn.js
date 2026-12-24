@@ -92,13 +92,15 @@
 
   button.addEventListener('click', play);
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  addEventListener('wheel', close, { passive: true });
-  addEventListener('touchstart', close, { passive: true });
-  let played = false;
+  let played = false, pending = 0;
   new IntersectionObserver(([hit]) => {
-    if (!hit.isIntersecting) return close();
-    if (hit.intersectionRatio < .75 || played || !wide.matches) return;
-    played = true;
-    timers.push(setTimeout(play, 700));
-  }, { threshold: [0, .75] }).observe(section);
+    // scrolling on is how you leave it: it goes once most of the section has
+    if (hit.intersectionRatio < .5) {
+      clearTimeout(pending);
+      pending = 0;
+      return close();
+    }
+    if (hit.intersectionRatio < .75 || played || pending || !wide.matches) return;
+    pending = setTimeout(() => { pending = 0; played = true; play(); }, 500);
+  }, { threshold: [0, .5, .75] }).observe(section);
 })();
