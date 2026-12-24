@@ -5,7 +5,7 @@ const motion = document.documentElement.classList.contains('motion');
 // A code window and the screen it builds. render(t) shows the state at t (0 to 1),
 // so the same scene can be typed by a timer or written by scrolling.
 function build(stage) {
-    const view = stage.querySelector('.view'), cursor = view.querySelector('.cursor');
+    const view = stage.querySelector('.view');
     const lines = [...stage.querySelectorAll('.code li')].map(li => {
         const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
         const parts = [];
@@ -15,16 +15,13 @@ function build(stage) {
         return { li, parts, el, length: parts.reduce((n, p) => n + p.text.length, 0), pause: el ? 26 : 6 };
     });
     const total = lines.reduce((n, l) => n + l.length + l.pause, 0);
-    let pointed;
-
-    const point = el => {
-        let x = el.offsetWidth * 0.7, y = el.offsetHeight * 0.6;
-        for (let node = el; node && node !== view; node = node.offsetParent) { x += node.offsetLeft; y += node.offsetTop; }
-        cursor.style.translate = `${Math.min(x, view.offsetWidth - 70)}px ${y}px`;
-    };
-
+    let written;
     const render = t => {
-        let left = Math.round(t * total), last;
+        const chars = Math.round(t * total);
+        // Most frames don't add a character, so leave the page alone
+        if (chars === written) return;
+        written = chars;
+        let left = chars;
         lines.forEach(line => {
             let typed = Math.max(0, Math.min(line.length, left));
             line.li.classList.toggle('typing', left > 0 && left < line.length + line.pause);
@@ -32,13 +29,10 @@ function build(stage) {
             if (line.el) {
                 const done = left >= line.length;
                 line.el.classList.toggle('in', done);
-                if (done) last = line.el;
             }
             left -= line.length + line.pause;
         });
         stage.style.setProperty('--t', t.toFixed(3));
-        cursor.classList.toggle('on', !!last && t < 0.999);
-        if (last && last !== pointed) point(pointed = last);
     };
     render(0);
     return { render, duration: total * 13 };
@@ -72,24 +66,103 @@ function once(el, threshold, run) {
     }, { threshold }).observe(el);
 }
 
-// Wireframe / shipped screen slider
-const compare = $('.compare'), slider = compare.querySelector('input');
-let touched = false;
-const cut = value => compare.style.setProperty('--cut', value + '%');
-slider.addEventListener('input', () => { touched = true; cut(slider.value); });
+document.documentElement.classList.add('js');
+
+// Tabbed sections: each shows one thing at a time and moves on by itself until the visitor takes over
+$$('[data-tabs]').forEach(section => {
+    const tabs = [...section.querySelectorAll('[role=tab]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    const scenes = motion ? panels.map(panel => panel.querySelector('.stage') && build(panel.querySelector('.stage'))) : [];
+    const wait = Number(section.dataset.tabs);
+    section.style.setProperty('--wait', wait + 'ms');
+    let current = 0, timer, visible = false, held = false, run = 0;
+
+    const open = i => {
+        current = (i + tabs.length) % tabs.length;
+        tabs.forEach((tab, n) => {
+            tab.setAttribute('aria-selected', n === current);
+            tab.tabIndex = n === current ? 0 : -1;
+            panels[n].classList.toggle('on', n === current);
+        });
+        const scene = scenes[current], mine = ++run;
+        if (scene && visible) {
+            const start = performance.now();
+            (function frame(now) {
+                if (mine !== run) return;
+                const t = clamp((now - start) / scene.duration);
+                scene.render(t);
+                if (t < 1) requestAnimationFrame(frame);
+            })(start);
+        }
+        schedule();
+    };
+    const schedule = () => {
+        clearTimeout(timer);
+        const auto = motion && visible && !held;
+        section.classList.remove('counting');
+        if (!auto) return;
+        void section.offsetWidth; // restart the progress bar
+        section.classList.add('counting');
+        timer = setTimeout(() => open(current + 1), wait);
+    };
+
+    tabs.forEach((tab, i) => {
+        tab.tabIndex = i ? -1 : 0;
+        tab.addEventListener('click', () => { held = true; open(i); });
+        tab.addEventListener('keydown', e => {
+            const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+            if (!step) return;
+            e.preventDefault();
+            held = true;
+            open(current + step);
+            tabs[current].focus();
+        });
+    });
+    new IntersectionObserver(hits => {
+        const now = hits[0].isIntersecting;
+        if (now === visible) return;
+        visible = now;
+        if (visible) open(current);
+        else schedule();
+    }, { threshold: 0.35 }).observe(section.querySelector('.panels'));
+});
+
+// Screenshot carousel: the middle one is in front, neighbours lean in behind it
+const carousel = $('.carousel'), slides = [...carousel.querySelectorAll('li')], caption = carousel.querySelector('.caption');
+let front = 0, hovering = false;
+const turn = i => {
+    front = (i + slides.length) % slides.length;
+    slides.forEach((slide, n) => {
+        let d = (n - front + slides.length) % slides.length;
+        if (d > slides.length / 2) d -= slides.length;
+        slide.style.setProperty('--d', d);
+        slide.style.setProperty('--a', Math.abs(d));
+        slide.classList.toggle('far', Math.abs(d) > 1);
+        slide.querySelector('button').tabIndex = d ? -1 : 0;
+    });
+    caption.textContent = slides[front].querySelector('button').dataset.label;
+};
+turn(0);
+carousel.querySelectorAll('[data-turn]').forEach(b => b.addEventListener('click', () => { hovering = true; turn(front + Number(b.dataset.turn)); }));
+carousel.addEventListener('pointerenter', () => { hovering = true; });
+carousel.addEventListener('pointerleave', () => { hovering = false; });
+if (motion) {
+    let timer;
+    new IntersectionObserver(hits => {
+        clearInterval(timer);
+        if (hits[0].isIntersecting) timer = setInterval(() => { if (!hovering && !$('#lightbox').open) turn(front + 1); }, 2800);
+    }, { threshold: 0.3 }).observe(carousel);
+}
+
+// Skill groups light up when picked
+const toolbox = $('.toolbox');
+toolbox.querySelectorAll('.legend button').forEach(button => button.addEventListener('click', () => {
+    const picked = button.getAttribute('aria-pressed') === 'true' ? '' : button.dataset.group;
+    toolbox.querySelectorAll('.legend button').forEach(b => b.setAttribute('aria-pressed', b.dataset.group === picked));
+    toolbox.querySelectorAll('.elements li').forEach(li => li.classList.toggle('dim', !!picked && li.dataset.group !== picked));
+}));
 
 if (motion) {
-    // On a roomy screen each scene is pinned and scrolling writes it.
-    // Otherwise it types itself when it comes into view.
-    const pinned = matchMedia('(min-width:901px) and (min-height:680px)').matches;
-    document.documentElement.classList.toggle('pinned', pinned);
-    const scrubbed = [];
-    $$('.screen').forEach(screen => {
-        const stage = screen.querySelector('.stage');
-        const scene = stage && build(stage);
-        if (pinned && !screen.classList.contains('hero')) scrubbed.push({ screen, scene });
-        else if (scene) once(stage, 0.3, () => type(scene));
-    });
     $$('.reveal').forEach(el => once(el, 0.15, () => {
         el.classList.add('in');
         el.querySelectorAll('[data-count]').forEach(countUp);
@@ -100,74 +173,30 @@ if (motion) {
         e.target.classList.toggle('play', e.isIntersecting)), { threshold: 0.2 });
     $$('.scene').forEach(el => playing.observe(el));
 
-    const split = (el, pieces, className, gap) => {
-        el.setAttribute('aria-label', el.textContent.trim());
-        el.textContent = '';
-        pieces.forEach((piece, i) => {
-            const span = document.createElement('span');
-            span.className = className;
-            span.setAttribute('aria-hidden', 'true');
-            span.textContent = piece;
-            span.style.setProperty('--i', i);
-            span.style.transitionDelay = i * gap + 'ms';
-            el.append(span, className === 'word' ? ' ' : '');
-        });
-    };
-    // Headlines rise word by word; the giant titles assemble letter by letter with the scroll
-    $$('h2:not(.giant), .say h3').forEach(h => {
-        split(h, h.textContent.trim().split(/\s+/), 'word', 90);
-        once(h, 0.6, () => h.classList.add('words-in'));
+    // The landing stage turns with the pointer and opens further as you start to scroll
+    const land = $('.land');
+    land.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        land.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
+        land.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
     });
-    $$('.giant:not(.mid)').forEach(h => split(h, [...h.textContent.trim()], 'letter', 0));
+    land.addEventListener('pointerleave', () => { land.style.setProperty('--mx', 0); land.style.setProperty('--my', 0); });
+    const open = () => land.style.setProperty('--go', clamp(scrollY / (land.offsetHeight * 0.8)).toFixed(3));
+    addEventListener('scroll', open, { passive: true });
+    open();
 
-    // Everything that follows the scroll position. --e runs 0 to 1 as an element enters.
-    const entering = $$('.chapter, .campus, .screen:not(.hero), .job');
-    const gallery = $('.gallery'), track = gallery.querySelector('.shots'), artboards = [...track.children];
-    let travel = 0;
-    const measure = () => {
-        // The gallery is as tall as the sideways distance it has to cover
-        travel = pinned ? track.scrollWidth - innerWidth : 0;
-        gallery.style.height = pinned ? travel + innerHeight + 'px' : '';
-    };
-    const update = () => {
-        entering.forEach(el => el.style.setProperty('--e', clamp((innerHeight - el.getBoundingClientRect().top) / (innerHeight * 0.85)).toFixed(3)));
-        scrubbed.forEach(({ screen, scene }) => {
-            const box = screen.getBoundingClientRect();
-            const t = clamp((innerHeight * 0.5 - box.top) / (innerHeight * 0.5 + (box.height - innerHeight) * 0.8));
-            screen.style.setProperty('--s', t.toFixed(3));
-            if (scene) scene.render(t);
-            else if (!touched) {
-                // Scrolling turns the wireframe into the shipped screen
-                const value = 100 * (1 - clamp((t - 0.2) / 0.7));
-                slider.value = value;
-                cut(value);
-            }
-        });
-        if (!pinned) return;
-        track.style.translate = `${-travel * clamp(-gallery.getBoundingClientRect().top / (gallery.offsetHeight - innerHeight))}px`;
-        // Artboards turn toward the middle of the screen as they pass
-        artboards.forEach(li => {
-            const box = li.getBoundingClientRect();
-            const d = Math.max(-1, Math.min(1, (box.left + box.width / 2 - innerWidth / 2) / (innerWidth / 2)));
-            li.style.transform = `perspective(900px) rotateY(${(-38 * d).toFixed(1)}deg) translateY(${(d * d * 2.5).toFixed(2)}rem)`;
-        });
-    };
-    // Keyboard users reach off-screen artboards by scrolling to them
-    if (pinned) track.addEventListener('focusin', e => {
-        const li = e.target.closest('li');
-        gallery.parentElement.scrollLeft = 0;
-        scrollTo({ top: gallery.offsetTop + Math.min(travel, Math.max(0, li.offsetLeft + li.offsetWidth / 2 - innerWidth / 2)), behavior: 'instant' });
-    });
-    addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', () => { measure(); update(); });
-    addEventListener('load', () => { measure(); update(); });
-    measure();
-    update();
+    // Posters lean toward the pointer
+    $$('.poster').forEach(card => card.addEventListener('pointermove', e => {
+        const box = card.getBoundingClientRect();
+        card.style.setProperty('--rx', ((0.5 - (e.clientY - box.top) / box.height) * 4).toFixed(2) + 'deg');
+        card.style.setProperty('--ry', (((e.clientX - box.left) / box.width - 0.5) * 4).toFixed(2) + 'deg');
+    }));
 }
 
-// Mark the section being read in the navigation
+// Mark the section being read, and match the header to the landing screen
 const links = $$('nav a');
 function onScroll() {
+    $('.top').classList.toggle('over', $('.land').getBoundingClientRect().bottom > 64);
     $('.top').style.setProperty('--read', Math.min(1, scrollY / (document.documentElement.scrollHeight - innerHeight)).toFixed(3));
     let current;
     links.forEach(a => { if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) current = a; });
