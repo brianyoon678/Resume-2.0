@@ -255,7 +255,48 @@ new ResizeObserver(([entry]) => {
 (function () {
     const toolbox = $('.toolbox'), table = toolbox.querySelector('.table'), items = [...toolbox.querySelectorAll('.elements li')];
     const card = toolbox.querySelector('.specimen'), formula = toolbox.querySelector('.formula');
-    let shown, taken = false, timer;
+    let shown, taken = false, timer, molecule;
+
+    // Bonds: curves from one element to everything built alongside it, with electrons running along them
+    const SVG = 'http://www.w3.org/2000/svg', hues = { bsn: '#d11f36', sp: '#5f8f00', rad: '#7c4dff', hrm: '#a9772f', side: '#0f8a8a' };
+    const bonds = table.appendChild(document.createElementNS(SVG, 'svg'));
+    bonds.setAttribute('class', 'bonds');
+    bonds.setAttribute('aria-hidden', 'true');
+    const wide = matchMedia('(min-width: 1000px)');
+    const shape = (name, attrs, parent) => {
+        const node = parent.appendChild(document.createElementNS(SVG, name));
+        for (const key in attrs) node.setAttribute(key, attrs[key]);
+        return node;
+    };
+    const centre = li => {
+        const b = li.querySelector('button');
+        return [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2];
+    };
+    const draw = () => {
+        bonds.replaceChildren();
+        items.forEach(li => li.classList.remove('bonded'));
+        if (!molecule || !wide.matches || !table.classList.contains('in')) return;
+        molecule.forEach(([from, to, place], i) => {
+            const [x1, y1] = centre(from), [x2, y2] = centre(to);
+            const bend = (i % 2 ? 1 : -1) * .18;
+            const d = `M${x1} ${y1}Q${(x1 + x2) / 2 - (y2 - y1) * bend} ${(y1 + y2) / 2 + (x2 - x1) * bend} ${x2} ${y2}`;
+            shape('path', { d, pathLength: 1, stroke: hues[place], style: `--i:${i}` }, bonds);
+            if (motion) {
+                const electron = shape('circle', { r: 4, fill: hues[place] }, bonds);
+                shape('animateMotion', { path: d, dur: `${1.4 + (i % 5) * .25}s`, repeatCount: 'indefinite' }, electron);
+            }
+            from.classList.add('bonded');
+            to.classList.add('bonded');
+        });
+    };
+    const bondsOf = item => {
+        const places = item.dataset.used.split(' ');
+        return items.filter(li => li !== item).map(li => {
+            const shared = li.dataset.used.split(' ').find(p => places.includes(p));
+            return shared && [item, li, shared];
+        }).filter(Boolean);
+    };
+    new ResizeObserver(draw).observe(table);
     // Elements that belong together hop one after another
     const wave = lit => {
         if (motion) lit.forEach((li, i) => li.querySelector('button').animate(
@@ -267,6 +308,13 @@ new ResizeObserver(([entry]) => {
         shown = item;
         items.forEach(li => li.classList.toggle('on', li === item));
         card.className = 'specimen ' + item.dataset.group;
+        const orbits = item.dataset.used.split(' ');
+        card.querySelectorAll('.atom i').forEach((ring, n) => {
+            ring.hidden = n >= orbits.length;
+            ring.style.setProperty('--e', hues[orbits[n]] || '#999');
+        });
+        molecule = bondsOf(item);
+        draw();
         card.querySelector('.symbol').textContent = item.querySelector('b').textContent;
         card.querySelector('h3').textContent = item.querySelector('span').textContent;
         const list = card.querySelector('ul'), uses = item.querySelector('template').content.cloneNode(true);
@@ -292,13 +340,27 @@ new ResizeObserver(([entry]) => {
         items.forEach(li => li.classList.toggle('dim', !match(li)));
         const lit = items.filter(match);
         formula.textContent = on && place ? `${button.textContent} = ${lit.map(li => li.querySelector('b').textContent).join(' · ')}` : '';
-        if (on) { take(lit[0]); wave(lit); }
+        if (on) {
+            take(lit[0]);
+            wave(lit);
+            if (place) { molecule = lit.slice(1).map((li, i) => [lit[i], li, place]); draw(); }
+            else { molecule = null; draw(); }
+        } else { molecule = shown && bondsOf(shown); draw(); }
     }));
 
     inspect(items[5]);
+    // the whole table leans towards the pointer
+    if (motion && matchMedia('(pointer: fine)').matches) {
+        toolbox.addEventListener('pointermove', e => {
+            const box = toolbox.getBoundingClientRect();
+            table.style.setProperty('--ry', `${((e.clientX - box.left) / box.width - .5) * 7}deg`);
+            table.style.setProperty('--rx', `${(.5 - (e.clientY - box.top) / box.height) * 6}deg`);
+        });
+        toolbox.addEventListener('pointerleave', () => { table.style.removeProperty('--rx'); table.style.removeProperty('--ry'); });
+    }
     once(table, 0.3, () => {
         if (!motion) return;
-        setTimeout(() => { table.classList.add('settled'); if (!taken) wave(items.filter(li => li.dataset.used.split(' ').includes('bsn'))); }, 1600);
+        setTimeout(() => { table.classList.add('settled'); draw(); if (!taken) wave(items.filter(li => li.dataset.used.split(' ').includes('bsn'))); }, 1600);
         // Until someone takes over, walk through a few elements to show what the card does
         const tour = [5, 8, 12, 15, 2, 10];
         let i = 0;
