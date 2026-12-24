@@ -882,7 +882,7 @@ html{scroll-padding-top:4rem}
 .throw{width:80px;height:80px;z-index:4}
 .throw svg{width:100%;height:100%}
 .board>s{width:11px;height:18px;border-radius:2px;z-index:6}
-.xplode .skip{position:absolute;right:1rem;bottom:.7rem;margin:0;font-size:.75rem;color:#8b95b8}
+.xplode .skip{position:absolute;right:1rem;margin:0;font-size:.75rem;color:#8b95b8}
 /* nothing behind the big moment needs to keep moving */
 .bsn.apart>:not(.xplode),.bsn.apart>:not(.xplode) *{animation-play-state:paused!important}
 .bsn.apart>.wrap,.bsn.apart>.arena,.bsn.apart>.scoreboard{visibility:hidden;transition:visibility 0s .3s}
