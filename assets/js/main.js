@@ -2,31 +2,42 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const motion = document.documentElement.classList.contains('motion');
 
-// Type the component line by line; each finished line adds its piece to the phone
-function writeComponent() {
-    const lines = $$('.code li').map(li => {
+// Type a window's code line by line; a finished line builds its piece of the screen
+function build(stage) {
+    const view = stage.querySelector('.view'), cursor = view.querySelector('.cursor');
+    const lines = [...stage.querySelectorAll('.code li')].map(li => {
         const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
         const parts = [];
         while (walker.nextNode()) parts.push({ node: walker.currentNode, text: walker.currentNode.textContent });
-        parts.forEach(p => { p.node.textContent = ''; });
         return { li, parts, length: parts.reduce((n, p) => n + p.text.length, 0) };
     });
-    let i = 0, typed = 0;
-    (function tick() {
-        const line = lines[i];
-        if (!line) return;
-        line.li.classList.add('typing');
-        typed += 2;
-        let left = typed;
-        line.parts.forEach(p => { p.node.textContent = p.text.slice(0, Math.max(0, left)); left -= p.text.length; });
-        if (typed < line.length) return setTimeout(tick, 22);
-        line.li.classList.remove('typing');
-        const show = line.li.dataset.show;
-        if (show) $(`[data-el="${show}"]`).classList.add('in');
-        i++;
-        typed = 0;
-        setTimeout(tick, show ? 180 : 60);
-    })();
+    lines.forEach(line => line.parts.forEach(p => { p.node.textContent = ''; }));
+
+    const point = el => {
+        let x = el.offsetWidth * 0.7, y = el.offsetHeight * 0.6;
+        for (let node = el; node && node !== view; node = node.offsetParent) { x += node.offsetLeft; y += node.offsetTop; }
+        cursor.style.translate = `${Math.min(x, view.offsetWidth - 70)}px ${y}px`;
+        cursor.classList.add('on');
+    };
+
+    return () => {
+        let i = 0, typed = 0;
+        (function tick() {
+            const line = lines[i];
+            if (!line) return setTimeout(() => cursor.classList.remove('on'), 1600);
+            line.li.classList.add('typing');
+            typed += 2;
+            let left = typed;
+            line.parts.forEach(p => { p.node.textContent = p.text.slice(0, Math.max(0, left)); left -= p.text.length; });
+            if (typed < line.length) return setTimeout(tick, 24);
+            line.li.classList.remove('typing');
+            const el = line.li.dataset.show && view.querySelector(`[data-el="${line.li.dataset.show}"]`);
+            if (el) { el.classList.add('in'); point(el); }
+            i++;
+            typed = 0;
+            setTimeout(tick, el ? 420 : 90);
+        })();
+    };
 }
 
 function countUp(el) {
@@ -38,37 +49,79 @@ function countUp(el) {
     })(start);
 }
 
-if (motion) {
-    writeComponent();
-
-    const seen = new IntersectionObserver(entries => {
-        entries.filter(e => e.isIntersecting).forEach((e, i) => {
-            e.target.style.transitionDelay = i * 90 + 'ms';
-            e.target.classList.add('in');
-            e.target.querySelectorAll('[data-count]').forEach(countUp);
-            seen.unobserve(e.target);
-        });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    $$('.reveal').forEach(el => seen.observe(el));
+// Run something once, the first time an element is on screen
+function once(el, threshold, run) {
+    new IntersectionObserver((hits, watcher) => {
+        if (hits.some(h => h.isIntersecting)) { watcher.disconnect(); run(); }
+    }, { threshold }).observe(el);
 }
 
-// The career line fills as you scroll, lighting each stop it reaches
-const rail = $('.rail i'), timeline = $('.timeline'), entries = $$('.entry');
+// Wireframe / shipped screen slider
+const compare = $('.compare'), slider = compare.querySelector('input');
+let touched = false;
+const cut = value => compare.style.setProperty('--cut', value + '%');
+slider.addEventListener('input', () => { touched = true; cut(slider.value); });
+
+if (motion) {
+    $$('.stage').forEach(stage => once(stage, 0.3, build(stage)));
+    $$('.reveal').forEach(el => once(el, 0.15, () => {
+        el.classList.add('in');
+        el.querySelectorAll('[data-count]').forEach(countUp);
+    }));
+
+    // Show the slider working once, unless the visitor is already using it
+    once(compare, 0.5, () => {
+        const start = performance.now();
+        (function sweep(now) {
+            if (touched) return;
+            const t = Math.min(1, Math.max(0, (now - start) / 3600));
+            const value = 50 + 50 * Math.sin(t * Math.PI * 2);
+            slider.value = value;
+            cut(value);
+            if (t < 1) requestAnimationFrame(sweep);
+        })(start);
+    });
+
+    // Loop a scene only while it is on screen
+    const playing = new IntersectionObserver(entries => entries.forEach(e =>
+        e.target.classList.toggle('play', e.isIntersecting)), { threshold: 0.2 });
+    $$('.scene').forEach(el => playing.observe(el));
+
+    // Headlines rise word by word
+    $$('h2, .say h3').forEach(h => {
+        const words = h.textContent.trim().split(/\s+/);
+        h.setAttribute('aria-label', words.join(' '));
+        h.textContent = '';
+        words.forEach((word, i) => {
+            const span = document.createElement('span');
+            span.className = 'word';
+            span.setAttribute('aria-hidden', 'true');
+            span.textContent = word;
+            span.style.transitionDelay = i * 90 + 'ms';
+            h.append(span, ' ');
+        });
+        once(h, 0.6, () => h.classList.add('words-in'));
+    });
+
+    // Windows and screens swing into place as they scroll up
+    const growers = $$('[data-grow]:not(.hero [data-grow])');
+    const grow = () => growers.forEach(el => {
+        const p = (innerHeight - el.getBoundingClientRect().top) / (innerHeight * 0.75);
+        el.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(3));
+    });
+    addEventListener('scroll', grow, { passive: true });
+    addEventListener('resize', grow);
+    grow();
+}
+
+// Mark the section being read in the navigation
 const links = $$('nav a');
 function onScroll() {
-    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-    const reach = atEnd ? innerHeight : innerHeight * 0.65;
-    const box = timeline.getBoundingClientRect();
-    if (motion) {
-        rail.style.transform = `scaleY(${Math.min(1, Math.max(0, (reach - box.top) / box.height))})`;
-        entries.forEach(entry => entry.classList.toggle('lit', entry.querySelector('.node').getBoundingClientRect().top < reach));
-    }
     let current;
     links.forEach(a => { if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) current = a; });
     links.forEach(a => a === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
 addEventListener('scroll', onScroll, { passive: true });
-addEventListener('resize', onScroll);
 onScroll();
 
 // Screenshot viewer
