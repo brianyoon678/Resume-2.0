@@ -144,7 +144,24 @@ if (motion) {
 
     // How far the page has scrolled through a section that holds something still
     const through = el => clamp((64 - el.getBoundingClientRect().top) / (el.offsetHeight - innerHeight + 64));
-    const targets = { reel: () => through(reel), compare: () => through(sportship), gallery: () => through(gallery) };
+    // The landing stage turns with the pointer and opens further as you start to scroll
+    const land = $('.land');
+    land.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        land.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3));
+        land.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
+    });
+    land.addEventListener('pointerleave', () => { land.style.setProperty('--mx', 0); land.style.setProperty('--my', 0); });
+    $$('.toolkit .card,.show,.job').forEach(card => {
+        card.classList.add('tilt');
+        card.addEventListener('pointermove', e => {
+            const box = card.getBoundingClientRect();
+            card.style.setProperty('--rx', ((0.5 - (e.clientY - box.top) / box.height) * 6).toFixed(2) + 'deg');
+            card.style.setProperty('--ry', (((e.clientX - box.left) / box.width - 0.5) * 6).toFixed(2) + 'deg');
+        });
+    });
+
+    const targets = { hero: () => clamp(scrollY / (land.offsetHeight * 0.8)), reel: () => through(reel), compare: () => through(sportship), gallery: () => through(gallery) };
     const now = {};
 
     // Ease toward the scroll position so wheel steps don't show as jumps
@@ -160,6 +177,7 @@ if (motion) {
             if (now[key] !== target) moving = true;
             value[key] = now[key];
         }
+        land.style.setProperty('--go', value.hero.toFixed(3));
         if (pinned) draw(value);
         running = moving;
         if (moving) requestAnimationFrame(tick);
@@ -215,6 +233,7 @@ if (motion) {
 // Mark the section being read in the navigation
 const links = $$('nav a');
 function onScroll() {
+    $('.top').classList.toggle('over', $('.land').getBoundingClientRect().bottom > 64);
     $('.top').style.setProperty('--read', Math.min(1, scrollY / (document.documentElement.scrollHeight - innerHeight)).toFixed(3));
     let current;
     links.forEach(a => { if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) current = a; });
