@@ -287,11 +287,6 @@ figure.scene{margin:0;position:relative;overflow:hidden}
 .motion .ticker .row1{animation-direction:reverse;animation-duration:46s}
 @keyframes run{to{translate:-50% 0}}
 .land .more{position:absolute;right:1.25rem;bottom:.3rem;color:#8f9abc;text-decoration:none;font-size:.8rem}
-.top{transition:background .3s,border-color .3s}
-.top.over{background:#080b16;border-color:#ffffff14}
-.top.over .brand{color:#fff}
-.top.over nav a{color:#aab4cd}
-.top.over .btn{background:#ffffff0f;border-color:#ffffff26;color:#fff}
 @media (max-width:900px){
   .land>.wrap{grid-template-columns:minmax(0,1fr);gap:3rem}
   .scene3d{--w:min(13rem,30vw);margin:1rem 0 2.5rem}
@@ -369,7 +364,7 @@ section h2{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1.02;text-wrap:balan
 .court .stats{display:flex;gap:1.5rem;margin:0 0 1rem}
 .court .stats dd{margin:0;font-size:2.4rem;font-weight:800;color:#d9ff57;line-height:1.1}
 .court .stats dt{font-size:.78rem;color:#aab39c}
-.court .built{font-size:.82rem;color:#aab39c}
+.court .stackline{font-size:.82rem;color:#aab39c}
 .court .btn.primary{background:#d9ff57;border-color:#d9ff57;color:#0d0f0c}
 .carousel{--w:min(15rem,calc((100svh - 13rem) * .46));min-width:0;text-align:center}
 .carousel ul{list-style:none;margin:0;padding:0;position:relative;height:calc(var(--w) * 2.17);perspective:1200px}
@@ -425,7 +420,7 @@ section h2{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1.02;text-wrap:balan
 #form-status{margin:0;min-height:1.4em;color:#4b5565;font-size:.9rem}
 html{scroll-padding-top:4rem}
 
-@media (max-width:1000px){
+@media (max-width:999px){
   .bsn>.wrap,.court>.wrap,.earlier>.wrap,.outro>.wrap,.toolbox>.wrap{grid-template-columns:minmax(0,1fr)}
   .legend{justify-content:flex-start}
   .carousel{--w:min(15rem,58vw)}
@@ -613,3 +608,27 @@ html{scroll-padding-top:4rem}
 @media (min-width:1000px) and (max-height:700px){.scoreboard{display:none}}
 
 .land h1{text-wrap:balance}
+
+/* ---------- the top bar takes a colour that stands out against the section below it ---------- */
+.top{--bar:#f6f7ff;--ink:#10132a;--pop:#4338ca;--on-pop:#fff;background:var(--bar);border-bottom-color:transparent;box-shadow:0 8px 24px #0000002e;transition:background .45s ease,box-shadow .45s}
+.top[data-at=education]{--bar:#2a1a12;--ink:#fff4e6;--pop:#ffab5e;--on-pop:#2a1a12}
+.top[data-at=skills]{--bar:#14213d;--ink:#f4f1ea;--pop:#ffd166;--on-pop:#14213d}
+.top[data-at=experience]{--bar:#ffffff;--ink:#0c1630;--pop:#c8102e;--on-pop:#fff}
+.top[data-at=sportship]{--bar:#f1eeff;--ink:#1b1240;--pop:#5b34d6;--on-pop:#fff}
+.top[data-at=earlier]{--bar:#123c3a;--ink:#effaf7;--pop:#ffd6a5;--on-pop:#123c3a}
+.top[data-at=contact]{--bar:#fff3dd;--ink:#2a1248;--pop:#a32c62;--on-pop:#fff}
+.top .brand,.top nav a{color:var(--ink);transition:color .45s}
+.top nav a{opacity:.78;border-bottom:2px solid transparent}
+.top nav a:hover,.top nav a[aria-current]{opacity:1;color:var(--pop);border-bottom-color:var(--pop)}
+.top .btn{background:var(--pop);border-color:var(--pop);color:var(--on-pop);transition:background .45s,color .45s,transform .2s}
+.top::after{background:var(--pop);height:4px;bottom:-2px}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:999px){
+  .specimen{height:9.5rem}
+}
+@media (max-width:700px){
+  .scene3d{margin-bottom:5rem}
+  .c1{left:-70%}
+  .c2{right:-70%;top:calc(99% + 2.6rem)}
+}

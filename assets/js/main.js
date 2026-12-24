@@ -186,13 +186,15 @@ if (motion) {
     }));
 }
 
-// Mark the section being read, and match the header to the landing screen
+// Mark the section being read, and colour the top bar for it
 const links = $$('nav a');
 function onScroll() {
-    $('.top').classList.toggle('over', $('.land').getBoundingClientRect().bottom > 64);
+    const under = $$('main > section').filter(s => s.getBoundingClientRect().top < 64 + innerHeight * 0.2).pop();
+    $('.top').dataset.at = under ? under.id : 'hero';
     $('.top').style.setProperty('--read', Math.min(1, scrollY / (document.documentElement.scrollHeight - innerHeight)).toFixed(3));
     let current;
     links.forEach(a => { if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) current = a; });
+    if (under && under.id === 'earlier') current = links.find(a => a.hash === '#experience');
     links.forEach(a => a === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
 addEventListener('scroll', onScroll, { passive: true });
@@ -241,12 +243,13 @@ form.addEventListener('submit', e => {
 
 $('#year').textContent = new Date().getFullYear();
 
-// Keep the Tower in frame on tall screens
+// Keep the Tower in frame whatever shape the picture is
 const scenery = $('.scenery');
-const tall = matchMedia('(max-width: 999px)');
-const frameTower = () => scenery.setAttribute('viewBox', tall.matches ? '112 0 170 216' : '0 0 520 216');
-tall.addEventListener('change', frameTower);
-frameTower();
+new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect, shape = width / height;
+    const span = Math.round(216 * shape);
+    scenery.setAttribute('viewBox', shape < 1.45 ? `${Math.max(0, Math.min(520 - span, 192 - span / 2))} 0 ${Math.min(520, span)} 216` : '0 0 520 216');
+}).observe(scenery);
 
 // The periodic table: hover, tap or focus an element to see where it was used
 (function () {
