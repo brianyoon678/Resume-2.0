@@ -21,7 +21,8 @@
   const order = windows.map(() => rnd());
   const stars = Array.from({ length: 90 }, () => [rnd() * W | 0, rnd() * 140 | 0, rnd() * 6.3, rnd() < .12]);
   const tints = {};
-  let pointer = null, glow = 0;   // where the mouse is on the art, and how lit it has made the Tower
+  let pointer = null, glow = 0, onTower = false, volley = 0;
+  let shimmer, halo;   // where the mouse is on the art, and how lit it has made the Tower
   const near = (x, y, r) => pointer && Math.hypot(pointer.x - x, pointer.y - y) < r;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -197,10 +198,23 @@
       const from = Math.round(135 - up * 117);
       g.drawImage(art['tower-lit'], 0, from, W, 135 - from, 0, from, W, 135 - from);
     }
-    // pointing at the Tower lights it, whatever the hour
-    if (glow > 0 && up < 1) {
-      const from = Math.round(135 - glow * 117);
-      g.drawImage(art['tower-lit'], 0, from, W, 135 - from, 0, from, W, 135 - from);
+    // pointing at the Tower: a gold halo swells around it, the lights come on if it is still day,
+    // and a band of white climbs the stone
+    if (glow > 0) {
+      const from = Math.round(135 - glow * 117), tall = 135 - from;
+      const pulse = .75 + .25 * Math.sin(life * 5);
+      for (const [r, a] of [[5, .16], [3, .3], [1, .85]]) {
+        g.globalAlpha = a * glow * pulse;
+        for (const [dx, dy] of [[r, 0], [-r, 0], [0, -r], [r, -r], [-r, -r]]) g.drawImage(halo, 0, from, W, tall, dx, from + dy, W, tall);
+      }
+      g.globalAlpha = 1;
+      g.drawImage(art['tower-lit'], 0, from, W, tall, 0, from, W, tall);
+      const y = Math.round(134 - (life * 110) % 120);
+      if (y > 18) {
+        g.globalAlpha = glow;
+        g.drawImage(shimmer, 0, y, W, 7, 0, y, W, 7);
+        g.globalAlpha = 1;
+      }
     }
     longhorn(life, night);
     walkers.forEach(w => walker(w, life, night));
@@ -210,7 +224,14 @@
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
     last = now; life += dt;
     if (arrived) clock += dt;
-    const onTower = pointer && Math.abs(pointer.x - TOWER) < 22 && pointer.y > 16 && pointer.y < 136;
+    const was = onTower;
+    onTower = !!pointer && Math.abs(pointer.x - TOWER) < 22 && pointer.y > 16 && pointer.y < 136;
+    // arriving sets off a burst, and staying keeps them coming
+    if (onTower && !was) volley = 0;
+    if (onTower && (volley -= dt) <= 0) {
+      for (const side of [-1, 1]) burst({ x: TOWER + side * (34 + Math.random() * 26), y: 30 + Math.random() * 40, colour: colours[Math.random() * colours.length | 0] });
+      volley = .7;
+    }
     glow = clamp(glow + (onTower ? dt : -dt) * 2.4);
     canvas.style.cursor = onTower ? 'pointer' : 'crosshair';
     draw(dt);
@@ -233,6 +254,8 @@
     img.src = `assets/images/px-${name}.png`;
   }))).then(() => {
     for (const name of ['clouds-far', 'clouds']) tints[name] = { dusk: tint(art[name], '#e8735a', .55), night: tint(art[name], '#10183a', .82) };
+    shimmer = tint(art['tower-lit'], '#ffffff', .85);
+    halo = tint(art['tower-lit'], '#ffd36b', 1);
     ready = true;
     section.classList.add('alive');
     if (button) button.hidden = false;

@@ -76,17 +76,17 @@ $$('[data-tabs]').forEach(section => {
     const scenes = motion ? panels.map(panel => panel.querySelector('.stage') && build(panel.querySelector('.stage'))) : [];
     const wait = Number(section.dataset.tabs);
     section.style.setProperty('--wait', wait + 'ms');
-    let current = 0, timer, visible = false, held = false, run = 0;
+    let current = 0, timer, visible = false, held = false, reading = false, run = 0;
 
     const open = i => {
         const previous = current;
         current = (i + tabs.length) % tabs.length;
-        panels.forEach((panel, n) => panel.classList.toggle('was', n === previous && previous !== current));
         tabs.forEach((tab, n) => {
             tab.setAttribute('aria-selected', n === current);
             tab.tabIndex = n === current ? 0 : -1;
             panels[n].classList.toggle('on', n === current);
         });
+        if (previous !== current) section.dispatchEvent(new CustomEvent('turned', { detail: { from: previous, to: current } }));
         const scene = scenes[current], mine = ++run;
         if (scene && visible) {
             const start = performance.now();
@@ -101,7 +101,8 @@ $$('[data-tabs]').forEach(section => {
     };
     const schedule = () => {
         clearTimeout(timer);
-        const auto = motion && visible && !held;
+        // a book read on a phone never turns itself
+        const auto = motion && visible && !held && !reading && !(section.id === 'education' && matchMedia('(max-width: 999px)').matches);
         section.classList.remove('counting');
         if (!auto) return;
         void section.offsetWidth; // restart the progress bar
@@ -121,6 +122,10 @@ $$('[data-tabs]').forEach(section => {
             tabs[current].focus();
         });
     });
+    // nothing changes under the pointer while it is being looked at
+    const stage = section.querySelector('.panels');
+    stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { reading = true; schedule(); } });
+    stage.addEventListener('pointerleave', () => { if (reading) { reading = false; schedule(); } });
     new IntersectionObserver(hits => {
         const now = hits[0].isIntersecting;
         if (now === visible) return;
@@ -340,7 +345,7 @@ new ResizeObserver(([entry]) => {
         void card.offsetWidth; // replay the entrance
         card.classList.add('swap');
     };
-    const take = item => { taken = true; clearInterval(timer); inspect(item); };
+    const take = item => { taken = true; clearInterval(timer); card.querySelector('.result')?.remove(); inspect(item); };
     items.forEach(item => {
         const button = item.querySelector('button');
         button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) take(item); });
@@ -418,7 +423,17 @@ new ResizeObserver(([entry]) => {
             formula.textContent = `${symbol(item)} + ${symbol(other)} → ${shared.length ? shared.map(p => names[p]).join(' · ') : 'no reaction yet'}`;
             molecule = shared.map(p => [item, other, p]);
             draw();
-            formula.animate([{ scale: 1.25 }, { scale: 1 }], 450);
+            // say what came out, large, where the eye already is
+            card.querySelector('.result')?.remove();
+            const result = document.createElement('div');
+            result.className = shared.length ? 'result' : 'result none';
+            result.setAttribute('aria-hidden', 'true');
+            for (const [tag, text] of [
+                ['p', `${symbol(item)} + ${symbol(other)}`],
+                ['strong', shared.length ? shared.map(p => names[p]).join(' · ') : 'No reaction yet'],
+                ['small', `${item.querySelector('span').textContent} and ${other.querySelector('span').textContent}${shared.length ? ' went into it together.' : ' have not met in a project.'}`]
+            ]) result.appendChild(document.createElement(tag)).textContent = text;
+            card.appendChild(result);
             if (shared.length) wave([item, other]);
             else [item, other].forEach(li => li.querySelector('button').animate(
                 [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], 320));

@@ -77,18 +77,7 @@
     hint(hero, 'Point at a part of the app to inspect it');
   })();
 
-  /* ---- UT Austin: the scene answers in campus.js; the book turns its own pages ---- */
-  (() => {
-    const section = one('#education'), page = one('.book .front + .leaf', section);
-    if (!page) return;
-    const tabs = all('[role=tab]', section);
-    page.classList.add('turnable');
-    page.addEventListener('click', () => {
-      const now = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
-      tabs[(now + 1) % tabs.length].click();
-    });
-    hint(section, 'Point at the Tower, click the sky, turn the page');
-  })();
+  hint(one('#education'), 'Point at the Tower, click the sky, turn the pages');
 
   hint(one('#skills'), 'Drag one element onto another to react them');
 
@@ -129,7 +118,7 @@
     score.setAttribute('aria-hidden', 'true');
     ball.innerHTML = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="M24 2c-2 9 0 17 8 22s13 8 13 8M46 22c-9-3-17-1-22 6s-11 13-11 13M8 40c7-6 9-14 8-23S12 6 12 6"/></svg>';
     const R = 24;
-    let x = 0, y = 0, vx = 0, vy = 0, spin = 0, rally = 0, best = 0, live = false, seen = false, raf = 0, last = 0, cool = 0, mx = 0, mvx = 0;
+    let x = 0, y = 0, vx = 0, vy = 0, spin = 0, idle = 0, rally = 0, best = 0, live = false, seen = false, raf = 0, last = 0, cool = 0, mx = 0, mvx = 0;
     const floor = () => Math.min(court.clientHeight, innerHeight - 64) - R - 10;
     const place = () => { ball.style.transform = `translate(${x - R}px,${y - R}px) rotate(${spin}deg)`; };
     const rest = () => { x = court.clientWidth * .5; y = floor(); vx = vy = 0; live = false; place(); };
@@ -138,7 +127,7 @@
       last = now;
       cool -= dt;
       if (live) {
-        vy += 1100 * dt; x += vx * dt; y += vy * dt; spin += vx * dt * 1.6;
+        vy += 780 * dt; x += vx * dt; y += vy * dt; spin += vx * dt * 1.6;
         if (x < R || x > court.clientWidth - R) { x = clamp(x, R, court.clientWidth - R); vx *= -.8; }
         if (y < R) { y = R; vy = Math.abs(vy) * .6; }
         if (y > floor()) {
@@ -148,16 +137,21 @@
           rally = 0;
         }
         place();
+      } else {
+        // waiting to be hit: a small bounce so it reads as a ball in play
+        idle += dt;
+        y = floor() - Math.abs(Math.sin(idle * 3)) * 22;
+        place();
       }
       raf = seen ? requestAnimationFrame(frame) : 0;
     }
     court.addEventListener('pointermove', e => {
       const box = court.getBoundingClientRect(), px = e.clientX - box.left, py = e.clientY - box.top;
       mvx = px - mx; mx = px;
-      if (cool > 0 || Math.hypot(px - x, py - y) > R + 8) return;
+      if (cool > 0 || Math.hypot(px - x, py - y) > R + 16) return;
       cool = .25;
       live = true;
-      vy = -(520 + Math.random() * 120);
+      vy = -(470 + Math.random() * 110);
       vx = clamp((x - px) * 9 + mvx * 8, -360, 360);
       rally += 1;
       score.textContent = `Rally ${rally}`;
