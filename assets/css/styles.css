@@ -317,7 +317,6 @@ section h2{font-size:clamp(2.2rem,4.6vw,3.8rem);line-height:1.02;text-wrap:balan
 
 /* ---------- education: burnt orange and a collegiate serif ---------- */
 .campus{align-items:flex-end;background:#1a0d05;color:#fff;padding-block:0}
-.campus::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#2a1203f7 12%,#7a3405b0 48%,#bf570000 80%)}
 .campus>.wrap{position:relative;z-index:1;padding-block:3rem}
 .campus .kicker{color:#ffc08a}
 .campus h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em;font-size:clamp(2.4rem,6vw,4.8rem);max-width:54rem}
@@ -445,23 +444,12 @@ html{scroll-padding-top:4rem}
   .campus,.toolbox,.bsn,.court,.earlier{min-height:calc(112svh - 4rem);padding-bottom:calc(12svh + 1.5rem)}
 }
 
-/* ---------- education: a living photograph ---------- */
+/* ---------- education: a pixel art campus ---------- */
 .scenery{position:absolute;inset:0;width:100%;height:100%;display:block}
-.motion .clouds{animation:drift 90s linear infinite}
-@keyframes drift{to{transform:translateX(-2127px)}}
-.flock{fill:none;stroke:#27303f;stroke-width:2.2;stroke-linecap:round;opacity:0}
-.motion .flock{animation:fly 44s linear 4s infinite}
-.motion .bird{animation:flap .7s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.23s);transform-box:fill-box}
-@keyframes fly{0%{transform:translate(-120px,40px);opacity:.8}60%{transform:translate(1500px,-70px);opacity:.8}61%,100%{transform:translate(1500px,-70px);opacity:0}}
-@keyframes flap{to{d:path("M0 0q7 3 13 0q6 3 13 0")}}
-.clock .face{fill:#1f6f78;stroke:#e8b64c;stroke-width:3}
-.clock line{stroke:#fbe6b0;stroke-linecap:round;stroke-width:1.1}
-.clock .hour{stroke-width:2.6}.clock .minute{stroke-width:1.8}.clock .second{stroke:#ff8a3d;stroke-width:1}
-.clock .pin{fill:#fbe6b0}
-.clock .halo{fill:#ffcf6b;opacity:0;filter:blur(6px)}
-.motion .clock .halo{animation:chime 4s ease-in-out infinite}
-@keyframes chime{50%{opacity:.55}}
-.campus::after{pointer-events:none}
+.scenery image{image-rendering:pixelated}
+/* clouds move a whole pixel of the drawing at a time */
+.motion .clouds{animation:drift 260s steps(520) infinite}
+@keyframes drift{to{transform:translateX(520px)}}
 
 /* ---------- skills: the periodic table ---------- */
 .toolbox{background:#f4f1ea radial-gradient(#1c1b1812 1px,transparent 1px) 0 0/22px 22px;color:#1c1b18}
@@ -551,16 +539,19 @@ html{scroll-padding-top:4rem}
 @keyframes ticker{to{transform:translateX(-50%)}}
 @media (min-width:1000px){.scoreboard{bottom:5svh}}
 
-/* the words sit to the right so the Tower, its clock and the sky stay in view */
-.campus::after{background:linear-gradient(0deg,#2a1203e6 0,#2a120300 34%)}
+/* the words sit to the right on a solid panel, so the Tower stays clear */
 @media (min-width:1000px){
-  .campus{align-items:center}
+  .campus{align-items:center;background:#e3b893}
+  .campus .scenery{height:calc(100svh - 4rem)}
   .campus>.wrap{display:flex;justify-content:flex-end}
-  .campus>.wrap>.reveal{width:min(33rem,46%);background:#2a1203d9;border:1px solid #ffc08a40;border-top:5px solid #bf5700;border-radius:14px;padding:1.6rem 1.8rem;backdrop-filter:blur(8px);box-shadow:0 24px 60px #0006}
+  .campus>.wrap>.reveal{width:min(33rem,46%);background:#2a1a12;border:4px solid #bf5700;padding:1.5rem 1.7rem;box-shadow:8px 8px 0 #2a1a1255}
   .campus h2{font-size:clamp(2rem,3.4vw,3rem)}
   .scoreboard{bottom:calc(12svh + .3rem)}
 }
-@media (max-width:999px){.campus::after{background:linear-gradient(0deg,#2a1203f7 30%,#7a3405b0 60%,#bf570000 85%)}}
+@media (max-width:999px){
+  .campus{flex-direction:column;align-items:stretch;background:#2a1a12}
+  .campus .scenery{position:static;height:56svh;flex:none;border-bottom:4px solid #bf5700}
+}
 @media (min-width:1000px) and (max-height:820px){
   .specimen{padding:.45rem .8rem;gap:.8rem}
   .specimen .symbol{width:3.6rem;height:3.6rem;font-size:1.7rem}
@@ -576,16 +567,6 @@ html{scroll-padding-top:4rem}
 }
 
 /* ---------- one big moment for each section ---------- */
-/* education: evening falls and the Tower lights up orange */
-.dusk{mix-blend-mode:multiply;opacity:0;transition:opacity 1.8s ease}
-.lamps{filter:drop-shadow(0 0 26px #ff8a1f);opacity:0;transition:opacity .6s}
-.rise-up{clip-path:inset(100% 0 0 0);transition:clip-path 1.6s cubic-bezier(.5,0,.2,1) .7s}
-.tint{mix-blend-mode:multiply;opacity:.78}
-.campus.lit .dusk{opacity:.82}
-.campus.lit .lamps{opacity:1}
-.campus.lit .rise-up{clip-path:inset(0 0 0 0)}
-.motion .campus.lit .clock .halo{animation:chime 1.1s ease-in-out 2.2s 3}
-.motion .clock .halo{animation:none}
 /* skills: the chosen element jumps forward */
 .elements button:hover,.elements button:focus-visible,.elements li.on button{transform:translateY(-8px) scale(1.14);box-shadow:7px 8px 0 #1c1b18}
 .motion .specimen.swap .symbol{animation:flip-in .5s cubic-bezier(.2,1.6,.4,1)}

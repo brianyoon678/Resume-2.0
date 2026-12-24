@@ -241,17 +241,10 @@ form.addEventListener('submit', e => {
 
 $('#year').textContent = new Date().getFullYear();
 
-// The Tower clock keeps the visitor's own time, and the photo stays centred on the Tower on tall screens
+// Keep the Tower in frame on tall screens
 const scenery = $('.scenery');
-function tick() {
-    const now = new Date(), s = now.getSeconds(), m = now.getMinutes() + s / 60, h = now.getHours() % 12 + m / 60;
-    [['.hour', h * 30], ['.minute', m * 6], ['.second', s * 6]].forEach(([hand, turn]) =>
-        scenery.querySelector(hand).setAttribute('transform', `rotate(${turn})`));
-}
-tick();
-setInterval(tick, 1000);
-const tall = matchMedia('(max-aspect-ratio: 1/1)');
-const frameTower = () => scenery.setAttribute('viewBox', tall.matches ? '300 0 480 933' : '0 0 1400 933');
+const tall = matchMedia('(max-width: 999px)');
+const frameTower = () => scenery.setAttribute('viewBox', tall.matches ? '112 0 170 216' : '0 0 520 216');
 tall.addEventListener('change', frameTower);
 frameTower();
 
@@ -383,15 +376,6 @@ if (motion) {
 }
 
 if (motion) {
-    // Evening falls on the campus each time you arrive, and the Tower lights up
-    const campus = $('.campus');
-    let dusk;
-    new IntersectionObserver(([hit]) => {
-        clearTimeout(dusk);
-        if (hit.intersectionRatio >= 0.6) dusk = setTimeout(() => campus.classList.add('lit'), 700);
-        else if (!hit.isIntersecting) campus.classList.remove('lit');
-    }, { threshold: [0, 0.6] }).observe(campus);
-
     once(carousel, 0.45, () => {
         carousel.classList.add('dealt');
         setTimeout(() => carousel.classList.add('settled'), 1600);
