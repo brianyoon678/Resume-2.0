@@ -25,7 +25,7 @@
     tag.style.translate = `${e.clientX + 14}px ${e.clientY + 16}px`;
   };
   addEventListener('scroll', () => label(''), { passive: true });
-  addEventListener('pointerover', e => { if (!e.target.closest('.scene3d, .bsn .stage')) label(''); }, { passive: true });
+  addEventListener('pointerover', e => { if (!e.target.closest('.scene3d')) label(''); }, { passive: true });
 
   /* ---- landing: inspect a component, see its code and its wireframe ---- */
   (() => {
@@ -80,35 +80,6 @@
   hint(one('#education'), 'Point at the Tower, click the sky, turn the pages');
 
   hint(one('#skills'), 'Drag one element onto another to react them');
-
-  /* ---- BSN Pocket: an X-ray scan of the phone, and code tied to what it builds ---- */
-  (() => {
-    const section = one('#experience');
-    all('.device', section).forEach(device => {
-      const ray = make('div', 'xray', device);
-      ray.setAttribute('aria-hidden', 'true');
-      ray.innerHTML = '<div class="shell"><b>Native shell</b><span>React Native: navigation, UI, device features</span></div>'
-        + '<div class="web"><b>WebView</b><span>the BSN SPORTS web platform</span></div>'
-        + '<div class="wire"><i></i><i></i><i></i><b>bridge</b></div>';
-      device.addEventListener('pointermove', e => {
-        const box = device.getBoundingClientRect();
-        ray.style.setProperty('--y', `${((e.clientY - box.top) / box.height * 100).toFixed(1)}%`);
-        ray.classList.add('on');
-      });
-      device.addEventListener('pointerleave', () => ray.classList.remove('on'));
-    });
-    all('.stage', section).forEach(stage => {
-      const pairs = all('.code li[data-show]', stage).map(li => [li, one(`[data-el="${li.dataset.show}"]`, stage)]).filter(p => p[1]);
-      const light = pair => pairs.forEach(p => p.forEach(el => el.classList.toggle('picked', p === pair)));
-      stage.addEventListener('pointermove', e => {
-        const pair = pairs.find(([li, el]) => li.contains(e.target) || (el.classList.contains('job') && el.contains(e.target)));
-        light(pair);
-        label(pair ? pair[1].dataset.name : '', e);
-      });
-      stage.addEventListener('pointerleave', () => { light(); label(''); });
-    });
-    hint(section, 'X-ray the phone, or point at a line of code');
-  })();
 
   /* ---- Sportship: keep the volleyball up ---- */
   (() => {

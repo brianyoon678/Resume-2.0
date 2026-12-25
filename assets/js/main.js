@@ -2,53 +2,6 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const motion = document.documentElement.classList.contains('motion');
 
-// A code window and the screen it builds. render(t) shows the state at t (0 to 1),
-// so the same scene can be typed by a timer or written by scrolling.
-function build(stage) {
-    const view = stage.querySelector('.view');
-    const lines = [...stage.querySelectorAll('.code li')].map(li => {
-        const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
-        const parts = [];
-        while (walker.nextNode()) parts.push({ node: walker.currentNode, text: walker.currentNode.textContent });
-        const el = li.dataset.show && view.querySelector(`[data-el="${li.dataset.show}"]`);
-        // Each line also costs a short pause, longer when it builds something
-        return { li, parts, el, length: parts.reduce((n, p) => n + p.text.length, 0), pause: el ? 26 : 6 };
-    });
-    const total = lines.reduce((n, l) => n + l.length + l.pause, 0);
-    let written;
-    const render = t => {
-        const chars = Math.round(t * total);
-        // Most frames don't add a character, so leave the page alone
-        if (chars === written) return;
-        written = chars;
-        let left = chars;
-        lines.forEach(line => {
-            let typed = Math.max(0, Math.min(line.length, left));
-            line.li.classList.toggle('typing', left > 0 && left < line.length + line.pause);
-            line.parts.forEach(p => { p.node.textContent = p.text.slice(0, Math.max(0, typed)); typed -= p.text.length; });
-            if (line.el) {
-                const done = left >= line.length;
-                if (done && !line.el.classList.contains('in')) spark(line.li, line.el);
-                line.el.classList.toggle('in', done);
-            }
-            left -= line.length + line.pause;
-        });
-        stage.style.setProperty('--t', t.toFixed(3));
-    };
-    render(0);
-    return { render, duration: total * 13 };
-}
-
-// Type a scene at its own pace
-function type({ render, duration }) {
-    const start = performance.now();
-    (function frame(now) {
-        const t = Math.min(1, Math.max(0, (now - start) / duration));
-        render(t);
-        if (t < 1) requestAnimationFrame(frame);
-    })(start);
-}
-
 const clamp = n => Math.min(1, Math.max(0, n));
 
 function countUp(el) {
@@ -73,10 +26,9 @@ document.documentElement.classList.add('js');
 $$('[data-tabs]').forEach(section => {
     const tabs = [...section.querySelectorAll('[role=tab]')];
     const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-    const scenes = motion ? panels.map(panel => panel.querySelector('.stage') && build(panel.querySelector('.stage'))) : [];
     const wait = Number(section.dataset.tabs);
     section.style.setProperty('--wait', wait + 'ms');
-    let current = 0, timer, visible = false, held = false, reading = false, run = 0;
+    let current = 0, timer, visible = false, held = false, reading = false;
 
     const open = i => {
         const previous = current;
@@ -87,16 +39,6 @@ $$('[data-tabs]').forEach(section => {
             panels[n].classList.toggle('on', n === current);
         });
         if (previous !== current) section.dispatchEvent(new CustomEvent('turned', { detail: { from: previous, to: current } }));
-        const scene = scenes[current], mine = ++run;
-        if (scene && visible) {
-            const start = performance.now();
-            (function frame(now) {
-                if (mine !== run) return;
-                const t = clamp((now - start) / scene.duration);
-                scene.render(t);
-                if (t < 1) requestAnimationFrame(frame);
-            })(start);
-        }
         schedule();
     };
     const schedule = () => {
@@ -460,50 +402,6 @@ new ResizeObserver(([entry]) => {
     });
 })();
 
-// BSN Pocket: light travels from a finished line of code to the thing it builds
-function spark(line, target) {
-    if (!motion || !line.closest('.bsn') || innerWidth < 1000 || document.querySelector('.xplode')) return;
-    const from = line.getBoundingClientRect(), to = target.getBoundingClientRect();
-    if (from.bottom < 0 || from.top > innerHeight || !to.width) return;
-    const x0 = from.left + Math.min(from.width * 0.7, 260), y0 = from.top + from.height / 2;
-    const x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
-    const at = (x, y, s) => `translate(${x}px,${y}px) scale(${s})`;
-    const dot = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'spark' }));
-    // two fainter dots trail behind the bright one
-    [1, 2].forEach(n => {
-        const tail = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'spark' }));
-        tail.animate([{ transform: at(x0, y0, 0.3), opacity: 0.6 / n }, { transform: at((x0 + x1) / 2, Math.min(y0, y1) - 70, 0.9 / n), opacity: 0.6 / n }, { transform: at(x1, y1, 0.3), opacity: 0 }],
-            { duration: 520, delay: n * 55, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'backwards' }).onfinish = () => tail.remove();
-    });
-    dot.animate([{ transform: at(x0, y0, 0.4) }, { transform: at((x0 + x1) / 2, Math.min(y0, y1) - 70, 1.3) }, { transform: at(x1, y1, 0.7) }],
-        { duration: 520, easing: 'cubic-bezier(.45,0,.35,1)' }).onfinish = () => {
-        dot.remove();
-        target.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
-        const ring = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'ring' }));
-        ring.style.left = x1 + 'px';
-        ring.style.top = y1 + 'px';
-        ring.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(7)', opacity: 0 }], { duration: 500, easing: 'ease-out' })
-            .onfinish = () => ring.remove();
-    };
-}
-
-function wipe(section) {
-    const stripe = section.querySelector('.wipe');
-    if (!motion || !stripe || !section.classList.contains('arrived')) return;
-    stripe.classList.remove('go');
-    void stripe.offsetWidth;
-    stripe.classList.add('go');
-}
-
-if (motion) {
-    const bsn = $('.bsn');
-    once(bsn.querySelector('.intro'), 0.35, () => { bsn.classList.add('arrived'); wipe(bsn); });
-    bsn.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'mouse') return;
-        bsn.style.setProperty('--tilt-y', ((e.clientX / innerWidth - 0.65) * 26).toFixed(1) + 'deg');
-        bsn.style.setProperty('--tilt-x', ((0.5 - e.clientY / innerHeight) * 10).toFixed(1) + 'deg');
-    });
-}
 
 // Sportship: the screenshots are dealt out like a hand of cards
 if (motion) {

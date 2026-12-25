@@ -103,11 +103,12 @@
   function launch(x, top) {
     rockets.push({ x: x ?? 90 + Math.random() * 200, y: 150, top: top ?? 28 + Math.random() * 56, colour: colours[Math.random() * colours.length | 0] });
   }
-  function burst(r) {
+  function burst(r, head = 0) {   // head: seconds it has already been open
     for (const [n, speed, colour] of [[40, 66, r.colour], [26, 40, '#ffffff'], [14, 18, r.colour]]) {
       for (let i = 0; i < n; i++) {
         const a = i / n * Math.PI * 2 + speed, v = speed + Math.random() * 7;
-        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.5, colour });
+        const vx = Math.cos(a) * v, vy = Math.sin(a) * v;
+        sparks.push({ x: r.x + vx * head, y: r.y + vy * head, vx, vy, life: 1.5, colour });
       }
     }
   }
@@ -280,7 +281,8 @@
   canvas.addEventListener('pointerleave', () => { pointer = null; });
   canvas.addEventListener('click', e => {
     const p = onArt(e);
-    launch(p.x, clamp(p.y, 14, 130));
+    // pressed, it bursts right there: no rocket climbing first
+    burst({ x: p.x, y: clamp(p.y, 14, 130), colour: colours[Math.random() * colours.length | 0] }, .16);
   });
 
   new IntersectionObserver(([entry]) => {
