@@ -52,22 +52,27 @@
     return false;
   };
 
-  let spent = false, stepped = 0, seen = 0, size = 0, way = 0;
+  // Two scrolls close together are one intention: the second moves on again only if it is plainly big
+  const CHAIN = 1400, BIG = 600, FAST = 50;
+  let spent = false, chained = false, total = 0, peak = 0, stepped = -CHAIN, seen = 0, size = 0, way = 0;
   addEventListener('wheel', e => {
     if (!wide.matches || e.ctrlKey || e.defaultPrevented || document.querySelector('dialog[open]')) return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     const dir = Math.sign(e.deltaY);
     if (!dir || ownScroll(e.target, dir)) return;
     const now = performance.now(), push = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 40 : 1);
-    // is this still the gesture that already moved us? It is until the wheel goes quiet, turns round,
-    // is pushed again harder than its dying tail, or keeps clicking like a mouse wheel
-    if (spent) {
-      const fresh = now - seen > QUIET || dir !== way
-        || (now - stepped > TIME && ((push > size * 2 && push > 12) || (push >= 100 && push >= size)));
-      if (fresh) spent = false;
+    if (way && dir !== way && push < 4) return e.preventDefault();   // the flutter as fingers lift
+    // a new scroll: after a pause, the other way, or pushed again harder than the dying tail of the last
+    if (now - seen > QUIET || dir !== way || (now - stepped > 300 && push > size * 2 && push > 12)) {
+      spent = false;
+      total = peak = 0;
+      chained = dir === way && now - stepped < CHAIN;
+    } else if (spent && push >= 100 && push >= size && now - stepped > CHAIN) {
+      spent = chained = false;               // a mouse wheel still being turned
     }
-    seen = now; size = push;
-    if (spent) return e.preventDefault();
+    seen = now; size = push; way = dir;
+    total += push; peak = Math.max(peak, push);
+    if (spent || (chained && !(total >= BIG && peak >= FAST))) return e.preventDefault();
     const inside = room(dir);
     if (inside > 2 && !gliding) {
       if (push < inside) return;              // ordinary scrolling within the section
@@ -79,7 +84,7 @@
       e.preventDefault();
       glide(to);
     }
-    spent = true; stepped = now; way = dir;
+    spent = true; stepped = now;
   }, { passive: false });
 
   addEventListener('keydown', e => {
