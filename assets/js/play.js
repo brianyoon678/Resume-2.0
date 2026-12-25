@@ -121,7 +121,7 @@
     let x = 0, y = 0, vx = 0, vy = 0, spin = 0, idle = 0, rally = 0, best = 0, live = false, seen = false, raf = 0, last = 0, cool = 0, mx = 0, mvx = 0;
     const floor = () => Math.min(court.clientHeight, innerHeight - 64) - R - 10;
     const place = () => { ball.style.transform = `translate(${x - R}px,${y - R}px) rotate(${spin}deg)`; };
-    const rest = () => { x = court.clientWidth * .5; y = floor(); vx = vy = 0; live = false; place(); };
+    const rest = () => { x = court.clientWidth * .27; y = floor(); vx = vy = 0; live = false; place(); };
     function frame(now) {
       const dt = Math.min(.033, last ? (now - last) / 1000 : .016);
       last = now;
