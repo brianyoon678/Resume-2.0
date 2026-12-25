@@ -282,7 +282,6 @@ function bridgePlay(root) {
   mesh(cursor, new T.ShapeGeometry(arrow), new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 0, 0, .012).castShadow = false;
   mesh(cursor, new T.ShapeGeometry(arrow), new T.MeshBasicMaterial({ color: 0x000000 }), .03, -.025, .006).castShadow = false;
   const click = burst(web, RED);
-  click.scale.setScalar(.3);
   const nat = phone(root, (g, w, h, state) => {
     const n = Number(state || 0);
     round(g, 0, 0, w, h, 26, '#1d1f1f');
