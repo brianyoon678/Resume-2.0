@@ -122,6 +122,25 @@ function phone(parent, draw, { w = 2.5, h = 5, body = INK } = {}) {
   return g;
 }
 
+// a laptop, so the web store reads as a computer website next to the app
+function laptop(parent, draw) {
+  const g = group(parent);
+  const metal = std(0x9aa0a5, { metalness: .65, roughness: .35 });
+  mesh(g, slab(4.4, 2.9, .12, .16), gloss(0x1d1f1f));
+  const screen = paint(820, 530, draw);
+  mesh(g, new T.PlaneGeometry(4.18, 2.7), new T.MeshBasicMaterial({ map: screen, toneMapped: false }), 0, 0, .125).castShadow = false;
+  const base = group(g, 0, -1.53, .9);
+  base.rotation.x = -PI / 2;
+  mesh(base, slab(4.7, 1.85, .1, .16), metal);
+  const keys = paint(512, 190, (c, w, h) => {
+    for (let row = 0; row < 4; row++) for (let i = 0; i < 13; i++) round(c, 12 + i * 38, 8 + row * 28, 33, 23, 5, '#2c2f30');
+    round(c, 176, 126, 160, 58, 10, '#7f858a');
+  });
+  mesh(base, new T.PlaneGeometry(4.4, 1.65), new T.MeshBasicMaterial({ map: keys, transparent: true, toneMapped: false }), 0, 0, .11).castShadow = false;
+  g.screen = screen;
+  return g;
+}
+
 /* ---------- team gear ---------- */
 function football(parent, s = 1) {
   const g = group(parent);
@@ -224,19 +243,46 @@ function confetti(parent, count = 140) {
 
 /* ---------- play 1: the web store and the native app, gear thrown across the bridge ---------- */
 function bridgePlay(root) {
-  const web = phone(root, (g, w, h) => {
-    round(g, 0, 0, w, h, 26, '#fff');
-    write(g, 'THE WEB STORE', w / 2, 74, 32, '#1d1f1f');
-    write(g, 'inside a WebView', w / 2, 108, 20, '#6d7070', 700);
+  root.position.x = .85;           // keeps the laptop clear of the words beside it
+  root.scale.setScalar(.9);
+  const web = laptop(root, (g, w, h, state) => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    // the browser around it
+    g.fillStyle = '#e3e5e6'; g.fillRect(0, 0, w, 58);
+    ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => round(g, 22 + i * 28, 21, 16, 16, 8, c));
+    round(g, 130, 12, w - 260, 34, 17, '#fff');
+    write(g, 'the web store', w / 2, 30, 19, '#6d7070', 700);
+    // a desktop header: brand, menu across, search and cart
+    g.fillStyle = '#1d1f1f'; g.fillRect(0, 58, w, 26);
+    write(g, 'More gear. Less spend.', w / 2, 72, 15, '#fff', 700);
+    round(g, 26, 102, 30, 30, 6, '#ba172b');
+    write(g, 'TEAM STORE', 68, 118, 22, '#1d1f1f', 900, 'left');
+    ['Baseball', 'Football', 'Soccer', 'Basketball'].forEach((t, i) => write(g, t, 262 + i * 104, 118, 18, '#1d1f1f', 700, 'left'));
+    round(g, w - 178, 102, 104, 32, 16, '#f4f4f4');
+    round(g, w - 58, 102, 34, 32, 8, '#1d1f1f');
+    if (state === '1') { round(g, w - 36, 90, 28, 28, 14, '#ba172b'); write(g, '1', w - 22, 105, 18, '#fff'); }
+    // the wide banner
+    g.fillStyle = '#2c2f30'; g.fillRect(0, 148, w, 150);
+    write(g, 'OUTFIT YOUR TEAM', 34, 204, 44, '#fff', 900, 'left');
+    round(g, 34, 244, 170, 38, 10, '#ba172b'); write(g, 'Shop uniforms', 119, 264, 18, '#fff');
+    g.save(); g.translate(w - 150, 222); g.scale(1.5, 1.5); gear(g, 0, 0, 0); g.restore();
+    // four products in a row
     for (let i = 0; i < 4; i++) {
-      const x = 22 + (i % 2) * 164, y = 140 + Math.floor(i / 2) * 176;
-      round(g, x, y, 152, 164, 18, '#f4f4f4');
-      gear(g, i, x + 76, y + 68);
-      round(g, x + 30, y + 128, 92, 12, 6, '#cfd1d1');
+      const x = 26 + i * 196;
+      round(g, x, 316, 178, 122, 12, '#f4f4f4');
+      gear(g, i, x + 89, 378);
+      round(g, x, 450, 130, 11, 5, '#cfd1d1');
+      round(g, x, 472, 178, 34, 9, '#ba172b'); write(g, 'Add to cart', x + 89, 490, 17, '#fff');
     }
-    round(g, 22, h - 116, w - 44, 76, 18, '#ba172b');
-    write(g, 'Add to cart', w / 2, h - 77, 30, '#fff');
   });
+  // a mouse pointer that goes and presses Add to cart, which is what sends the first throw
+  const arrow = new T.Shape();
+  arrow.moveTo(0, 0); arrow.lineTo(0, -.46); arrow.lineTo(.11, -.36); arrow.lineTo(.19, -.53); arrow.lineTo(.28, -.49); arrow.lineTo(.2, -.33); arrow.lineTo(.34, -.32); arrow.closePath();
+  const cursor = group(web);
+  mesh(cursor, new T.ShapeGeometry(arrow), new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 0, 0, .012).castShadow = false;
+  mesh(cursor, new T.ShapeGeometry(arrow), new T.MeshBasicMaterial({ color: 0x000000 }), .03, -.025, .006).castShadow = false;
+  const click = burst(web, RED);
+  click.scale.setScalar(.3);
   const nat = phone(root, (g, w, h, state) => {
     const n = Number(state || 0);
     round(g, 0, 0, w, h, 26, '#1d1f1f');
@@ -252,8 +298,8 @@ function bridgePlay(root) {
 
   // the bridge: a deck that lays itself plank by plank under two red arches
   const red = gloss(RED), steel = std(0x50555a, { metalness: .6, roughness: .4 });
-  const arch = k => V(mix(-2.9, 2.9, k), -.9 + Math.sin(k * PI) * 2.05, 0);
-  const planks = Array.from({ length: 17 }, (_, i) => mesh(root, new T.BoxGeometry(.3, .1, 1.3), std(i % 2 ? INK : 0x34383a), mix(-2.75, 2.75, i / 16), -.95, 0));
+  const arch = k => V(mix(-2.15, 2.75, k), -.9 + Math.sin(k * PI) * 1.9, 0);
+  const planks = Array.from({ length: 17 }, (_, i) => mesh(root, new T.BoxGeometry(.3, .1, 1.3), std(i % 2 ? INK : 0x34383a), mix(-2.02, 2.62, i / 16), -.95, 0));
   const arches = [-.66, .66].map(z => {
     const g = group(root, 0, 0, z);
     tube(g, Array.from({ length: 13 }, (_, i) => arch(i / 12)), .075, red);
@@ -277,15 +323,15 @@ function bridgePlay(root) {
 
   return t => {
     const drop = out(seg(t, 0, 1.1));
-    web.position.set(-4.25, mix(5.5, .55, back(seg(t, 0, 1))), .2);
+    web.position.set(-4.45, mix(5.5, .4, back(seg(t, 0, 1))), 0);
     nat.position.set(4.25, mix(6.5, .55, back(seg(t, .18, 1.18))), .2);
-    web.rotation.set(0, .42 + Math.sin(t * .7) * .05 + (1 - drop) * 3, 0);
+    web.rotation.set(0, .3 + Math.sin(t * .7) * .04 + (1 - drop) * 3, 0);
     nat.rotation.set(0, -.42 - Math.sin(t * .7) * .05 - (1 - drop) * 3, 0);
     planks.forEach((p, i) => { const k = back(seg(t, .25 + i * .045, .7 + i * .045)); p.scale.set(k, k, k); });
     arches.forEach(a => { a.scale.y = back(seg(t, .5, 1.4)); a.position.y = -.9 * (1 - a.scale.y); });
     let arrived = 0;
     for (const p of throws) {
-      const k = seg(t, p.at, p.at + 1.35), from = -3.2 * p.dir, to = 3.2 * p.dir;
+      const k = seg(t, p.at, p.at + 1.35), from = p.dir > 0 ? -3.3 : 3.2, to = p.dir > 0 ? 3.2 : -3.3;
       p.ball.visible = k > 0 && k < 1;
       const x = mix(from, to, smooth(k)), y = .6 + Math.sin(k * PI) * 2.7, z = .9 + Math.sin(k * PI) * 1.3;
       p.ball.position.set(x, y, z);
@@ -300,6 +346,17 @@ function bridgePlay(root) {
       if (p.dir > 0 && t >= p.at + 1.3) arrived++;
     }
     nat.screen.show(String(arrived));
+    web.screen.show(t >= 1.05 ? '1' : '');
+    // Add to cart under the first product: (115, 489) of the 820 x 530 screen
+    const move = smooth(seg(t, .35, 1));
+    const bx = (115 / 820 - .5) * 4.18, by = (.5 - 489 / 530) * 2.7;
+    cursor.position.set(mix(1.2, bx, move), mix(.2, by, move), .14);
+    cursor.scale.setScalar(1 - .2 * Math.sin(seg(t, .98, 1.18) * PI));
+    click.position.set(bx, by, .15);
+    const pressed = seg(t, 1.02, 1.5);
+    click.visible = pressed > 0 && pressed < 1;
+    click.scale.setScalar(.15 + out(pressed) * .6);
+    click.material.opacity = 1 - pressed;
     for (const p of throws) if (t >= p.at + 1.3) (p.dir > 0 ? nat : web).scale.setScalar(1 + .06 * Math.sin(seg(t, p.at + 1.3, p.at + 1.65) * PI));
     if (t < 1.3) { web.scale.setScalar(1); nat.scale.setScalar(1); }
     rest.forEach((g, i) => { g.position.y = 3.2 + i * .2 + Math.sin(t * 1.3 + i * 2) * .18; g.rotation.set(t * .5 + i, t * .8, .3); g.visible = t > .9 + i * .15; });
@@ -540,7 +597,7 @@ export async function mount(section) {
     plays.push({ root, render: make(root) });
     await rest();
   }
-  await renderer.compileAsync(scene, camera).catch(() => {});
+  if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera).catch(() => {});
   plays.forEach(p => { p.root.visible = false; });
 
   let index = 0, clock = 0, last = 0, raf = 0, running = false, dirty = true;

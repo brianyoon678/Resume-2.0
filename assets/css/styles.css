@@ -806,6 +806,12 @@ html{scroll-padding-top:4rem}
 /* play 1: the bridge */
 .s-bridge .ph{position:absolute;top:6px;width:230px;height:408px;border-radius:34px;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
 .s-bridge .web{left:8px;background:#fff;border:3px dashed var(--red)}
+.s-bridge .web{top:70px;width:270px;height:262px;left:0;border-radius:14px;border:3px solid var(--navy);padding:36px 12px 12px;gap:10px;box-shadow:0 12px 0 -4px #c9ccce}
+.s-bridge .chrome{position:absolute;left:0;right:0;top:0;height:26px;background:#e3e5e6;border-radius:10px 10px 0 0;display:flex;gap:6px;align-items:center;padding-left:10px}
+.s-bridge .chrome i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.s-bridge .web .kit{grid-template-columns:repeat(4,1fr);gap:6px}
+.s-bridge .web .kit i{height:66px}
+.s-bridge .web .kit svg{padding:5px}
 .s-bridge .nat{right:8px;background:var(--navy);border:6px solid #000;color:#fff}
 .scene .name{font:900 17px/1.15 Figtree,system-ui,sans-serif;text-transform:uppercase;text-align:center}
 .scene .name small{display:block;font:600 11px/1.6 "JetBrains Mono",monospace;font-style:normal;text-transform:none;opacity:.7}
@@ -820,12 +826,12 @@ html{scroll-padding-top:4rem}
 .s-bridge .r1 .on{background:var(--red);color:#fff;font-size:18px}
 .s-bridge .dock{margin-top:auto;display:flex;justify-content:space-around}
 .s-bridge .dock i{width:28px;height:28px;border-radius:9px;background:#ffffff2e}
-.s-bridge .span{position:absolute;left:238px;width:244px;top:0;height:420px}
+.s-bridge .span{position:absolute;left:270px;width:212px;top:0;height:420px}
 .s-bridge .rail{position:absolute;left:0;right:0;top:182px;height:6px;background:var(--navy)}
 .s-bridge .rail+.rail{top:232px}
 .s-bridge .span::before{content:"";position:absolute;left:0;right:0;top:188px;height:44px;background:repeating-linear-gradient(60deg,transparent 0 14px,#1d1f1f40 14px 17px,transparent 17px 31px),repeating-linear-gradient(-60deg,transparent 0 14px,#1d1f1f40 14px 17px,transparent 17px 31px)}
 .s-bridge em{position:absolute;left:0;right:0;top:252px;text-align:center;font:900 14px/1 Figtree,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em}
-.s-bridge .pk{position:absolute;left:62px;width:120px;top:193px;text-align:center;border-radius:99px;padding:9px 0;background:var(--red);color:#fff;font:800 14px/1 "JetBrains Mono",monospace;opacity:0;z-index:2}
+.s-bridge .pk{position:absolute;left:46px;width:120px;top:193px;text-align:center;border-radius:99px;padding:9px 0;background:var(--red);color:#fff;font:800 14px/1 "JetBrains Mono",monospace;opacity:0;z-index:2}
 .s-bridge .pk.back{background:var(--navy)}
 
 /* play 2: back means back */
