@@ -1,6 +1,6 @@
-/* BSN Pocket: four plays on one stage. Each scene is drawn at 720 x 420 and scaled to fit; its motion is
-   CSS, on transform and opacity. Nothing plays until the section has settled on the screen. */
+/* BSN Pocket: four plays on one stage. The plays are one 3D scene (stage3d.js), loaded once the page is idle. The drawn 720 x 420 CSS scenes stand in where there is no WebGL or motion is turned down. Nothing plays until the section has settled on the screen. */
 (() => {
+  const script = document.currentScript.src;
   const section = document.querySelector('#experience');
   if (!section) return;
   const tabs = [...section.querySelectorAll('[role=tab]')];
@@ -15,7 +15,21 @@
   }));
   stages.forEach(s => size.observe(s));
 
-  let current = 0, timer = 0, ready = false, held = false;
+  let current = 0, timer = 0, ready = false, held = false, three = null;
+
+  // the 3D stage follows the tabs; it plays only while the section is at rest
+  const stage3d = () => {
+    if (!three) return;
+    three.show(current, stages[current]);
+    three.play(ready);
+  };
+  // built once the page has settled and is idle, not while someone is scrolling toward it
+  const load = () => import(new URL('stage3d.js', script).href).then(m => m.mount(section)).then(made => {
+    three = made;
+    section.classList.add('gl');
+    stage3d();
+  }).catch(() => {});   // no WebGL: the drawn scenes stay
+  if (motion) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(load), 1200));
   const run = () => {
     clearTimeout(timer);
     section.classList.remove('counting');
@@ -31,6 +45,7 @@
       tab.tabIndex = n === current ? 0 : -1;
       panels[n].classList.toggle('on', n === current);
     });
+    stage3d();
     run();
   };
   tabs.forEach((tab, i) => {

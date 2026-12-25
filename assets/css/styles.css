@@ -786,6 +786,13 @@ html{scroll-padding-top:4rem}
 .scene{position:absolute;left:50%;top:50%;width:720px;height:420px;translate:-50% -50%;scale:var(--k,1);font-family:Inter,system-ui,sans-serif}
 .scene *{box-sizing:border-box}
 .scene p,.scene ul,.scene ol{margin:0;padding:0;list-style:none}
+.stage3d{position:absolute;left:-5rem;top:-3rem;width:calc(100% + 8rem);height:calc(100% + 3.6rem);display:block;cursor:grab;touch-action:pan-y}
+.pocket.gl .court-stage{overflow:visible}
+.pocket .say,.pocket .mast,.pocket .plays{position:relative;z-index:1}
+.pocket.gl .say{pointer-events:none}
+@media (max-width:999px){.stage3d{left:-1rem;top:-1rem;width:calc(100% + 2rem);height:calc(100% + 2rem)}}
+.stage3d:active{cursor:grabbing}
+.pocket.gl .scene{display:none}
 .plays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
 .plays button{position:relative;overflow:hidden;text-align:center;font:900 1rem/1.15 Figtree,system-ui,sans-serif;text-transform:uppercase;color:var(--navy);background:#e9eaea;border:0;border-radius:14px;padding:.55rem .8rem .65rem;cursor:pointer;transition:transform .2s,background .2s}
 .plays button:hover{transform:translateY(-3px)}
