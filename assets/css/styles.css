@@ -783,9 +783,9 @@ html{scroll-padding-top:4rem}
 .pocket .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem;margin:.9rem 0 0;padding:0}
 .pocket .chips li{font:700 .72rem/1 "JetBrains Mono",ui-monospace,monospace;border:1.5px solid var(--navy);border-radius:4px;padding:.38rem .5rem}
 .court-stage{position:relative;min-height:0;overflow:hidden}
-.scene{position:absolute;left:50%;top:50%;width:720px;height:420px;translate:-50% -50%;scale:var(--k,1);font-family:Inter,system-ui,sans-serif}
-.scene *{box-sizing:border-box}
-.scene p,.scene ul,.scene ol{margin:0;padding:0;list-style:none}
+:where(.pocket) .scene{position:absolute;left:50%;top:50%;width:720px;height:420px;translate:-50% -50%;scale:var(--k,1);font-family:Inter,system-ui,sans-serif}
+:where(.pocket) .scene *{box-sizing:border-box}
+:where(.pocket) .scene p,:where(.pocket) .scene ul,:where(.pocket) .scene ol{margin:0;padding:0;list-style:none}
 .stage3d{position:absolute;left:-5rem;top:-3rem;width:calc(100% + 8rem);height:calc(100% + 3.6rem);display:block;cursor:grab;touch-action:pan-y}
 .pocket.gl .court-stage{overflow:visible}
 .pocket .say,.pocket .mast,.pocket .plays{position:relative;z-index:1}
@@ -813,11 +813,11 @@ html{scroll-padding-top:4rem}
 .s-bridge .web .kit i{height:66px}
 .s-bridge .web .kit svg{padding:5px}
 .s-bridge .nat{right:8px;background:var(--navy);border:6px solid #000;color:#fff}
-.scene .name{font:900 17px/1.15 Figtree,system-ui,sans-serif;text-transform:uppercase;text-align:center}
-.scene .name small{display:block;font:600 11px/1.6 "JetBrains Mono",monospace;font-style:normal;text-transform:none;opacity:.7}
-.scene .kit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.scene .kit i,.scene .hero i{display:block;height:100px;border-radius:12px;background:var(--mist)}
-.scene .kit svg,.scene .hero svg{width:100%;height:100%;padding:12px}
+:where(.pocket) .scene .name{font:900 17px/1.15 Figtree,system-ui,sans-serif;text-transform:uppercase;text-align:center}
+:where(.pocket) .scene .name small{display:block;font:600 11px/1.6 "JetBrains Mono",monospace;font-style:normal;text-transform:none;opacity:.7}
+:where(.pocket) .scene .kit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+:where(.pocket) .scene .kit i,:where(.pocket) .scene .hero i{display:block;height:100px;border-radius:12px;background:var(--mist)}
+:where(.pocket) .scene .kit svg,:where(.pocket) .scene .hero svg{width:100%;height:100%;padding:12px}
 .s-bridge .add{margin-top:auto;border-radius:10px;padding:13px;text-align:center;background:var(--red);color:#fff;font-weight:800}
 .s-bridge .row{display:grid;font-weight:800;font-size:14px}
 .s-bridge .row span{grid-area:1/1;border-radius:10px;padding:16px 8px;text-align:center}
