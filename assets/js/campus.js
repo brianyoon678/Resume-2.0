@@ -1,5 +1,6 @@
 /* The UT campus, alive. The buildings are pixel art on a 520x216 grid, painted at three times that
-   size so things can move by less than an art pixel; the sky and clouds are drawn smooth:
+   size so things can move by less than an art pixel; the sky is a smooth gradient and the clouds are
+   finer pixel art:
    the Tower stands in daylight, the sun goes down, the Tower lights up burnt orange
    and the fireworks start. Scroll away and back to see it again.
    Without motion or script the still SVG scene underneath is what shows. */
@@ -65,49 +66,68 @@
     g.fillRect(0, 0, W, H);
   }
 
-  /* ---- clouds: soft puffs, each drifting at its own pace ---- */
-  const PUFFS = [[[14, 22, 10], [28, 17, 14], [45, 13, 17], [62, 19, 13], [75, 23, 9]],
-    [[13, 23, 9], [27, 18, 13], [42, 20, 12], [55, 15, 15], [72, 22, 10]],
-    [[16, 21, 11], [34, 14, 15], [50, 18, 14], [66, 22, 10]]];
-  function puff(shape, top, under) {
-    const c = document.createElement('canvas'), k = S * 2;
-    c.width = 90 * k; c.height = 32 * k;
-    const x = c.getContext('2d');
-    x.scale(k, k);
-    for (const [cx, cy, r] of [...PUFFS[shape], [30, 25, 9], [46, 24, 10], [60, 25, 9]]) {
-      const soft = x.createRadialGradient(cx, cy, r * .55, cx, cy, r);
-      soft.addColorStop(0, '#fff'); soft.addColorStop(1, '#fff0');
-      x.fillStyle = soft;
-      x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  /* ---- clouds: pixel art, drawn here on a finer grid than the buildings (two painted pixels to a cloud
+     pixel), each drifting at its own pace ---- */
+  const CELL = 2 / S;   // art pixels
+  // lobes as [x, y, radius] in art pixels on a 90 x 32 field, the back ones first
+  const PUFFS = [[[30, 16, 13], [47, 13, 13], [61, 18, 12], [17, 22, 10], [74, 23, 9], [39, 21, 11], [55, 23, 10], [27, 25, 8]],
+    [[43, 14, 13], [26, 19, 12], [58, 16, 13], [13, 24, 8], [72, 22, 10], [35, 23, 10], [50, 24, 9], [64, 25, 8]],
+    [[36, 14, 14], [53, 18, 13], [21, 21, 11], [68, 22, 10], [12, 25, 7], [44, 24, 10], [30, 25, 8], [59, 25, 8]]];
+  const TONES = [   // lit rim to underside: day, sunset, night
+    ['#ffffff', '#f6faff', '#e4f0fc', '#cde1f7', '#b2cef0', '#98b8e4'],
+    ['#fff0d6', '#ffd3a8', '#f7ac93', '#d9838e', '#a96288', '#804a7c'],
+    ['#66739f', '#4b588a', '#3a4674', '#2d3861', '#222c50', '#19213f']
+  ];
+  const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function puffs(shape, size) {
+    const cols = Math.round(90 * size / CELL), rows = Math.round(32 * size / CELL), base = Math.round(30 * size / CELL);
+    const tone = new Int8Array(cols * rows).fill(-1);
+    PUFFS[shape].forEach(([cx, cy, r]) => {
+      for (let j = 0; j < base; j++) for (let i = 0; i < cols; i++) {
+        const dx = ((i + .5) * CELL / size - cx) / r, dy = ((j + .5) * CELL / size - cy) / r, d = Math.hypot(dx, dy);
+        if (d > 1) continue;
+        // lit from above and a little to the left; the rim catches the most
+        const lit = -.45 * dx - .9 * dy, rim = d > .82 && lit > .35;
+        let v = rim ? 0 : clamp(1.9 - lit * 2.6 + Math.max(0, j / base - .62) * 7, .6, 5);
+        v = Math.floor(v + (DITHER[(j % 4) * 4 + i % 4] + .5) / 16 * .9);
+        tone[j * cols + i] = Math.min(5, v);
+      }
+    });
+    // the flat underside
+    for (let j = base - 3; j < base; j++) for (let i = 0; i < cols; i++) {
+      const k = j * cols + i;
+      if (tone[k] >= 0) tone[k] = j === base - 3 ? Math.max(tone[k], 3) : 4;
     }
-    x.globalCompositeOperation = 'source-in';
-    const shade = x.createLinearGradient(0, 4, 0, 32);
-    shade.addColorStop(.35, top); shade.addColorStop(1, under);
-    x.fillStyle = shade;
-    x.fillRect(0, 0, 90, 32);
-    return c;
+    return TONES.map(colours => {
+      const c = document.createElement('canvas');
+      c.width = cols; c.height = rows;
+      const x = c.getContext('2d');
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        const v = tone[j * cols + i];
+        if (v < 0) continue;
+        x.fillStyle = colours[v];
+        x.fillRect(i, j, 1, 1);
+      }
+      return c;
+    });
   }
-  const looks = PUFFS.map((_, i) => [puff(i, '#ffffff', '#c3dbf4'), puff(i, '#ffc4a0', '#a9587f'), puff(i, '#2b355f', '#161e40')]);
   // [where it starts, height, size, art pixels a second, shape, strength]
   const clouds = [
-    [60, 34, .42, 1.3, 0, .7], [210, 58, .36, 1.9, 2, .65], [330, 24, .32, 1.1, 1, .6], [455, 66, .45, 2.3, 0, .7],
-    [130, 74, .55, 3.1, 1, .85], [395, 40, .62, 3.9, 2, .9],
-    [-10, 92, 1.05, 6.4, 0, 1], [270, 68, .85, 4.9, 1, .95], [450, 100, .95, 8.2, 2, 1]
-  ];
+    [60, 34, .42, 2.3, 0, .75], [210, 58, .36, 2.9, 2, .7], [330, 24, .32, 2.1, 1, .65], [455, 66, .45, 3.3, 0, .75],
+    [130, 74, .55, 4.3, 1, .9], [395, 40, .62, 5.3, 2, .95],
+    [-10, 92, 1.05, 8.6, 0, 1], [270, 68, .85, 6.7, 1, 1], [450, 100, .95, 10.6, 2, 1]
+  ].map(c => [...c, puffs(c[4], c[2])]);
   function drift(t, dusk, night) {
-    g.imageSmoothingEnabled = true;
-    for (const [start, y, size, speed, shape, strength] of clouds) {
-      const w = 90 * size, h = 32 * size;
+    for (const [start, y, , speed, , strength, [day, evening, dark]] of clouds) {
+      const w = day.width * CELL, h = day.height * CELL;
       const x = ((start + speed * t + w) % (W + w) + W + w) % (W + w) - w;
-      const [day, evening, dark] = looks[shape];
       for (const [img, a] of [[day, 1 - night], [evening, dusk * (1 - night)], [dark, night * .85]]) {
         if (a <= .002) continue;
         g.globalAlpha = a * strength;
-        g.drawImage(img, x, y, w, h);
+        g.drawImage(img, fine(x), y, w, h);
       }
     }
     g.globalAlpha = 1;
-    g.imageSmoothingEnabled = false;
   }
 
   /* ---- things that live in the scene ---- */
