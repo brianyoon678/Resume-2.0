@@ -496,14 +496,14 @@ html{scroll-padding-top:4rem}
 }
 
 /* the living campus sits exactly over the still one */
-.living{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;opacity:0;cursor:crosshair}
+.living{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:0;cursor:crosshair}
 .campus.alive .living{opacity:1}
 .light-tower{margin-top:1.1rem;font:700 .9rem/1 Inter,system-ui,sans-serif;color:#2a1a12;background:#ffab5e;border:0;border-bottom:4px solid #bf5700;padding:.7rem 1.1rem;cursor:pointer}
 .light-tower:active{translate:0 2px;border-bottom-width:2px}
 .light-tower[hidden]{display:none}
 @media (min-width:1000px){.campus .living{height:calc(100svh - 4rem)}}
 @media (max-width:999px){.campus .living{bottom:auto;height:56svh;border-bottom:4px solid #bf5700}}
-@media (min-width:1000px){.campus{transition:background-color 1.2s steps(8)}.campus.after-dark{background-color:#3c3a55}}
+@media (min-width:1000px){.campus{transition:background-color 3.5s ease-in-out}.campus.after-dark{background-color:#3c3a55}}
 
 /* BSN: the web app's routes, stacked the way Android sees them */
 .routes{background:#eef1fb}
@@ -626,8 +626,7 @@ html{scroll-padding-top:4rem}
 .toc b{color:var(--burnt)}.toc span{flex:1;border-bottom:2px dotted #b99d76}.toc em{font-style:normal;color:#8a6a4c}
 .fig{margin:1rem 0 0}
 .fig figcaption{margin-top:.35rem;font-size:.75rem;font-style:italic;color:#8a6a4c}
-.fig.tower i{display:block;height:8.5rem;border:2px solid #b99d76;background:url("../images/px-sky.png") center/cover;position:relative;overflow:hidden;image-rendering:pixelated}
-.fig.tower i::after{content:"";position:absolute;inset:0;background:url("../images/px-campus.png") calc(50% + 46px) -6px/354px auto no-repeat;image-rendering:pixelated}
+.fig.cockrell i{display:block;height:8.5rem;border:2px solid #b99d76;background:#5a98dc url("../images/px-cockrell.png") 50% 100%/cover;image-rendering:pixelated}
 .fig.layers ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
 .fig.layers li{font:700 .74rem/1 Inter,system-ui,sans-serif;text-align:center;padding:.42rem;border:1.5px solid var(--burnt);background:#fffaf0}
 .fig.layers li:nth-child(1){margin-inline:2.4rem}.fig.layers li:nth-child(2){margin-inline:1.6rem;background:#fdebcf}
@@ -659,7 +658,7 @@ html{scroll-padding-top:4rem}
   .pg{padding:.9rem 1rem 1.6rem}
   .campus h2{font-size:1.55rem}
   .campus .degree{margin-top:.35rem;padding-bottom:.45rem;font-size:.95rem}
-  .fig.tower i{height:5rem}
+  .fig.cockrell i{height:5rem}
   .fig.layers li{padding:.25rem}
   .campus .pg h3{font-size:1.2rem;margin-bottom:.5rem}
   .track{gap:.5rem}
@@ -964,4 +963,32 @@ html{scroll-padding-top:4rem}
   .pocket .panel{grid-template-columns:minmax(0,1fr)}
   .court-stage{aspect-ratio:720/420}
   .plays{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* a nudge in the book to try the Tower; only where there is a mouse and the scene is running */
+.bell-hint{display:none}
+@media (pointer:fine) and (min-width:1001px){
+  .motion .campus.alive .bell-hint{display:flex;align-items:center;justify-content:center;gap:.5rem;width:max-content;margin:.8rem auto -.3rem;padding:.5rem .7rem;border:1.5px dashed #ffab5e;background:#2a1a12e6;color:#ffe3cc;font:700 .85rem/1.35 Georgia,"Times New Roman",serif}
+  .bell-hint b{display:inline-block;font-size:1.15rem;transform-origin:50% 0;animation:bell-nod 1.8s ease-in-out infinite}
+}
+@keyframes bell-nod{0%,60%,100%{rotate:0deg}68%{rotate:18deg}78%{rotate:-14deg}88%{rotate:7deg}}
+
+/* a cursor for each section, and its partner for anything that can be pressed */
+@media (pointer:fine){
+  #hero{cursor:url("../cursors/hero.svg") 3 2,auto}
+  #hero :is(a,button,[role=tab]){cursor:url("../cursors/hero-point.svg") 3 2,pointer}
+  #education{cursor:url("../cursors/ut.svg") 1 1,auto}
+  #education :is(a,button,[role=tab]),#education .panel .pg{cursor:url("../cursors/ut-point.svg") 4 1,pointer}
+  #skills{cursor:url("../cursors/skills.svg") 3 3,auto}
+  #skills :is(a,button,[role=tab]){cursor:url("../cursors/skills-point.svg") 3 3,pointer}
+  #experience{cursor:url("../cursors/bsn.svg") 3 2,auto}
+  #experience :is(a,button,[role=tab]){cursor:url("../cursors/bsn-point.svg") 4 4,pointer}
+  #sportship{cursor:url("../cursors/court.svg") 3 2,auto}
+  #sportship :is(a,button,[role=tab]){cursor:url("../cursors/court-point.svg") 16 31,pointer}
+  #earlier{cursor:url("../cursors/earlier.svg") 3 2,auto}
+  #earlier :is(a,button,[role=tab]){cursor:url("../cursors/earlier-point.svg") 13 13,pointer}
+  #contact,footer{cursor:url("../cursors/mail.svg") 2 2,auto}
+  #contact :is(a,button,[role=tab]),footer a{cursor:url("../cursors/mail-point.svg") 2 2,pointer}
+  #education .living,#panel-title .pg.l,#panel-side .pg.r{cursor:inherit}
+  #education .living.on-tower{cursor:url("../cursors/ut-point.svg") 4 1,pointer}
+  #contact :is(input,textarea){cursor:text}
 }
