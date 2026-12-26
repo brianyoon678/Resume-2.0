@@ -146,6 +146,17 @@
     return c;
   }
   const put = (img, x, y) => g.drawImage(img, fine(x), fine(y), img.width / 2, img.height / 2);
+  // someone standing in the scene: always solid, and after dark shaded by a blue copy laid over the top
+  // (fading the sprite itself would let the building show through)
+  function solid(img, x, y, dim, presence = 1) {
+    g.globalAlpha = presence;
+    put(img, x, y);
+    if (dim > 0) {
+      g.globalAlpha = presence * dim * .42;
+      put(img.shaded ||= tint(img, '#0e1436', 1), x, y);
+    }
+    g.globalAlpha = 1;
+  }
 
   // facing right: head and body, then the legs mid-stride and passing
   const BODY = ['....HHHH....', '...HhhHHH...', '...HHHFFF...', '...HFFFeF...', '...HFFFFF...', '....fFFf....', '...sSSSS....', '..BBSSSSS...', '..BBSAASS...', '..BbSAASS...', '..BbSSFFS...', '...sSSSSS...', '...PPPPPP...'];
@@ -228,9 +239,9 @@
         if (near(w.x, w.y, 12)) lift = Math.abs(Math.sin(t * 11)) * 6;
       }
       const bob = frame === 1 || frame === 3 ? .5 : 0;
-      g.globalAlpha = w.alpha * .25; dot(w.x - 2.5, w.y + 3.5, 6, 1, '#3a2214');
-      g.globalAlpha = w.alpha * (1 - dim * .4);
-      put(w.art[w.dir < 0 ? 1 : 0][frame], w.x - 3, w.y - 5.5 - bob - lift);
+      const presence = Math.min(1, w.alpha * 5);
+      g.globalAlpha = presence * .25; dot(w.x - 2.5, w.y + 3.5, 6, 1, '#3a2214');
+      solid(w.art[w.dir < 0 ? 1 : 0][frame], w.x - 3, w.y - 5.5 - bob - lift, dim, presence);
     }
     g.globalAlpha = 1;
   }
@@ -403,10 +414,10 @@
   }
   function longhorn(t, dim) {
     const h = horn;
-    g.globalAlpha = 1 - dim * (h.mode === 'stroll' ? .4 : .2);
+    const shade = dim * (h.mode === 'stroll' ? 1 : .5);   // brighter up by the lit Tower
     if (h.mode === 'stroll' || h.mode === 'come') {
       const hop = h.mode === 'stroll' && near(h.x, h.y - 6, 16) ? Math.abs(Math.sin(t * 9)) * 7 : 0;
-      put((h.dir < 0 ? STRIDE_L : STRIDE_R)[Math.floor(t * (h.mode === 'come' ? 13 : 6)) & 3], h.x - 13, h.y - 14.5 - hop);
+      solid((h.dir < 0 ? STRIDE_L : STRIDE_R)[Math.floor(t * (h.mode === 'come' ? 13 : 6)) & 3], h.x - 13, h.y - 14.5 - hop, shade);
     } else {
       let img;
       if (h.mode !== 'roof') img = CLIMB[Math.floor(h.y / 5) & 3];
@@ -415,9 +426,8 @@
         img = beat < 2.2 ? DANCE[Math.floor(beat * 6) % DANCE.length] : THROW[beat < 2.55 ? 0 : beat < 2.75 ? 1 : 2];
       }
       const bounce = h.mode === 'roof' && h.time % 3.4 < 2.2 ? Math.abs(Math.sin(h.time * Math.PI * 3)) * 1.5 : 0;
-      put(img, h.x - 11.5, h.y - 24 - bounce);
+      solid(img, h.x - 11.5, h.y - 24 - bounce, shade);
     }
-    g.globalAlpha = 1;
   }
   function footballs() {
     for (const q of balls) {   // three painted pixels to one of its own, a little chunkier so they read in flight
