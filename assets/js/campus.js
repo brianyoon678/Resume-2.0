@@ -280,24 +280,38 @@
     paint((a, b, wide, tall, colour) => { x.fillStyle = colour; x.fillRect(a, b, wide, tall); });
     return c;
   }
-  // a one pixel dark line round a drawing, so it reads against the stone
-  function outlined(img) {
+  // finished like the stone and the people: no outline, light from the upper left, shaded edges, grain
+  function coat(img) {
     const c = document.createElement('canvas');
-    c.width = img.width + 2; c.height = img.height + 2;
-    const x = c.getContext('2d'), shade = tint(img, '#2a160a', 1);
-    for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) x.drawImage(shade, dx, dy);
-    x.drawImage(img, 1, 1);
+    c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), px = d.data, was = px.slice();
+    const empty = (i, j) => i < 0 || j < 0 || i >= c.width || j >= c.height || !was[(j * c.width + i) * 4 + 3];
+    for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) {
+      const k = (j * c.width + i) * 4;
+      if (!was[k + 3]) continue;
+      let f = 1;
+      if (empty(i + 1, j) || empty(i, j + 1)) f = .72;
+      else if (empty(i - 1, j) || empty(i, j - 1)) f = 1.14;
+      else if (empty(i + 2, j) || empty(i, j + 2)) f = .88;
+      const grain = (i * 7 + j * 13 + (i * j) % 5) % 11;
+      if (grain === 0) f *= 1.1; else if (grain === 5) f *= .9;
+      for (let n = 0; n < 3; n++) px[k + n] = Math.min(255, was[k + n] * f);
+    }
+    x.putImageData(d, 0, 0);
     return c;
   }
   // a limb: square steps from the shoulder or hip to the hoof
   function limb(px, [x0, y0], [x1, y1], colour) {
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-    for (let i = 0; i <= n; i++) px(Math.round(x0 + (x1 - x0) * i / n) - 2, Math.round(y0 + (y1 - y0) * i / n) - 2, 5, 5, colour);
-    px(x1 - 2, y1 - 2, 5, 5, DARK); px(x1 - 1, y1 - 2, 2, 1, '#6b4a34');
+    const dot5 = (a, b, c) => { px(a - 1, b - 2, 3, 5, c); px(a - 2, b - 1, 5, 3, c); };
+    for (let i = 0; i <= n; i++) dot5(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), colour);
+    dot5(x1, y1, '#4a2e1d'); px(x1 - 1, y1 + 1, 3, 2, DARK); px(x1 - 1, y1 - 1, 2, 1, '#7a5238');
   }
   // 44 x 48 art pixels; hands and feet are where the hooves go, sway shifts the hips, back shows the far side
   function upright({ hands, feet, sway = 0, nod = 0, back = false, ball }) {
-    return outlined(canvasOf(44, 48, px => {
+    return coat(canvasOf(44, 48, px => {
       const cx = 22;
       limb(px, [cx - 5 + sway, 34], feet[0], DEEP); limb(px, [cx + 5 + sway, 34], feet[1], back ? DEEP : HIDE);
       // the trunk, wider at the chest than the hips
@@ -348,7 +362,10 @@
     upright({ hands: [[6, 27], [30, 3]], feet: [[11, 45], [33, 45]], ball: [28, 4] }),
     upright({ hands: [[10, 30], [3, 27]], feet: [[11, 45], [33, 45]], sway: -3, nod: 2 })
   ];
-  const STRIDE_R = HORN.map(outlined);
+  // off the Tower: stretched out in the air, then taking the landing on bent legs
+  const LEAP = upright({ hands: [[5, 9], [39, 9]], feet: [[9, 39], [35, 39]] });
+  const LAND = upright({ hands: [[5, 33], [39, 33]], feet: [[9, 45], [35, 45]], nod: 4 });
+  const STRIDE_R = HORN.map(coat);
   const STRIDE_L = STRIDE_R.map(img => {
     const c = document.createElement('canvas');
     c.width = img.width; c.height = img.height;
@@ -366,13 +383,13 @@
 
   // where it stands on the lawn before climbing, and the roof it ends up on
   const FOOT = 158, LAWN = 209, ROOF = 133;
-  const horn = { x: 300, y: LAWN, mode: 'stroll', dir: 1, time: 0, away: 0, thrown: false, speed: 90 };
+  const horn = { x: 300, y: LAWN, mode: 'stroll', dir: 1, time: 0, thrown: false, speed: 90, vy: 0 };
   let balls = [];
   function herd(t, dt) {
     const h = horn;
-    // it carries on a few seconds after the mouse leaves, so there is time to watch
-    h.away = ringing || near(h.x, h.y - 11, 20) && h.mode !== 'stroll' ? 0 : h.away + dt;
-    const wanted = ringing || (h.mode !== 'stroll' && h.away < 3);
+    // the mouse has left while it is up the building: it jumps straight off, from wherever it is
+    if (!ringing && (h.mode === 'climb' || h.mode === 'roof')) { h.mode = 'leap'; h.time = 0; h.vy = -75; h.thrown = false; }
+    const wanted = ringing;
     h.time += dt;
     const to = mode => { h.mode = mode; h.time = 0; };
     if (h.mode === 'stroll') {
@@ -387,8 +404,7 @@
       else if (Math.abs(FOOT - h.x) < .5) to('climb');
     } else if (h.mode === 'climb') {
       h.y -= 46 * dt;
-      if (!wanted) to('down');
-      else if (h.y <= ROOF) { h.y = ROOF; to('roof'); }
+      if (h.y <= ROOF) { h.y = ROOF; to('roof'); }
     } else if (h.mode === 'roof') {
       // two bars of dancing, then a throw
       const beat = h.time % 3.4;
@@ -400,12 +416,10 @@
         }
       }
       if (beat < 2.4) h.thrown = false;
-      if (!wanted) to('down');
-    } else {   // back down the way it came
-      h.y += 80 * dt;
-      if (wanted && ringing) to('climb');
-      else if (h.y >= LAWN - 1) { h.y = LAWN - 1; to('stroll'); }
-    }
+    } else if (h.mode === 'leap') {
+      h.vy += 300 * dt; h.y += h.vy * dt; h.x -= 24 * dt;
+      if (h.vy > 0 && h.y >= LAWN - 1) { h.y = LAWN - 1; to('land'); }
+    } else if (h.time > .22) to('stroll');
     balls = balls.filter(q => {
       q.age += dt; q.vy += 120 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
       if (q.y > 212 && q.vy > 0) { if (q.bounced) return false; q.bounced = true; q.y = 212; q.vy *= -.4; q.vx *= .6; }
@@ -420,13 +434,15 @@
       solid((h.dir < 0 ? STRIDE_L : STRIDE_R)[Math.floor(t * (h.mode === 'come' ? 13 : 6)) & 3], h.x - 13, h.y - 14.5 - hop, shade);
     } else {
       let img;
-      if (h.mode !== 'roof') img = CLIMB[Math.floor(h.y / 5) & 3];
+      if (h.mode === 'leap') img = LEAP;
+      else if (h.mode === 'land') img = LAND;
+      else if (h.mode !== 'roof') img = CLIMB[Math.floor(h.y / 5) & 3];
       else {
         const beat = h.time % 3.4;
         img = beat < 2.2 ? DANCE[Math.floor(beat * 6) % DANCE.length] : THROW[beat < 2.55 ? 0 : beat < 2.75 ? 1 : 2];
       }
       const bounce = h.mode === 'roof' && h.time % 3.4 < 2.2 ? Math.abs(Math.sin(h.time * Math.PI * 3)) * 1.5 : 0;
-      solid(img, h.x - 11.5, h.y - 24 - bounce, shade);
+      solid(img, h.x - 11, h.y - 23.5 - bounce, shade);
     }
   }
   function footballs() {
