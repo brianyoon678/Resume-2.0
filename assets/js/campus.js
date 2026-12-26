@@ -1,7 +1,7 @@
 /* The UT campus, alive. Everything is pixel art on one grid, two pixels to a unit of a 520x216 field,
    painted at four times the field so things can move by less than a pixel of the art; only the sky is
    a smooth gradient. The Tower stands in daylight, the sun goes down, the Tower lights up burnt orange
-   and the fireworks start. Point at the Tower and its bell rings and a crowd runs over.
+   and the fireworks start; after a while the sun comes up again, there is a daytime show, and round it goes. Point at the Tower and its bell rings and a crowd runs over.
    Scroll away and back to see the show again.
    Without motion or script the still SVG scene underneath is what shows. */
 (() => {
@@ -646,14 +646,124 @@
     return c;
   })();
 
-  /* ---- the show: day, sunset, night, fireworks ---- */
+  /* ---- the daytime show: a plane towing a banner, hot air balloons, balloons let go from the lawn ---- */
+  const GLYPHS = { H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'], E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+    M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'], "'": ['.##', '.##', '.#.', '#..', '...', '...', '...'], ' ': ['...', '...', '...', '...', '...', '...', '...'] };
+  const WORDS = "HOOK 'EM";
+  const BANNER = (() => {
+    const wide = [...WORDS].reduce((n, ch) => n + GLYPHS[ch][0].length * 2 + 2, 12);
+    return canvasOf(wide, 24, px => {
+      px(0, 0, wide, 24, '#bf5700'); px(0, 0, wide, 2, '#dd7416'); px(0, 22, wide, 2, '#8c3f00');
+      let at = 7;
+      for (const ch of WORDS) {
+        GLYPHS[ch].forEach((row, j) => [...row].forEach((dotted, i) => {
+          if (dotted === '#') { px(at + i * 2 + 1, 6 + j * 2, 2, 2, '#8c3f00'); px(at + i * 2, 5 + j * 2, 2, 2, '#fff'); }
+        }));
+        at += GLYPHS[ch][0].length * 2 + 2;
+      }
+    });
+  })();
+  // the plane, nose to the left; two frames for the propeller
+  const PLANE = [0, 1].map(frame => canvasOf(44, 26, px => {
+    px(8, 11, 26, 8, '#f4f1ea'); px(6, 13, 2, 4, '#f4f1ea'); px(8, 11, 26, 2, '#fff'); px(8, 17, 26, 2, '#c9c4ba');
+    px(34, 13, 6, 4, '#f4f1ea'); px(34, 17, 6, 1, '#c9c4ba');
+    px(36, 4, 5, 9, '#bf5700'); px(36, 4, 2, 9, '#dd7416'); px(40, 6, 2, 7, '#8c3f00');       // tail fin
+    px(8, 15, 28, 2, '#bf5700');                                                               // stripe
+    px(14, 8, 7, 3, '#8fb8de'); px(14, 8, 3, 1, '#cfe3f2'); px(21, 9, 2, 2, '#36506b');          // cockpit
+    px(16, 17, 13, 4, '#bf5700'); px(18, 21, 11, 2, '#8c3f00');                                  // wing
+    px(12, 19, 2, 4, '#4a3b32'); px(10, 22, 5, 3, '#241a22');                                   // wheel
+    px(4, 13, 3, 4, '#4a3b32');
+    if (frame) { px(3, 5, 2, 20, '#c9c4ba'); px(3, 5, 2, 3, '#fff'); } else { px(3, 11, 2, 8, '#8a98a6'); }
+  }));
+  // a hot air balloon: gores of burnt orange and white, ropes and a basket
+  const AIRSHIP = canvasOf(40, 56, px => {
+    for (let y = 0; y < 40; y++) {
+      const half = y < 24 ? Math.round(19 * Math.sqrt(1 - ((y - 19) / 20) ** 2)) : Math.round(19 * Math.sqrt(1 - (5 / 20) ** 2) - (y - 23) * .82);
+      for (let x = -half; x < half; x++) {
+        const gore = Math.floor((Math.asin((x + .5) / (half + .01)) / Math.PI + .5) * 5);
+        const edge = x > half * .55 ? 2 : x < -half * .55 ? 0 : 1;
+        px(20 + x, y, 1, 1, (gore % 2 ? ['#fff', '#f4f1ea', '#c9c4ba'] : ['#dd7416', '#bf5700', '#8c3f00'])[edge]);
+      }
+    }
+    px(14, 40, 1, 9, '#4a2e1d'); px(25, 40, 1, 9, '#4a2e1d'); px(19, 40, 1, 9, '#6b4a34');
+    px(14, 48, 12, 8, '#8a5a34'); px(14, 48, 12, 2, '#b07a48'); px(14, 54, 12, 2, '#5a3a28');
+    for (let x = 16; x < 26; x += 3) px(x, 50, 1, 4, '#5a3a28');
+  });
+  const PARTY = [['#bf5700', '#f08a3c'], ['#f4f1ea', '#fff'], ['#e8a13a', '#ffd36b']].map(([a, b]) => canvasOf(9, 24, px => {
+    px(2, 0, 5, 12, a); px(1, 1, 7, 10, a); px(0, 3, 9, 6, a); px(2, 2, 2, 3, b); px(3, 12, 3, 2, a);
+    for (let y = 14; y < 24; y++) px(4 + (y % 6 < 3 ? 0 : 1), y, 1, 1, '#4a3b32');
+  }));
+  let flakes = [];
+  const BUNCHES = [[4.5, 112], [8, 250], [11.5, 160]];   // [when, from where]
+  // behind the buildings: the plane with its banner, and the big balloons
+  function overhead(age) {
+    if (age < 0) return;
+    for (const [when, x, size] of [[1.5, 128, 1], [5, 318, .75], [7.5, 62, .6]]) {
+      const up = age - when;
+      if (up > 0 && up < 18) g.drawImage(AIRSHIP, fine(x + Math.sin(up * .5 + x) * 9), fine(168 - up * 13), 20 * size * 1.5, 28 * size * 1.5);
+    }
+    const x = W + 20 - (age - .5) * 44;
+    if (age > .5 && x > -110) {
+      const y = 44 + Math.sin(age * 1.7) * 3;
+      put(PLANE[Math.floor(age * 16) & 1], x, y);
+      g.strokeStyle = '#4a3b32'; g.lineWidth = .5;
+      g.beginPath(); g.moveTo(x + 20, y + 8); g.lineTo(x + 34, y + 2); g.moveTo(x + 20, y + 8); g.lineTo(x + 34, y + 13); g.stroke();
+      // the banner ripples, a column at a time
+      for (let i = 0; i < BANNER.width; i += 2) {
+        const wave = Math.sin(age * 7 - i * .09) * (i / BANNER.width) * 2;
+        g.drawImage(BANNER, i, 0, 2, BANNER.height, fine(x + 34) + i / 2, fine(y + 1.5 + wave), 1, BANNER.height / 2);
+      }
+    }
+  }
+  // in front of everything: balloons let go by the bunch, and confetti shaken off the banner
+  function festivities(age, dt) {
+    if (age >= 0) {
+      for (const [when, from] of BUNCHES) {
+        const up = age - when;
+        if (up < 0 || up > 12) continue;
+        for (let i = 0; i < 7; i++) {
+          const x = from + (i - 3) * (5 + up * 2.2) + Math.sin(up * 2 + i) * 2, y = 200 - up * (20 + (i % 3) * 5) + (i % 2) * 7;
+          put(PARTY[i % 3], x, y);
+        }
+      }
+      const x = W + 20 - (age - .5) * 44;
+      if (age > .5 && x > -100 && x < W && Math.random() < dt * 40) {
+        flakes.push({ x: x + 34 + Math.random() * 48, y: 56, sway: Math.random() * 6.3, colour: ['#bf5700', '#ffffff', '#ffc46b'][Math.random() * 3 | 0] });
+      }
+    }
+    flakes = flakes.filter(f => {
+      f.y += 26 * dt; f.sway += 4 * dt; f.x += Math.sin(f.sway) * 12 * dt;
+      dot(f.x, f.y, Math.abs(Math.cos(f.sway)) > .5 ? 2 : 1, 1.5, f.colour);
+      return f.y < 212;
+    });
+  }
+
+  /* ---- the show: day, sunset, night, fireworks, sunrise, the day show, and round again ---- */
+  const FIRST = 24, DAWN = 6, DAY = 18;   // seconds: the first evening, each sunrise, each daytime
+  // where the light has got to: how red and how dark the sky is, the windows, the Tower's lamps,
+  // whether it is fireworks time, the moon's height, and how far into the daytime show (below 0: not yet)
+  function time(t) {
+    const evening = (t, day) => ({
+      dusk: ease(ramp(t, 1.2, 4.6)), night: ease(ramp(t, 3, 7)), windows: ramp(t, 4.2, 8.6), lamps: ramp(t, 5, 7),
+      fire: t > 6.8, fresh: t < 16, moon: 40 - 14 * ramp(t, 3.4, 9), day
+    });
+    if (t < FIRST) return evening(t, -1);
+    const c = (t - FIRST) % (DAWN + DAY + FIRST - 1.2);
+    if (c < DAWN) return {
+      dusk: 1 - ease(ramp(c, 2.2, DAWN)), night: 1 - ease(ramp(c, 0, 4)), windows: 1 - ramp(c, 0, 3.5), lamps: 1 - ramp(c, .5, 2.5),
+      fire: false, fresh: false, moon: 26 + 16 * ramp(c, 0, 4), day: -1
+    };
+    if (c < DAWN + DAY) return { dusk: 0, night: 0, windows: 0, lamps: 0, fire: false, fresh: false, moon: 40, day: c - DAWN };
+    const since = c - DAWN - DAY;
+    return evening(since + 1.2, DAY + since);   // whatever is still in the air carries on into the sunset
+  }
   let clock = 0, life = 0, last = 0, raf = 0, seen = false, arrived = false, ready = false;
 
   function draw(dt) {
     const t = clock;   // seconds since the visitor arrived
     // long, overlapping changes, so the light never stops moving between day and night
-    const dusk = ease(ramp(t, 1.2, 4.6));
-    const night = ease(ramp(t, 3, 7));
+    const now = time(t), { dusk, night } = now;
 
     section.classList.toggle('after-dark', night > .15);
     g.setTransform(S, 0, 0, S, 0, 0);
@@ -671,7 +781,7 @@
       if (s < 1) for (let i = 0; i < 10; i++) { g.globalAlpha = night * (1 - i / 10); dot(300 - s * 120 + i * 3, 16 + s * 50 - i * 1.25, 3, .5, '#fff'); }
       // moon, rising
       g.globalAlpha = night;
-      const my = 40 - 14 * ramp(t, 3.4, 9);
+      const my = now.moon;
       put(moon, 117, my - 9);
       g.globalAlpha = 1;
     }
@@ -679,19 +789,20 @@
     drift(life, dusk, night);
 
     birds(life, 1 - night);
+    overhead(now.day);
 
     // fireworks once the Tower is lit: a big opening, then a slower rhythm
-    if (t > 6.8 && (nextRocket -= dt) <= 0) {
+    if (now.fire && (nextRocket -= dt) <= 0) {
       launch();
-      if (t < 16 && Math.random() < .35) launch();
-      nextRocket = t < 16 ? .45 + Math.random() * .45 : 1.6 + Math.random();
+      if (now.fresh && Math.random() < .35) launch();
+      nextRocket = now.fresh ? .45 + Math.random() * .45 : 1.6 + Math.random();
     }
     fireworks(dt);
 
     layer(art.campus);
     layer(art['campus-night'], night);
     // windows come on one at a time
-    const on = ramp(t, 4.2, 8.6) * 1.12;
+    const on = now.windows * 1.12;
     windows.forEach(([x, y, w, h], i) => {
       const lit = clamp((on - order[i]) * 9);
       if (!lit) return;
@@ -701,7 +812,7 @@
       g.globalAlpha = 1;
     });
     // the Tower lights from the ground up
-    const up = ramp(t, 5, 7);
+    const up = now.lamps;
     if (up > 0) {
       // the light climbs with a soft edge
       const edge = Math.round((135 + 14 - up * 131) * 2) / 2, solid = Math.min(135, edge);
@@ -735,6 +846,7 @@
     longhorn(life, night);
     people(life, dt, night);
     footballs();
+    festivities(now.day, dt);
   }
 
   function frame(now) {
@@ -781,7 +893,7 @@
     play();
   }).catch(() => {});
 
-  const restart = () => { clock = 0; sparks = []; rockets = []; nextRocket = 0; pointer = null; ringing = false; toll = 0; rung = false; balls = []; Object.assign(horn, { x: 300, y: LAWN - 1, mode: 'stroll' }); crowd.forEach(w => { w.alpha = 0; }); };
+  const restart = () => { flakes = []; clock = 0; sparks = []; rockets = []; nextRocket = 0; pointer = null; ringing = false; toll = 0; rung = false; balls = []; Object.assign(horn, { x: 300, y: LAWN - 1, mode: 'stroll' }); crowd.forEach(w => { w.alpha = 0; }); };
   button?.addEventListener('click', () => {
     restart();
     if (canvas.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: 'smooth' });
