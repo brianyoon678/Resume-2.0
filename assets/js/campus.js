@@ -362,9 +362,41 @@
     upright({ hands: [[6, 27], [30, 3]], feet: [[11, 45], [33, 45]], ball: [28, 4] }),
     upright({ hands: [[10, 30], [3, 27]], feet: [[11, 45], [33, 45]], sway: -3, nod: 2 })
   ];
-  // off the Tower: stretched out in the air, then taking the landing on bent legs
-  const LEAP = upright({ hands: [[5, 9], [39, 9]], feet: [[9, 39], [35, 39]] });
-  const LAND = upright({ hands: [[5, 33], [39, 33]], feet: [[9, 45], [35, 45]], nod: 4 });
+  // the jump off the Tower has drawings of its own, side on, on all four legs: pushing off, stretched out
+  // in the air, and reaching for the ground. front and back say how far each end is tipped down, in
+  // pixels; the legs run from the belly to the hooves given
+  function leaping({ front, back, fore, hind, tail }) {
+    return coat(canvasOf(52, 42, px => {
+      const hide = '#bf5700', lit = '#dd7416', deep = '#8c3f00', pale = '#f6e7cf', cream = '#d9c4a0', dark = '#3a2214';
+      const run = ([x0, y0], [x1, y1], wide, colour) => {
+        const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+        for (let i = 0; i <= n; i++) px(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), wide, wide, colour);
+      };
+      const leg = (hip, hoof, colour) => { run(hip, hoof, 4, colour); px(hoof[0], hoof[1] + 1, 4, 3, dark); };
+      const lie = a => Math.round(back + (front - back) * Math.min(1, Math.max(0, (a - 4) / 30)));   // the slope of its back
+      run([7, 17 + back], tail, 2, deep); px(tail[0] - 1, tail[1], 4, 3, dark);
+      leg([13, 26 + back], hind[1], deep); leg([29, 26 + front], fore[1], deep);                        // far legs
+      for (let a = 4; a < 34; a++) {   // the body, column by column
+        const y = 14 + lie(a), tall = a < 6 || a > 31 ? 10 : 14, top = a < 6 || a > 31 ? y + 2 : y;
+        px(a, top, 1, tall, hide); px(a, top, 1, 2, lit); px(a, top + tall - 2, 1, 2, deep);
+      }
+      px(13, 17 + lie(17), 9, 6, pale); px(15, 16 + lie(17), 5, 1, pale); px(22, 19 + lie(23), 3, 3, pale);
+      leg([9, 27 + back], hind[0], hide); leg([25, 27 + front], fore[0], hide);                         // near legs
+      const h = front;
+      px(29, 12 + h, 7, 9, hide); px(32, 10 + h, 11, 10, hide); px(33, 10 + h, 8, 1, lit);
+      px(39, 15 + h, 6, 7, pale); px(40, 21 + h, 5, 1, cream);
+      px(43, 17 + h, 1, 2, dark); px(41, 20 + h, 3, 1, dark); px(35, 13 + h, 2, 2, dark); px(35, 13 + h, 1, 1, '#fff');
+      px(30, 11 + h, 3, 3, deep);
+      px(27, 8 + h, 8, 2, pale); px(22, 7 + h, 6, 2, pale); px(20, 5 + h, 3, 2, cream); px(19, 4 + h, 2, 1, dark);
+      px(39, 8 + h, 7, 2, pale); px(44, 7 + h, 4, 2, pale); px(47, 5 + h, 2, 2, cream); px(48, 4 + h, 2, 1, dark);
+      px(35, 9 + h, 4, 2, cream);
+    }));
+  }
+  const JUMP = [
+    leaping({ front: -4, back: 2, fore: [[31, 27], [35, 26]], hind: [[2, 36], [7, 37]], tail: [1, 28] }),
+    leaping({ front: 0, back: 0, fore: [[36, 31], [40, 29]], hind: [[0, 31], [5, 30]], tail: [0, 11] }),
+    leaping({ front: 3, back: -3, fore: [[31, 36], [36, 35]], hind: [[7, 29], [13, 28]], tail: [2, 4] })
+  ];
   const STRIDE_R = HORN.map(coat);
   const STRIDE_L = STRIDE_R.map(img => {
     const c = document.createElement('canvas');
@@ -388,7 +420,7 @@
   function herd(t, dt) {
     const h = horn;
     // the mouse has left while it is up the building: it jumps straight off, from wherever it is
-    if (!ringing && (h.mode === 'climb' || h.mode === 'roof')) { h.mode = 'leap'; h.time = 0; h.vy = -75; h.thrown = false; }
+    if (!ringing && (h.mode === 'climb' || h.mode === 'roof')) { h.mode = 'leap'; h.time = 0; h.vy = -60; h.thrown = false; }
     const wanted = ringing;
     h.time += dt;
     const to = mode => { h.mode = mode; h.time = 0; };
@@ -417,9 +449,9 @@
       }
       if (beat < 2.4) h.thrown = false;
     } else if (h.mode === 'leap') {
-      h.vy += 300 * dt; h.y += h.vy * dt; h.x -= 24 * dt;
-      if (h.vy > 0 && h.y >= LAWN - 1) { h.y = LAWN - 1; to('land'); }
-    } else if (h.time > .22) to('stroll');
+      h.vy += 620 * dt; h.y += h.vy * dt; h.x += 40 * dt; h.dir = 1;
+      if (h.vy > 0 && h.y >= LAWN - 1) { h.y = LAWN - 1; to('stroll'); }   // straight onto its four legs
+    }
     balls = balls.filter(q => {
       q.age += dt; q.vy += 120 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
       if (q.y > 212 && q.vy > 0) { if (q.bounced) return false; q.bounced = true; q.y = 212; q.vy *= -.4; q.vx *= .6; }
@@ -432,11 +464,11 @@
     if (h.mode === 'stroll' || h.mode === 'come') {
       const hop = h.mode === 'stroll' && near(h.x, h.y - 6, 16) ? Math.abs(Math.sin(t * 9)) * 7 : 0;
       solid((h.dir < 0 ? STRIDE_L : STRIDE_R)[Math.floor(t * (h.mode === 'come' ? 13 : 6)) & 3], h.x - 13, h.y - 14.5 - hop, shade);
+    } else if (h.mode === 'leap') {
+      solid(JUMP[h.vy < -10 ? 0 : h.vy < 170 ? 1 : 2], h.x - 13, h.y - 18, shade);
     } else {
       let img;
-      if (h.mode === 'leap') img = LEAP;
-      else if (h.mode === 'land') img = LAND;
-      else if (h.mode !== 'roof') img = CLIMB[Math.floor(h.y / 5) & 3];
+      if (h.mode !== 'roof') img = CLIMB[Math.floor(h.y / 5) & 3];
       else {
         const beat = h.time % 3.4;
         img = beat < 2.2 ? DANCE[Math.floor(beat * 6) % DANCE.length] : THROW[beat < 2.55 ? 0 : beat < 2.75 ? 1 : 2];
