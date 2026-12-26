@@ -309,6 +309,23 @@
     for (let i = 0; i <= n; i++) dot5(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), colour);
     dot5(x1, y1, '#4a2e1d'); px(x1 - 1, y1 + 1, 3, 2, DARK); px(x1 - 1, y1 - 1, 2, 1, '#7a5238');
   }
+  // a football, pixel by pixel at any angle: pointed ends, a white stripe near each, and the laces
+  function pigskin(px, cx, cy, turn) {
+    const cos = Math.cos(turn), sin = Math.sin(turn);
+    const at = (a, b) => [(a - cx) * cos + (b - cy) * sin, (b - cy) * cos - (a - cx) * sin];   // along and across it
+    const half = u => Math.abs(u) > 9.5 ? -1 : 5.6 * Math.pow(1 - (u / 9.8) ** 2, .8);
+    const inside = (a, b) => { const [u, v] = at(a, b); return Math.abs(v) <= half(u); };
+    for (let b = Math.floor(cy - 11); b <= cy + 11; b++) for (let a = Math.floor(cx - 11); a <= cx + 11; a++) {
+      const x = a + .5, y = b + .5;
+      if (!inside(x, y)) continue;
+      const [u, v] = at(x, y);
+      let colour = !inside(x, y + 1) || !inside(x + 1, y) ? '#5a2c10' : !inside(x, y - 1) || !inside(x - 1, y) ? '#d08a52' : v < -1.5 ? '#b56a34' : v < 2 ? '#9a5122' : '#7c3d18';
+      if (Math.abs(u) > 5 && Math.abs(u) < 6.8) colour = v < 2 ? '#fff' : '#d9cfc2';   // the stripes
+      if (Math.abs(u) < 3.8 && v > -2.4 && v < -1.2) colour = '#fff';                  // the seam
+      if (Math.abs(u) < 3.8 && v > -3.8 && v < .4 && ((u + 9) % 2.4) < 1) colour = '#fff';   // its stitches
+      px(a, b, 1, 1, colour);
+    }
+  }
   // 44 x 48 art pixels; hands and feet are where the hooves go, sway shifts the hips, back shows the far side
   function upright({ hands, feet, sway = 0, nod = 0, back = false, ball }) {
     return coat(canvasOf(44, 48, px => {
@@ -340,7 +357,7 @@
         px(cx - 3, hy + 10, 2, 2, DARK); px(cx + 1, hy + 10, 2, 2, DARK); px(cx - 2, hy + 13, 4, 1, DARK);
       }
       limb(px, [cx - 8, 23], hands[0], HIDE); limb(px, [cx + 8, 23], hands[1], HIDE);
-      if (ball) { px(ball[0] - 4, ball[1] - 2, 8, 5, '#8a4b23'); px(ball[0] - 3, ball[1] - 3, 6, 7, '#8a4b23'); px(ball[0] - 2, ball[1] - 1, 5, 1, '#fff'); }
+      if (ball) pigskin(px, ...ball);
     }));
   }
   const CLIMB = [
@@ -358,8 +375,8 @@
     upright({ hands: [[4, 16], [40, 16]], feet: [[15, 45], [29, 45]], nod: 1 })
   ];
   const THROW = [   // wound up, over the top, followed through
-    upright({ hands: [[5, 22], [39, 8]], feet: [[11, 45], [33, 45]], sway: 2, ball: [39, 5] }),
-    upright({ hands: [[6, 27], [30, 3]], feet: [[11, 45], [33, 45]], ball: [28, 4] }),
+    upright({ hands: [[5, 22], [39, 8]], feet: [[11, 45], [33, 45]], sway: 2, ball: [36, 8, -.9] }),
+    upright({ hands: [[6, 27], [30, 3]], feet: [[11, 45], [33, 45]], ball: [28, 7, -.35] }),
     upright({ hands: [[10, 30], [3, 27]], feet: [[11, 45], [33, 45]], sway: -3, nod: 2 })
   ];
   // the jump off the Tower has drawings of its own, side on, on all four legs: pushing off, stretched out
@@ -405,17 +422,13 @@
     x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(img, 0, 0);
     return c;
   });
-  // a football end over end, each turn drawn
-  const BALL = [
-    ['..........', '..kkkkkk..', '.kbwbbwbk.', 'kbbwwwwbbk', 'kbbbbbbbbk', '.kbbbbbbk.', '..kkkkkk..', '..........'],
-    ['.....kkk..', '...kkbbbk.', '..kbbwbwk.', '.kbbbwwbk.', 'kbbwwbbk..', 'kbwbwbk...', 'kbbbkk....', '.kkk......'],
-    ['..kkkk....', '.kbbbbk...', '.kbwwbk...', 'kbbwbbbk..', 'kbbwwbbk..', 'kbbwbbbk..', '.kbwwbk...', '..kkkk....'],
-    ['.kkk......', 'kbbbkk....', 'kwbwbbk...', 'kbwwbbbk..', '.kbbwwbbk.', '..kbwbwbk.', '...kbbbbk.', '....kkkk..']
-  ].map(rows => sprite(rows, { k: '#3a2214', b: '#9a5528', w: '#fff' }));
+  // end over end: each turn of the ball is its own drawing
+  const BALL = Array.from({ length: 16 }, (_, n) => canvasOf(22, 22, px => pigskin(px, 11, 11, n / 16 * Math.PI * 2)));
 
   // where it stands on the lawn before climbing, and the roof it ends up on
   const FOOT = 158, LAWN = 209, ROOF = 133;
   const horn = { x: 300, y: LAWN, mode: 'stroll', dir: 1, time: 0, thrown: false, speed: 90, vy: 0 };
+  const BAR = 1.6;   // one dance and throw
   let balls = [];
   function herd(t, dt) {
     const h = horn;
@@ -438,23 +451,24 @@
       h.y -= 46 * dt;
       if (h.y <= ROOF) { h.y = ROOF; to('roof'); }
     } else if (h.mode === 'roof') {
-      // two bars of dancing, then a throw
-      const beat = h.time % 3.4;
-      if (beat > 2.55 && !h.thrown) {
+      // a short dance, then a fistful of footballs
+      const beat = h.time % BAR;
+      if (beat > 1.3 && !h.thrown) {
         h.thrown = true;
-        for (let i = 0; i < 2; i++) {
-          const side = Math.random() < .5 ? -1 : 1;
-          balls.push({ x: h.x - 4, y: h.y - 20, vx: side * (28 + Math.random() * 60), vy: -70 - Math.random() * 45, age: Math.random() });
+        const first = Math.random() < .5 ? -1 : 1;
+        for (let i = 0; i < 3; i++) {   // to both sides, each on its own arc
+          const side = i === 1 ? -first : first;
+          balls.push({ x: h.x - 2, y: h.y - 22, vx: side * (22 + i * 24 + Math.random() * 18), vy: -92 + i * 16 - Math.random() * 30, age: Math.random() });
         }
       }
-      if (beat < 2.4) h.thrown = false;
+      if (beat < 1) h.thrown = false;
     } else if (h.mode === 'leap') {
       h.vy += 620 * dt; h.y += h.vy * dt; h.x += 40 * dt; h.dir = 1;
       if (h.vy > 0 && h.y >= LAWN - 1) { h.y = LAWN - 1; to('stroll'); }   // straight onto its four legs
     }
     balls = balls.filter(q => {
       q.age += dt; q.vy += 120 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
-      if (q.y > 212 && q.vy > 0) { if (q.bounced) return false; q.bounced = true; q.y = 212; q.vy *= -.4; q.vx *= .6; }
+      if (q.y > 210 && q.vy > 0) { if (q.bounced) return false; q.bounced = true; q.y = 210; q.vy *= -.4; q.vx *= .6; }
       return q.x > -20 && q.x < W + 20;
     });
   }
@@ -470,17 +484,15 @@
       let img;
       if (h.mode !== 'roof') img = CLIMB[Math.floor(h.y / 5) & 3];
       else {
-        const beat = h.time % 3.4;
-        img = beat < 2.2 ? DANCE[Math.floor(beat * 6) % DANCE.length] : THROW[beat < 2.55 ? 0 : beat < 2.75 ? 1 : 2];
+        const beat = h.time % BAR;
+        img = beat < 1 ? DANCE[Math.floor(h.time * 7) % DANCE.length] : THROW[beat < 1.22 ? 0 : beat < 1.38 ? 1 : 2];
       }
-      const bounce = h.mode === 'roof' && h.time % 3.4 < 2.2 ? Math.abs(Math.sin(h.time * Math.PI * 3)) * 1.5 : 0;
+      const bounce = h.mode === 'roof' && h.time % BAR < 1 ? Math.abs(Math.sin(h.time * Math.PI * 3)) * 1.5 : 0;
       solid(img, h.x - 11, h.y - 23.5 - bounce, shade);
     }
   }
   function footballs() {
-    for (const q of balls) {   // three painted pixels to one of its own, a little chunkier so they read in flight
-      g.drawImage(BALL[Math.floor(q.age * 12) & 3], fine(q.x - 3.75), fine(q.y - 3), 7.5, 6);
-    }
+    for (const q of balls) put(BALL[((Math.floor(q.age * 18 * Math.sign(q.vx)) % 16) + 16) % 16], q.x - 5.5, q.y - 5.5);
   }
 
   // wings up, level, down
