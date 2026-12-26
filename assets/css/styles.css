@@ -496,14 +496,14 @@ html{scroll-padding-top:4rem}
 }
 
 /* the living campus sits exactly over the still one */
-.living{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;opacity:0;cursor:crosshair}
+.living{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:0;cursor:crosshair}
 .campus.alive .living{opacity:1}
 .light-tower{margin-top:1.1rem;font:700 .9rem/1 Inter,system-ui,sans-serif;color:#2a1a12;background:#ffab5e;border:0;border-bottom:4px solid #bf5700;padding:.7rem 1.1rem;cursor:pointer}
 .light-tower:active{translate:0 2px;border-bottom-width:2px}
 .light-tower[hidden]{display:none}
 @media (min-width:1000px){.campus .living{height:calc(100svh - 4rem)}}
 @media (max-width:999px){.campus .living{bottom:auto;height:56svh;border-bottom:4px solid #bf5700}}
-@media (min-width:1000px){.campus{transition:background-color 1.2s steps(8)}.campus.after-dark{background-color:#3c3a55}}
+@media (min-width:1000px){.campus{transition:background-color 3.5s ease-in-out}.campus.after-dark{background-color:#3c3a55}}
 
 /* BSN: the web app's routes, stacked the way Android sees them */
 .routes{background:#eef1fb}

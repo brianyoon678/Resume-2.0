@@ -1,4 +1,5 @@
-/* The UT campus, alive. Everything is drawn on one 520x216 pixel grid:
+/* The UT campus, alive. The buildings are pixel art on a 520x216 grid, painted at three times that
+   size so things can move by less than an art pixel; the sky and clouds are drawn smooth:
    the Tower stands in daylight, the sun goes down, the Tower lights up burnt orange
    and the fireworks start. Scroll away and back to see it again.
    Without motion or script the still SVG scene underneath is what shows. */
@@ -10,8 +11,8 @@
   const g = canvas && canvas.getContext('2d');
   if (!g) return;
 
-  const W = 520, H = 216, TOWER = 192;
-  const names = ['sky', 'sky-dusk', 'sky-night', 'clouds-far', 'clouds', 'campus', 'campus-night', 'tower-lit'];
+  const W = 520, H = 216, TOWER = 192, S = 3;
+  const names = ['campus', 'campus-night', 'tower-lit'];
   const art = {};
   const windows = [[157,166,5,13],[174,166,5,13],[191,166,5,13],[208,166,5,13],[225,166,5,13],[242,166,5,13],[259,166,5,13],[113,168,4,11],[113,186,4,7],[123,168,4,11],[123,186,4,7],[133,168,4,11],[133,186,4,7],[292,168,4,11],[292,186,4,7],[302,168,4,11],[302,186,4,7],[312,168,4,11],[312,186,4,7],[322,168,4,11],[322,186,4,7],[152,142,3,7],[163,142,3,7],[174,142,3,7],[185,142,3,7],[196,142,3,7],[207,142,3,7],[218,142,3,7],[229,142,3,7],[240,142,3,7],[251,142,3,7],[262,142,3,7],[273,142,3,7],[168,194,10,8],[188,194,10,8],[208,194,10,8],[228,194,10,8],[248,194,10,8],[182,79,4,3],[182,89,4,3],[182,99,4,3],[182,109,4,3],[182,119,4,3],[182,129,4,3],[190,79,4,3],[190,89,4,3],[190,99,4,3],[190,109,4,3],[190,119,4,3],[190,129,4,3],[198,79,4,3],[198,89,4,3],[198,99,4,3],[198,109,4,3],[198,119,4,3],[198,129,4,3]];
 
@@ -20,18 +21,18 @@
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const order = windows.map(() => rnd());
   const stars = Array.from({ length: 90 }, () => [rnd() * W | 0, rnd() * 140 | 0, rnd() * 6.3, rnd() < .12]);
-  const tints = {};
-  let pointer = null, glow = 0, onTower = false, volley = 0;
+    let pointer = null, glow = 0, onTower = false, volley = 0;
   let shimmer, halo;   // where the mouse is on the art, and how lit it has made the Tower
   const near = (x, y, r) => pointer && Math.hypot(pointer.x - x, pointer.y - y) < r;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const steps = v => Math.round(clamp(v) * 8) / 8;   // fades move in pixel-art steps
+  const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+  const fine = v => Math.round(v * S) / S;   // the nearest painted pixel, a third of an art pixel
   const ramp = (t, a, b) => clamp((t - a) / (b - a));
-  const dot = (x, y, w, h, colour) => { g.fillStyle = colour; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const dot = (x, y, w, h, colour) => { g.fillStyle = colour; g.fillRect(fine(x), fine(y), w, h); };
   const layer = (img, alpha = 1, dx = 0, dy = 0) => {
     if (alpha <= 0) return;
-    g.globalAlpha = alpha; g.drawImage(img, Math.round(dx), Math.round(dy)); g.globalAlpha = 1;
+    g.globalAlpha = alpha; g.drawImage(img, fine(dx), fine(dy)); g.globalAlpha = 1;
   };
 
   function tint(img, colour, amount) {
@@ -42,6 +43,71 @@
     x.globalCompositeOperation = 'source-atop';
     x.globalAlpha = amount; x.fillStyle = colour; x.fillRect(0, 0, c.width, c.height);
     return c;
+  }
+
+  /* ---- the sky: one gradient whose colours slide from day through sunset into night ---- */
+  const STOPS = [0, .14, .28, .42, .56, .7, .83, 1];
+  const SKY = [
+    ['#4f8fd6', '#579ada', '#64a2e0', '#7bb4e8', '#95c6ee', '#c2dff5', '#eceee4', '#f3ead8'],
+    ['#3b3f7e', '#4b4485', '#66498a', '#99527f', '#c9616a', '#ea8055', '#fbb558', '#ffcb6b'],
+    ['#070b1f', '#090d24', '#0b1029', '#101634', '#151d40', '#1d274d', '#283460', '#2b3763']
+  ].map(row => row.map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))));
+  function sky(dusk, night) {
+    const fill = g.createLinearGradient(0, 0, 0, H);
+    STOPS.forEach((at, i) => {
+      const c = SKY[0][i].map((day, k) => {
+        const evening = day + (SKY[1][i][k] - day) * dusk;
+        return Math.round(evening + (SKY[2][i][k] - evening) * night);
+      });
+      fill.addColorStop(at, `rgb(${c})`);
+    });
+    g.fillStyle = fill;
+    g.fillRect(0, 0, W, H);
+  }
+
+  /* ---- clouds: soft puffs, each drifting at its own pace ---- */
+  const PUFFS = [[[14, 22, 10], [28, 17, 14], [45, 13, 17], [62, 19, 13], [75, 23, 9]],
+    [[13, 23, 9], [27, 18, 13], [42, 20, 12], [55, 15, 15], [72, 22, 10]],
+    [[16, 21, 11], [34, 14, 15], [50, 18, 14], [66, 22, 10]]];
+  function puff(shape, top, under) {
+    const c = document.createElement('canvas'), k = S * 2;
+    c.width = 90 * k; c.height = 32 * k;
+    const x = c.getContext('2d');
+    x.scale(k, k);
+    for (const [cx, cy, r] of [...PUFFS[shape], [30, 25, 9], [46, 24, 10], [60, 25, 9]]) {
+      const soft = x.createRadialGradient(cx, cy, r * .55, cx, cy, r);
+      soft.addColorStop(0, '#fff'); soft.addColorStop(1, '#fff0');
+      x.fillStyle = soft;
+      x.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    x.globalCompositeOperation = 'source-in';
+    const shade = x.createLinearGradient(0, 4, 0, 32);
+    shade.addColorStop(.35, top); shade.addColorStop(1, under);
+    x.fillStyle = shade;
+    x.fillRect(0, 0, 90, 32);
+    return c;
+  }
+  const looks = PUFFS.map((_, i) => [puff(i, '#ffffff', '#c3dbf4'), puff(i, '#ffc4a0', '#a9587f'), puff(i, '#2b355f', '#161e40')]);
+  // [where it starts, height, size, art pixels a second, shape, strength]
+  const clouds = [
+    [60, 34, .42, 1.3, 0, .7], [210, 58, .36, 1.9, 2, .65], [330, 24, .32, 1.1, 1, .6], [455, 66, .45, 2.3, 0, .7],
+    [130, 74, .55, 3.1, 1, .85], [395, 40, .62, 3.9, 2, .9],
+    [-10, 92, 1.05, 6.4, 0, 1], [270, 68, .85, 4.9, 1, .95], [450, 100, .95, 8.2, 2, 1]
+  ];
+  function drift(t, dusk, night) {
+    g.imageSmoothingEnabled = true;
+    for (const [start, y, size, speed, shape, strength] of clouds) {
+      const w = 90 * size, h = 32 * size;
+      const x = ((start + speed * t + w) % (W + w) + W + w) % (W + w) - w;
+      const [day, evening, dark] = looks[shape];
+      for (const [img, a] of [[day, 1 - night], [evening, dusk * (1 - night)], [dark, night * .85]]) {
+        if (a <= .002) continue;
+        g.globalAlpha = a * strength;
+        g.drawImage(img, x, y, w, h);
+      }
+    }
+    g.globalAlpha = 1;
+    g.imageSmoothingEnabled = false;
   }
 
   /* ---- things that live in the scene ---- */
@@ -123,7 +189,7 @@
       s.life -= dt; s.vx *= 1 - 1.6 * dt; s.vy = s.vy * (1 - 1.6 * dt) + 22 * dt;
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (s.life <= 0) return false;
-      g.globalAlpha = steps(s.life);
+      g.globalAlpha = clamp(s.life);
       const big = s.life > .7 ? 2 : 1;
       dot(s.x, s.y, big, big, s.colour);
       if (s.life > .5) dot(s.x - s.vx * .06, s.y - s.vy * .06, 1, 1, s.colour); // a short tail
@@ -137,18 +203,18 @@
 
   function draw(dt) {
     const t = clock;   // seconds since the visitor arrived
-    const dusk = steps(ramp(t, 1.6, 3.4));
-    const night = steps(ramp(t, 3.4, 5));
+    // long, overlapping changes, so the light never stops moving between day and night
+    const dusk = ease(ramp(t, 1.2, 4.6));
+    const night = ease(ramp(t, 3, 7));
 
-    section.classList.toggle('after-dark', night > .5);
-    g.clearRect(0, 0, W, H);
-    layer(art.sky);
-    layer(art['sky-dusk'], dusk);
-    layer(art['sky-night'], night);
+    section.classList.toggle('after-dark', night > .15);
+    g.setTransform(S, 0, 0, S, 0, 0);
+    g.imageSmoothingEnabled = false;
+    sky(dusk, night);
 
     if (night > 0) {
       for (const [x, y, phase, big] of stars) {
-        g.globalAlpha = night * steps(.6 + .4 * Math.sin(life * 2.4 + phase));
+        g.globalAlpha = night * (.6 + .4 * Math.sin(life * 2.4 + phase));
         dot(x, y, 1, 1, '#fff');
         if (big) { dot(x - 1, y, 3, 1, '#fff'); dot(x, y - 1, 1, 3, '#fff'); }
       }
@@ -166,19 +232,12 @@
       g.globalAlpha = 1;
     }
 
-    const far = (life * 1.4) % W, near = (life * 4.2) % W;
-    for (const [name, x] of [['clouds-far', far], ['clouds', near]]) {
-      for (const dx of [x, x - W]) {
-        layer(art[name], 1 - Math.max(dusk, night), dx);
-        layer(tints[name].dusk, dusk * (1 - night), dx);
-        layer(tints[name].night, night * .7, dx);
-      }
-    }
+    drift(life, dusk, night);
 
     birds(life, 1 - night);
 
     // fireworks once the Tower is lit: a big opening, then a slower rhythm
-    if (t > 6.4 && (nextRocket -= dt) <= 0) {
+    if (t > 6.8 && (nextRocket -= dt) <= 0) {
       launch();
       if (t < 16 && Math.random() < .35) launch();
       nextRocket = t < 16 ? .45 + Math.random() * .45 : 1.6 + Math.random();
@@ -188,16 +247,25 @@
     layer(art.campus);
     layer(art['campus-night'], night);
     // windows come on one at a time
-    const on = ramp(t, 4, 8);
+    const on = ramp(t, 4.2, 8.6) * 1.12;
     windows.forEach(([x, y, w, h], i) => {
-      if (order[i] >= on) return;
+      const lit = clamp((on - order[i]) * 9);
+      if (!lit) return;
+      g.globalAlpha = lit;
       dot(x, y, w, h, '#ffd36b'); dot(x, y + (h >> 1), w, 1, '#b9782a');
+      g.globalAlpha = 1;
     });
     // the Tower lights from the ground up
-    const up = ramp(t, 4.8, 6.4);
+    const up = ramp(t, 5, 7);
     if (up > 0) {
-      const from = Math.round(135 - up * 117);
-      g.drawImage(art['tower-lit'], 0, from, W, 135 - from, 0, from, W, 135 - from);
+      // the light climbs with a soft edge
+      const edge = Math.round(135 + 14 - up * 131), solid = Math.min(135, edge);
+      for (let y = Math.max(0, edge - 14); y < solid; y++) {
+        g.globalAlpha = (y - edge + 15) / 15;
+        g.drawImage(art['tower-lit'], 0, y, W, 1, 0, y, W, 1);
+      }
+      g.globalAlpha = 1;
+      if (solid < 135) g.drawImage(art['tower-lit'], 0, solid, W, 135 - solid, 0, solid, W, 135 - solid);
     }
     // pointing at the Tower: a gold halo swells around it, the lights come on if it is still day,
     // and a band of white climbs the stone
@@ -222,7 +290,6 @@
   }
 
   function frame(now) {
-    if (last && now - last < 31) { raf = requestAnimationFrame(frame); return; }
     const dt = Math.min(.05, last ? (now - last) / 1000 : .033);
     last = now; life += dt;
     if (arrived) clock += dt;
@@ -255,9 +322,9 @@
     img.onload = () => done(art[name] = img); img.onerror = fail;
     img.src = `assets/images/px-${name}.png`;
   }))).then(() => {
-    for (const name of ['clouds-far', 'clouds']) tints[name] = { dusk: tint(art[name], '#e8735a', .55), night: tint(art[name], '#10183a', .82) };
     shimmer = tint(art['tower-lit'], '#ffffff', .85);
     halo = tint(art['tower-lit'], '#ffd36b', 1);
+    canvas.width = W * S; canvas.height = H * S;
     ready = true;
     section.classList.add('alive');
     if (button) button.hidden = false;
