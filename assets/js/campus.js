@@ -167,42 +167,66 @@
   const walkers = [[209, 11, 40], [210, -8, 300], [211, 7, 170], [209, -13, 450], [212, 9, 95]]
     .map(([y, speed, x], i) => ({ y, speed, home: x, x, dir: Math.sign(speed), alpha: 1, art: person(i), extra: false }));
   const crowd = Array.from({ length: 22 }, (_, i) => {
-    const side = i % 2 ? 1 : -1, rank = i >> 1;
-    const spot = TOWER + side * (4 + (rank * 3.9) % 44 + rnd() * 3);
-    return { y: 204 + (i * 5) % 9 + rnd(), spot, home: spot + side * (80 + rnd() * 60), x: spot + side * 90, dir: -side, alpha: 0, art: person(i + 5), extra: true, speed: 46 + rnd() * 34 };
+    const ground = 204 + (i * 5) % 9 + rnd();
+    return { ground, y: ground, spot: TOWER, x: TOWER, dir: 1, alpha: 0, art: person(i + 5), extra: true, speed: 30 + rnd() * 34, home: rnd() * 60 };
   });
-  walkers.forEach((w, i) => { w.spot = TOWER + (i - 2) * 11 + 3; });
-  const folk = [...walkers, ...crowd].sort((a, b) => a.y - b.y);   // nearer ones drawn over farther ones
-  let ringing = false;
+  walkers.forEach(w => { w.ground = w.y; });
+  const folk = [...walkers, ...crowd];
+  const DOORS = [172, 192, 212, 232, 252];   // the arches of the Main Building
+  let ringing = false, rung = false, since = 0;
+  const shuffled = n => Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - .5);
+  // every time the bell starts, deal out afresh who turns up when, where from and where to
+  function call() {
+    const turn = shuffled(crowd.length), place = shuffled(crowd.length), from = shuffled(crowd.length);
+    crowd.forEach((w, i) => {
+      w.delay = .15 + turn[i] * .14 + Math.random() * .25;
+      w.linger = Math.random() * 1.4;
+      w.spot = TOWER - 52 + place[i] * 4.8 + Math.random() * 3;
+      if (w.alpha > 0) return;   // still on the way out: turn back from there
+      // some step out of the doors, the rest turn up all along the lawn and the walk
+      const door = from[i] < 7;
+      w.sx = door ? DOORS[from[i] % DOORS.length] : 56 + (from[i] - 7) * 19 + Math.random() * 14;
+      w.sy = door ? 198 : w.ground;
+    });
+    walkers.forEach((w, i) => { w.delay = Math.random() * .9; w.spot = TOWER + (i - 2) * 17 + Math.random() * 8; });
+  }
   function people(t, dt, dim) {
-    for (const w of folk) {
+    if (ringing !== rung) { rung = ringing; since = 0; if (ringing) call(); }
+    since += dt;
+    for (const w of folk.sort((a, b) => a.y - b.y)) {   // nearer ones drawn over farther ones
       let frame = 4, lift = 0;
-      if (ringing) {
-        const gap = w.spot - w.x;
+      const coming = ringing && since >= w.delay;
+      if (coming) {
+        if (w.extra && w.alpha <= 0) { w.x = w.sx; w.y = w.sy; }
+        const gap = w.spot - w.x, drop = w.ground - w.y, far = Math.hypot(gap, drop);
         w.alpha = Math.min(1, w.alpha + dt * 4);
-        if (Math.abs(gap) > 1) {   // running over
-          w.dir = Math.sign(gap);
-          w.x += w.dir * Math.min(Math.abs(gap), (w.extra ? w.speed : 60) * dt);
+        if (far > 1) {   // running over
+          const step = Math.min(far, (w.extra ? w.speed : 60) * dt) / far;
+          w.dir = Math.sign(gap) || w.dir;
+          w.x += gap * step; w.y += drop * step;
           frame = Math.floor(t * 12 + w.home) & 3;
-        } else {                   // there: some cheer and hop, the rest look up
+        } else {         // there: some cheer and hop, the rest look up
           w.dir = w.x < TOWER ? 1 : -1;
           const jump = Math.sin(t * 7 + w.home * 1.7);
           if (jump > -.2) { frame = 5; lift = Math.max(0, jump) * 3; }
         }
       } else if (w.extra) {
-        if (w.alpha <= 0) { w.x = w.spot + Math.sign(w.home - w.spot) * 90; continue; }
-        w.dir = Math.sign(w.home - w.spot);
-        w.x += w.dir * w.speed * .6 * dt;
-        w.alpha -= dt * .9;
-        frame = Math.floor(t * 8 + w.home) & 3;
         if (w.alpha <= 0) continue;
+        if (ringing || since < w.linger) frame = 4;   // not their turn to move yet
+        else {
+          w.dir = w.x < TOWER ? -1 : 1;
+          w.x += w.dir * w.speed * .6 * dt;
+          w.alpha -= dt * .9;
+          frame = Math.floor(t * 8 + w.home) & 3;
+          if (w.alpha <= 0) continue;
+        }
       } else {
         w.dir = Math.sign(w.speed);
         w.x = (w.x + w.speed * dt + 10 + W + 20) % (W + 20) - 10;
+        w.y += (w.ground - w.y) * Math.min(1, dt * 4);
         frame = Math.floor(t * 7 + w.home) & 3;
         if (near(w.x, w.y, 12)) lift = Math.abs(Math.sin(t * 11)) * 6;
       }
-      if (w.alpha <= 0) continue;
       const bob = frame === 1 || frame === 3 ? .5 : 0;
       g.globalAlpha = w.alpha * .25; dot(w.x - 2.5, w.y + 3.5, 6, 1, '#3a2214');
       g.globalAlpha = w.alpha * (1 - dim * .4);
@@ -267,8 +291,48 @@
   }
 
   /* ---- the bell: it swings in the lantern at the top of the Tower and sends out its notes ---- */
-  const BELL = ['.......kk.......', '......kggk......', '.....kkggkk.....', '....klggggdk....', '...klggggggdk...', '...klgggggddk...', '...klggggggdk...', '..klgggggggddk..', '..klggggggggdk..', '.klggggggggdddk.', 'klllllllllllllgk', 'kddddddddddddddk', '.kkkkkkkkkkkkkk.'];
-  const bell = sprite(BELL, { k: '#3a2214', g: '#f2b441', l: '#fff0c2', d: '#b9782a' });
+  // every position of the swing is drawn on its own, pixel by pixel, so the bell keeps its shape.
+  // Down from the pin, in art pixels: [depth, half width] along the bell's side
+  const SIDE = [[0, 1.5], [2.5, 2], [3, 4], [5, 5.2], [8, 5.6], [12, 6.2], [15, 7.4], [17, 9], [19, 9.4]];
+  const halfAt = v => {
+    if (v < 0 || v > 19) return -1;
+    const n = SIDE.findIndex(([d]) => d >= v), [d0, h0] = SIDE[Math.max(0, n - 1)], [d1, h1] = SIDE[n];
+    return d1 === d0 ? h1 : h0 + (h1 - h0) * (v - d0) / (d1 - d0);
+  };
+  const SWING = 4, LEAN = .36;   // frames to each side, and how far the last one leans (radians)
+  const BELLS = Array.from({ length: SWING * 2 + 1 }, (_, n) => {
+    const lean = (n - SWING) / SWING * LEAN, cos = Math.cos(lean), sin = Math.sin(lean);
+    const c = document.createElement('canvas');
+    c.width = 40; c.height = 28;
+    const x = c.getContext('2d'), px = (a, b, colour) => { x.fillStyle = colour; x.fillRect(a, b, 1, 1); };
+    // where a pixel falls on the upright bell: across from its middle, and down from the pin
+    const local = (a, b) => [(a - 20) * cos + (b - 1) * sin, (b - 1) * cos - (a - 20) * sin];
+    const solid = (a, b) => {
+      let hits = 0;
+      for (const [da, db] of [[.25, .25], [.75, .25], [.25, .75], [.75, .75]]) {
+        const [u, v] = local(a + da, b + db);
+        if (Math.abs(u) <= halfAt(v)) hits++;
+      }
+      return hits >= 2;
+    };
+    // the clapper swings behind, a beat late
+    const late = -lean * .55, cx = 20 - Math.sin(lean + late) * 20.5, cy = 1 + Math.cos(lean + late) * 20.5;
+    for (let b = 0; b < c.height; b++) for (let a = 0; a < c.width; a++) {
+      const d = Math.hypot(a + .5 - cx, b + .5 - cy);
+      if (d < 2.6) px(a, b, d > 1.7 ? '#3a2214' : a + .5 < cx && b + .5 < cy ? '#fff0c2' : '#d9963a');
+    }
+    for (let b = 0; b < c.height; b++) for (let a = 0; a < c.width; a++) {
+      if (!solid(a, b)) continue;
+      const edge = !solid(a - 1, b) || !solid(a + 1, b) || !solid(a, b - 1) || !solid(a, b + 1);
+      const [u, v] = local(a + .5, b + .5), across = u / Math.max(1, halfAt(v));
+      // lit from the left, with raised bands at the shoulder and the lip
+      let colour = across < -.62 ? '#ffd877' : across < -.38 ? '#fff0c2' : across < .25 ? '#f2b441' : across < .65 ? '#d9962f' : '#a96a22';
+      if ((v > 5.5 && v < 6.6) || (v > 14.6 && v < 15.7)) colour = across < 0 ? '#c8862c' : '#8a5418';
+      if (v > 16.8) colour = across < -.3 ? '#ffe39a' : across < .4 ? '#e8a838' : '#b9782a';
+      px(a, b, edge ? '#3a2214' : colour);
+    }
+    return c;
+  });
   const NOTE = ['...nn', '...n.n', '...n..', '.nnn..', 'nnnn..', '.nn...'];
   const NOTES = ['#ffffff', '#ffd36b'].map(n => sprite(NOTE, { n }));
   let toll = 0, sound = 0;   // how far the bell has appeared, and how long it has been ringing
@@ -282,11 +346,10 @@
     dot(TOWER - 8, 26, 16, 16, '#241a22'); dot(TOWER - 8, 26, 16, 1.5, '#4a3628');
     dot(TOWER - 8, 26, 1.5, 16, '#f3e4c4'); dot(TOWER + 6.5, 26, 1.5, 16, '#b59a74');
     dot(TOWER - 7, 28, 14, 1, '#7a5238');
-    // the clapper lags behind the bell
-    const lag = Math.sin(sound * 7 - .9) * toll;
-    dot(TOWER - 1 + lag * 6.5, 40, 2, 2, '#fff0c2');
-    // the bell leans row by row from its crown, so its pixels stay square
-    for (let j = 0; j < bell.height; j++) g.drawImage(bell, 0, j, bell.width, 1, fine(TOWER - 4 * 1.6 + swing * j * .34), 29 + j * .8, bell.width * .8, .8);
+    put(BELLS[SWING + Math.round(swing * SWING)], TOWER - 10, 28);
+    // the wooden yoke it hangs from, which stays put
+    dot(TOWER - 6, 27, 12, 2, '#5a3a28'); dot(TOWER - 6, 27, 12, .5, '#9a6c46');
+    dot(TOWER - 1, 28, 2, 1.5, '#2b2330'); dot(TOWER - .5, 28.5, 1, .5, '#c9c4ba');
     // rings of sound, and notes drifting up and away
     for (let n = 0; n < 3; n++) {
       const age = (sound * 1.1 + n / 3) % 1, r = 12 + age * 30;
@@ -489,7 +552,7 @@
     play();
   }).catch(() => {});
 
-  const restart = () => { clock = 0; sparks = []; rockets = []; nextRocket = 0; pointer = null; ringing = false; toll = 0; crowd.forEach(w => { w.alpha = 0; }); };
+  const restart = () => { clock = 0; sparks = []; rockets = []; nextRocket = 0; pointer = null; ringing = false; toll = 0; rung = false; crowd.forEach(w => { w.alpha = 0; }); };
   button?.addEventListener('click', () => {
     restart();
     if (canvas.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: 'smooth' });
