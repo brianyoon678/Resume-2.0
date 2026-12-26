@@ -260,12 +260,169 @@
     px(35, 5, 4, 2, cream);
     return c;
   });
+  // the same longhorn stood up on its hind legs: every pose is drawn from its parts, pixel by pixel
+  const HIDE = '#bf5700', LIT = '#dd7416', DEEP = '#8c3f00', PALE = '#f6e7cf', CREAM = '#d9c4a0', DARK = '#3a2214';
+  function canvasOf(w, h, paint) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    paint((a, b, wide, tall, colour) => { x.fillStyle = colour; x.fillRect(a, b, wide, tall); });
+    return c;
+  }
+  // a one pixel dark line round a drawing, so it reads against the stone
+  function outlined(img) {
+    const c = document.createElement('canvas');
+    c.width = img.width + 2; c.height = img.height + 2;
+    const x = c.getContext('2d'), shade = tint(img, '#2a160a', 1);
+    for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) x.drawImage(shade, dx, dy);
+    x.drawImage(img, 1, 1);
+    return c;
+  }
+  // a limb: square steps from the shoulder or hip to the hoof
+  function limb(px, [x0, y0], [x1, y1], colour) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let i = 0; i <= n; i++) px(Math.round(x0 + (x1 - x0) * i / n) - 2, Math.round(y0 + (y1 - y0) * i / n) - 2, 5, 5, colour);
+    px(x1 - 2, y1 - 2, 5, 5, DARK); px(x1 - 1, y1 - 2, 2, 1, '#6b4a34');
+  }
+  // 44 x 48 art pixels; hands and feet are where the hooves go, sway shifts the hips, back shows the far side
+  function upright({ hands, feet, sway = 0, nod = 0, back = false, ball }) {
+    return outlined(canvasOf(44, 48, px => {
+      const cx = 22;
+      limb(px, [cx - 5 + sway, 34], feet[0], DEEP); limb(px, [cx + 5 + sway, 34], feet[1], back ? DEEP : HIDE);
+      // the trunk, wider at the chest than the hips
+      for (let y = 20; y < 37; y++) {
+        const half = y < 23 ? 8 : y < 32 ? 9 : 8, at = cx + Math.round(sway * (y - 20) / 16);
+        px(at - half, y, half * 2, 1, HIDE); px(at - half, y, 3, 1, LIT); px(at + half - 3, y, 3, 1, DEEP);
+        if (!back && y > 23 && y < 36) px(at - 4, y, 8, 1, PALE);
+      }
+      if (back) {
+        px(cx - 4 + sway, 25, 6, 5, PALE); px(cx + 2 + sway, 30, 3, 3, PALE);
+        limb(px, [cx + sway, 36], [cx + sway * 3, 45], HIDE);   // tail
+      }
+      // head
+      const hy = 7 + nod;
+      px(cx - 7, hy, 14, 13, HIDE); px(cx - 6, hy - 1, 12, 1, LIT); px(cx - 7, hy, 3, 13, LIT); px(cx + 4, hy, 3, 13, DEEP);
+      for (const side of [-1, 1]) {
+        const at = (n, w) => side < 0 ? cx - n - w : cx + n;
+        px(at(7, 4), hy + 3, 4, 3, DEEP);                                           // ear
+        px(at(6, 7), hy - 1, 7, 3, PALE); px(at(11, 6), hy - 3, 6, 3, PALE);          // horns
+        px(at(15, 4), hy - 5, 4, 3, CREAM); px(at(18, 2), hy - 6, 2, 2, DARK);
+      }
+      if (!back) {
+        px(cx - 2, hy, 4, 7, PALE);
+        px(cx - 5, hy + 4, 3, 3, DARK); px(cx + 2, hy + 4, 3, 3, DARK); px(cx - 5, hy + 4, 1, 1, '#fff'); px(cx + 2, hy + 4, 1, 1, '#fff');
+        px(cx - 5, hy + 8, 10, 6, PALE); px(cx - 4, hy + 14, 8, 1, CREAM);
+        px(cx - 3, hy + 10, 2, 2, DARK); px(cx + 1, hy + 10, 2, 2, DARK); px(cx - 2, hy + 13, 4, 1, DARK);
+      }
+      limb(px, [cx - 8, 23], hands[0], HIDE); limb(px, [cx + 8, 23], hands[1], HIDE);
+      if (ball) { px(ball[0] - 4, ball[1] - 2, 8, 5, '#8a4b23'); px(ball[0] - 3, ball[1] - 3, 6, 7, '#8a4b23'); px(ball[0] - 2, ball[1] - 1, 5, 1, '#fff'); }
+    }));
+  }
+  const CLIMB = [
+    upright({ back: true, hands: [[9, 6], [37, 20]], feet: [[13, 45], [31, 40]], sway: -1 }),
+    upright({ back: true, hands: [[8, 13], [36, 13]], feet: [[14, 43], [30, 43]] }),
+    upright({ back: true, hands: [[7, 20], [35, 6]], feet: [[13, 40], [31, 45]], sway: 1 }),
+    upright({ back: true, hands: [[8, 13], [36, 13]], feet: [[14, 43], [30, 43]] })
+  ];
+  const DANCE = [
+    upright({ hands: [[4, 12], [38, 31]], feet: [[13, 45], [36, 40]], sway: -3 }),
+    upright({ hands: [[5, 24], [39, 24]], feet: [[14, 45], [30, 45]], nod: 2 }),
+    upright({ hands: [[6, 31], [40, 12]], feet: [[8, 40], [31, 45]], sway: 3 }),
+    upright({ hands: [[5, 24], [39, 24]], feet: [[14, 45], [30, 45]], nod: 2 }),
+    upright({ hands: [[6, 5], [38, 5]], feet: [[9, 44], [35, 44]] }),
+    upright({ hands: [[4, 16], [40, 16]], feet: [[15, 45], [29, 45]], nod: 1 })
+  ];
+  const THROW = [   // wound up, over the top, followed through
+    upright({ hands: [[5, 22], [39, 8]], feet: [[11, 45], [33, 45]], sway: 2, ball: [39, 5] }),
+    upright({ hands: [[6, 27], [30, 3]], feet: [[11, 45], [33, 45]], ball: [28, 4] }),
+    upright({ hands: [[10, 30], [3, 27]], feet: [[11, 45], [33, 45]], sway: -3, nod: 2 })
+  ];
+  const STRIDE_R = HORN.map(outlined);
+  const STRIDE_L = STRIDE_R.map(img => {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d');
+    x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(img, 0, 0);
+    return c;
+  });
+  // a football end over end, each turn drawn
+  const BALL = [
+    ['..........', '..kkkkkk..', '.kbwbbwbk.', 'kbbwwwwbbk', 'kbbbbbbbbk', '.kbbbbbbk.', '..kkkkkk..', '..........'],
+    ['.....kkk..', '...kkbbbk.', '..kbbwbwk.', '.kbbbwwbk.', 'kbbwwbbk..', 'kbwbwbk...', 'kbbbkk....', '.kkk......'],
+    ['..kkkk....', '.kbbbbk...', '.kbwwbk...', 'kbbwbbbk..', 'kbbwwbbk..', 'kbbwbbbk..', '.kbwwbk...', '..kkkk....'],
+    ['.kkk......', 'kbbbkk....', 'kwbwbbk...', 'kbwwbbbk..', '.kbbwwbbk.', '..kbwbwbk.', '...kbbbbk.', '....kkkk..']
+  ].map(rows => sprite(rows, { k: '#3a2214', b: '#9a5528', w: '#fff' }));
+
+  // where it stands on the lawn before climbing, and the roof it ends up on
+  const FOOT = 158, LAWN = 209, ROOF = 133;
+  const horn = { x: 300, y: LAWN, mode: 'stroll', dir: 1, time: 0, away: 0, thrown: false, speed: 90 };
+  let balls = [];
+  function herd(t, dt) {
+    const h = horn;
+    // it carries on a few seconds after the mouse leaves, so there is time to watch
+    h.away = ringing || near(h.x, h.y - 11, 20) && h.mode !== 'stroll' ? 0 : h.away + dt;
+    const wanted = ringing || (h.mode !== 'stroll' && h.away < 3);
+    h.time += dt;
+    const to = mode => { h.mode = mode; h.time = 0; };
+    if (h.mode === 'stroll') {
+      h.dir = 1; h.x += 5 * dt; h.y = LAWN - 1;
+      if (h.x > W + 40) h.x = -40;
+      if (wanted) { h.speed = Math.max(70, Math.abs(FOOT - h.x) / 1.4); to('come'); }
+    } else if (h.mode === 'come') {
+      const gap = FOOT - h.x;
+      h.dir = Math.sign(gap) || h.dir;
+      h.x += h.dir * Math.min(Math.abs(gap), h.speed * dt);
+      if (!wanted) to('stroll');
+      else if (Math.abs(FOOT - h.x) < .5) to('climb');
+    } else if (h.mode === 'climb') {
+      h.y -= 46 * dt;
+      if (!wanted) to('down');
+      else if (h.y <= ROOF) { h.y = ROOF; to('roof'); }
+    } else if (h.mode === 'roof') {
+      // two bars of dancing, then a throw
+      const beat = h.time % 3.4;
+      if (beat > 2.55 && !h.thrown) {
+        h.thrown = true;
+        for (let i = 0; i < 2; i++) {
+          const side = Math.random() < .5 ? -1 : 1;
+          balls.push({ x: h.x - 4, y: h.y - 20, vx: side * (28 + Math.random() * 60), vy: -70 - Math.random() * 45, age: Math.random() });
+        }
+      }
+      if (beat < 2.4) h.thrown = false;
+      if (!wanted) to('down');
+    } else {   // back down the way it came
+      h.y += 80 * dt;
+      if (wanted && ringing) to('climb');
+      else if (h.y >= LAWN - 1) { h.y = LAWN - 1; to('stroll'); }
+    }
+    balls = balls.filter(q => {
+      q.age += dt; q.vy += 120 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+      if (q.y > 212 && q.vy > 0) { if (q.bounced) return false; q.bounced = true; q.y = 212; q.vy *= -.4; q.vx *= .6; }
+      return q.x > -20 && q.x < W + 20;
+    });
+  }
   function longhorn(t, dim) {
-    const x = (t * 5 + 300) % (W + 80) - 40, lift = near(x + 11, 202, 16) ? Math.abs(Math.sin(t * 9)) * 7 : 0;
-    g.globalAlpha = .25; dot(x + 3, 207.5, 18, 1, '#3a2214');
-    g.globalAlpha = 1 - dim * .4;
-    put(HORN[Math.floor(t * 6) & 3], x, 193.5 - lift);
+    const h = horn;
+    g.globalAlpha = 1 - dim * (h.mode === 'stroll' ? .4 : .2);
+    if (h.mode === 'stroll' || h.mode === 'come') {
+      const hop = h.mode === 'stroll' && near(h.x, h.y - 6, 16) ? Math.abs(Math.sin(t * 9)) * 7 : 0;
+      put((h.dir < 0 ? STRIDE_L : STRIDE_R)[Math.floor(t * (h.mode === 'come' ? 13 : 6)) & 3], h.x - 13, h.y - 14.5 - hop);
+    } else {
+      let img;
+      if (h.mode !== 'roof') img = CLIMB[Math.floor(h.y / 5) & 3];
+      else {
+        const beat = h.time % 3.4;
+        img = beat < 2.2 ? DANCE[Math.floor(beat * 6) % DANCE.length] : THROW[beat < 2.55 ? 0 : beat < 2.75 ? 1 : 2];
+      }
+      const bounce = h.mode === 'roof' && h.time % 3.4 < 2.2 ? Math.abs(Math.sin(h.time * Math.PI * 3)) * 1.5 : 0;
+      put(img, h.x - 11.5, h.y - 24 - bounce);
+    }
     g.globalAlpha = 1;
+  }
+  function footballs() {
+    for (const q of balls) {   // three painted pixels to one of its own, a little chunkier so they read in flight
+      g.drawImage(BALL[Math.floor(q.age * 12) & 3], fine(q.x - 3.75), fine(q.y - 3), 7.5, 6);
+    }
   }
 
   // wings up, level, down
@@ -504,8 +661,10 @@
       }
     }
     ring(dt);
+    herd(life, dt);
     longhorn(life, night);
     people(life, dt, night);
+    footballs();
   }
 
   function frame(now) {
@@ -552,7 +711,7 @@
     play();
   }).catch(() => {});
 
-  const restart = () => { clock = 0; sparks = []; rockets = []; nextRocket = 0; pointer = null; ringing = false; toll = 0; rung = false; crowd.forEach(w => { w.alpha = 0; }); };
+  const restart = () => { clock = 0; sparks = []; rockets = []; nextRocket = 0; pointer = null; ringing = false; toll = 0; rung = false; balls = []; Object.assign(horn, { x: 300, y: LAWN - 1, mode: 'stroll' }); crowd.forEach(w => { w.alpha = 0; }); };
   button?.addEventListener('click', () => {
     restart();
     if (canvas.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: 'smooth' });
