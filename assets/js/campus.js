@@ -1,8 +1,8 @@
-/* The UT campus, alive. The buildings are pixel art on a 520x216 grid, painted at three times that
-   size so things can move by less than an art pixel; the sky is a smooth gradient and the clouds are
-   finer pixel art:
-   the Tower stands in daylight, the sun goes down, the Tower lights up burnt orange
-   and the fireworks start. Scroll away and back to see it again.
+/* The UT campus, alive. Everything is pixel art on one grid, two pixels to a unit of a 520x216 field,
+   painted at four times the field so things can move by less than a pixel of the art; only the sky is
+   a smooth gradient. The Tower stands in daylight, the sun goes down, the Tower lights up burnt orange
+   and the fireworks start. Point at the Tower and its bell rings and a crowd runs over.
+   Scroll away and back to see the show again.
    Without motion or script the still SVG scene underneath is what shows. */
 (() => {
   const section = document.querySelector('#education');
@@ -12,10 +12,10 @@
   const g = canvas && canvas.getContext('2d');
   if (!g) return;
 
-  const W = 520, H = 216, TOWER = 192, S = 3;
+  const W = 520, H = 216, TOWER = 192, S = 4;
   const names = ['campus', 'campus-night', 'tower-lit'];
   const art = {};
-  const windows = [[157,166,5,13],[174,166,5,13],[191,166,5,13],[208,166,5,13],[225,166,5,13],[242,166,5,13],[259,166,5,13],[113,168,4,11],[113,186,4,7],[123,168,4,11],[123,186,4,7],[133,168,4,11],[133,186,4,7],[292,168,4,11],[292,186,4,7],[302,168,4,11],[302,186,4,7],[312,168,4,11],[312,186,4,7],[322,168,4,11],[322,186,4,7],[152,142,3,7],[163,142,3,7],[174,142,3,7],[185,142,3,7],[196,142,3,7],[207,142,3,7],[218,142,3,7],[229,142,3,7],[240,142,3,7],[251,142,3,7],[262,142,3,7],[273,142,3,7],[168,194,10,8],[188,194,10,8],[208,194,10,8],[228,194,10,8],[248,194,10,8],[182,79,4,3],[182,89,4,3],[182,99,4,3],[182,109,4,3],[182,119,4,3],[182,129,4,3],[190,79,4,3],[190,89,4,3],[190,99,4,3],[190,109,4,3],[190,119,4,3],[190,129,4,3],[198,79,4,3],[198,89,4,3],[198,99,4,3],[198,109,4,3],[198,119,4,3],[198,129,4,3]];
+  const windows = [[157,166,5,13],[174,166,5,13],[191,166,5,13],[208,166,5,13],[225,166,5,13],[242,166,5,13],[259,166,5,13],[113,168,4,11],[113,186,4,7],[123,168,4,11],[123,186,4,7],[133,168,4,11],[133,186,4,7],[292,168,4,11],[292,186,4,7],[302,168,4,11],[302,186,4,7],[312,168,4,11],[312,186,4,7],[322,168,4,11],[322,186,4,7],[152,142,3,6],[163,142,3,6],[174,142,3,6],[185,142,3,6],[196,142,3,6],[207,142,3,6],[218,142,3,6],[229,142,3,6],[240,142,3,6],[251,142,3,6],[262,142,3,6],[273,142,3,6],[168,195,10,7],[188,195,10,7],[208,195,10,7],[228,195,10,7],[248,195,10,7],[182,79,4,3],[182,89,4,3],[182,99,4,3],[182,109,4,3],[182,119,4,3],[182,129,4,3],[190,79,4,3],[190,89,4,3],[190,99,4,3],[190,109,4,3],[190,119,4,3],[190,129,4,3],[198,79,4,3],[198,89,4,3],[198,99,4,3],[198,109,4,3],[198,119,4,3],[198,129,4,3]];
 
   // a fixed scatter, so the scene looks the same on every visit
   let seed = 11;
@@ -28,12 +28,12 @@
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
-  const fine = v => Math.round(v * S) / S;   // the nearest painted pixel, a third of an art pixel
+  const fine = v => Math.round(v * S) / S;   // the nearest painted pixel, a quarter of a unit
   const ramp = (t, a, b) => clamp((t - a) / (b - a));
   const dot = (x, y, w, h, colour) => { g.fillStyle = colour; g.fillRect(fine(x), fine(y), w, h); };
   const layer = (img, alpha = 1, dx = 0, dy = 0) => {
     if (alpha <= 0) return;
-    g.globalAlpha = alpha; g.drawImage(img, fine(dx), fine(dy)); g.globalAlpha = 1;
+    g.globalAlpha = alpha; g.drawImage(img, fine(dx), fine(dy), W, H); g.globalAlpha = 1;
   };
 
   function tint(img, colour, amount) {
@@ -66,9 +66,11 @@
     g.fillRect(0, 0, W, H);
   }
 
-  /* ---- clouds: pixel art, drawn here on a finer grid than the buildings (two painted pixels to a cloud
-     pixel), each drifting at its own pace ---- */
-  const CELL = 2 / S;   // art pixels
+  // a band of one of the pictures (they are twice the field's size), from row y, `tall` units high
+  const band = (img, y, tall, dx = 0, dy = 0) => g.drawImage(img, 0, y * 2, W * 2, tall * 2, dx, y + dy, W, tall);
+
+  /* ---- clouds: pixel art on the same grid as the buildings, each drifting at its own pace ---- */
+  const CELL = .5;   // one pixel of the art, in units
   // lobes as [x, y, radius] in art pixels on a 90 x 32 field, the back ones first
   const PUFFS = [[[30, 16, 13], [47, 13, 13], [61, 18, 12], [17, 22, 10], [74, 23, 9], [39, 21, 11], [55, 23, 10], [27, 25, 8]],
     [[43, 14, 13], [26, 19, 12], [58, 16, 13], [13, 24, 8], [72, 22, 10], [35, 23, 10], [50, 24, 9], [64, 25, 8]],
@@ -94,9 +96,9 @@
       }
     });
     // the flat underside
-    for (let j = base - 3; j < base; j++) for (let i = 0; i < cols; i++) {
+    for (let j = base - 4; j < base; j++) for (let i = 0; i < cols; i++) {
       const k = j * cols + i;
-      if (tone[k] >= 0) tone[k] = j === base - 3 ? Math.max(tone[k], 3) : 4;
+      if (tone[k] >= 0) tone[k] = j === base - 4 ? Math.max(tone[k], 3) : 4;
     }
     return TONES.map(colours => {
       const c = document.createElement('canvas');
@@ -131,37 +133,120 @@
   }
 
   /* ---- things that live in the scene ---- */
-  const walkers = [
-    { y: 209, speed: 11, at: 40, shirt: '#bf5700' }, { y: 210, speed: -8, at: 300, shirt: '#ffffff' },
-    { y: 211, speed: 7, at: 170, shirt: '#36506b' }, { y: 209, speed: -13, at: 450, shirt: '#c4552f' },
-    { y: 212, speed: 9, at: 95, shirt: '#2f6b3c' }
-  ];
-  function walker(w, t, dim) {
-    const x = ((w.at + w.speed * t) % (W + 20) + W + 20) % (W + 20) - 10;
-    const step = Math.floor(t * 6 + w.at) % 2;
-    const y = w.y - step * .4 - (near(x, w.y, 12) ? Math.abs(Math.sin(t * 11)) * 6 : 0);
-    g.globalAlpha = 1 - dim * .45;
-    dot(x, y - 3, 2, 2, '#f0c29a'); dot(x, y - 4, 2, 1, '#4a2e1d');
-    dot(x - 1, y - 1, 4, 3, w.shirt);
-    dot(x + (w.speed > 0 ? -1 : 2), y - 1, 1, 2, '#5a3a28'); // backpack
-    dot(x - (step ? 1 : 0), y + 2, 1, 2, '#241a22'); dot(x + 1 + (step ? 1 : 0), y + 2, 1, 2, '#241a22');
+  // a sprite drawn once from rows of letters, one letter to a pixel of the art
+  function sprite(rows, palette, flip) {
+    const c = document.createElement('canvas');
+    c.width = rows[0].length; c.height = rows.length;
+    const x = c.getContext('2d');
+    rows.forEach((row, j) => [...row].forEach((ch, i) => {
+      if (!palette[ch]) return;
+      x.fillStyle = palette[ch];
+      x.fillRect(flip ? c.width - 1 - i : i, j, 1, 1);
+    }));
+    return c;
+  }
+  const put = (img, x, y) => g.drawImage(img, fine(x), fine(y), img.width / 2, img.height / 2);
+
+  // facing right: head and body, then the legs mid-stride and passing
+  const BODY = ['....HHHH....', '...HhhHHH...', '...HHHFFF...', '...HFFFeF...', '...HFFFFF...', '....fFFf....', '...sSSSS....', '..BBSSSSS...', '..BBSAASS...', '..BbSAASS...', '..BbSSFFS...', '...sSSSSS...', '...PPPPPP...'];
+  const CHEER = ['.F..HHHH..F.', '.A.HhhHHH.A.', '.A.HHHFFF.A.', '.A.HFFFeF.A.', '.AAHFFFFFAA.', '..A.fFFf.A..', '..AsSSSSAA..', '...SSSSSS...', '...SSSSSS...', '...sSSSSS...', '...sSSSSS...', '...sSSSSS...', '...PPPPPP...'];
+  const STRIDE = ['...PPppPP...', '..PPp..PP...', '..PP....PP..', '.PP......PP.', '.PP......PP.', 'KKK......KKK'];
+  const PASS = ['....PPpp....', '....PPpp....', '....PPp.....', '....PPp.....', '....PPp.....', '....KKKK....'];
+  const STAND = ['...PPppPP...', '...PP..PP...', '...PP..PP...', '...PP..PP...', '...PP..PP...', '..KKK..KKK..'];
+  const HAIR = [['#4a2e1d', '#6d4730'], ['#1f1712', '#41322a'], ['#c08a3e', '#e3b466'], ['#7a3a1e', '#a3582f']];
+  const SKIN = [['#f4c9a2', '#d9a47e'], ['#e0a878', '#bd8357'], ['#a8714a', '#875636']];
+  const SHIRTS = [['#bf5700', '#93420a'], ['#f4f1ea', '#c9c4ba'], ['#36506b', '#243850'], ['#c4552f', '#943a1e'], ['#2f6b3c', '#1f4a32'], ['#e8a13a', '#b9782a'], ['#6b4a8a', '#4c3366'], ['#2f7d86', '#1f5960']];
+  const PANTS = [['#2e3550', '#1d2236'], ['#4a3b32', '#2f251f'], ['#3f6187', '#2c4766']];
+  function person(i) {
+    const [H1, h] = HAIR[i % 4], [F, f] = SKIN[(i * 2 + 1) % 3], [S1, s1] = SHIRTS[i % 8], [P, p] = PANTS[(i + 1) % 3];
+    const palette = { H: H1, h, F, f, e: '#241a22', S: S1, s: s1, A: s1, B: i % 2 ? '#5a3a28' : '#243042', b: i % 2 ? '#3f281c' : '#171f2d', P, p, K: '#1b141c' };
+    const frames = [[BODY, STRIDE], [BODY, PASS], [BODY, STRIDE], [BODY, PASS], [BODY, STAND], [CHEER, STAND]];
+    return [false, true].map(flip => frames.map(([top, legs]) => sprite([...top, ...legs], palette, flip)));
+  }
+  // a few who are always strolling, and a crowd that turns up when the bell rings
+  const walkers = [[209, 11, 40], [210, -8, 300], [211, 7, 170], [209, -13, 450], [212, 9, 95]]
+    .map(([y, speed, x], i) => ({ y, speed, home: x, x, dir: Math.sign(speed), alpha: 1, art: person(i), extra: false }));
+  const crowd = Array.from({ length: 22 }, (_, i) => {
+    const side = i % 2 ? 1 : -1, rank = i >> 1;
+    const spot = TOWER + side * (4 + (rank * 3.9) % 44 + rnd() * 3);
+    return { y: 204 + (i * 5) % 9 + rnd(), spot, home: spot + side * (80 + rnd() * 60), x: spot + side * 90, dir: -side, alpha: 0, art: person(i + 5), extra: true, speed: 46 + rnd() * 34 };
+  });
+  walkers.forEach((w, i) => { w.spot = TOWER + (i - 2) * 11 + 3; });
+  const folk = [...walkers, ...crowd].sort((a, b) => a.y - b.y);   // nearer ones drawn over farther ones
+  let ringing = false;
+  function people(t, dt, dim) {
+    for (const w of folk) {
+      let frame = 4, lift = 0;
+      if (ringing) {
+        const gap = w.spot - w.x;
+        w.alpha = Math.min(1, w.alpha + dt * 4);
+        if (Math.abs(gap) > 1) {   // running over
+          w.dir = Math.sign(gap);
+          w.x += w.dir * Math.min(Math.abs(gap), (w.extra ? w.speed : 60) * dt);
+          frame = Math.floor(t * 12 + w.home) & 3;
+        } else {                   // there: some cheer and hop, the rest look up
+          w.dir = w.x < TOWER ? 1 : -1;
+          const jump = Math.sin(t * 7 + w.home * 1.7);
+          if (jump > -.2) { frame = 5; lift = Math.max(0, jump) * 3; }
+        }
+      } else if (w.extra) {
+        if (w.alpha <= 0) { w.x = w.spot + Math.sign(w.home - w.spot) * 90; continue; }
+        w.dir = Math.sign(w.home - w.spot);
+        w.x += w.dir * w.speed * .6 * dt;
+        w.alpha -= dt * .9;
+        frame = Math.floor(t * 8 + w.home) & 3;
+        if (w.alpha <= 0) continue;
+      } else {
+        w.dir = Math.sign(w.speed);
+        w.x = (w.x + w.speed * dt + 10 + W + 20) % (W + 20) - 10;
+        frame = Math.floor(t * 7 + w.home) & 3;
+        if (near(w.x, w.y, 12)) lift = Math.abs(Math.sin(t * 11)) * 6;
+      }
+      if (w.alpha <= 0) continue;
+      const bob = frame === 1 || frame === 3 ? .5 : 0;
+      g.globalAlpha = w.alpha * .25; dot(w.x - 2.5, w.y + 3.5, 6, 1, '#3a2214');
+      g.globalAlpha = w.alpha * (1 - dim * .4);
+      put(w.art[w.dir < 0 ? 1 : 0][frame], w.x - 3, w.y - 5.5 - bob - lift);
+    }
     g.globalAlpha = 1;
   }
-  // a longhorn ambling across the lawn
+
+  // a longhorn ambling across the lawn, legs and tail on the move
+  const HORN = [0, 1, 2, 3].map(step => {
+    const c = document.createElement('canvas');
+    c.width = 50; c.height = 30;
+    const x = c.getContext('2d');
+    const px = (a, b, w, h, colour) => { x.fillStyle = colour; x.fillRect(a, b, w, h); };
+    const hide = '#bf5700', lit = '#dd7416', deep = '#8c3f00', pale = '#f6e7cf', cream = '#d9c4a0', dark = '#3a2214';
+    const swing = [0, 1, 0, -1][step];
+    px(3, 12, 2, 7, deep); px(2 + swing, 18, 2, 5, deep); px(1 + swing, 22, 4, 3, dark);                       // tail
+    for (const [at, far, move] of [[11, 1, 2], [27, 1, 0], [7, 0, 0], [23, 0, 2]]) {                         // legs
+      const stride = [-2, 0, 2, 0][(step + move) % 4];
+      px(at, 20, 4, 4, far ? deep : hide); px(at + (stride >> 1), 23, 3, 4, far ? deep : hide); px(at + stride, 26, 3, 3, dark);
+    }
+    px(6, 10, 26, 12, hide); px(4, 12, 2, 8, hide); px(32, 12, 2, 8, hide);
+    px(7, 10, 24, 2, lit); px(9, 9, 10, 1, lit); px(6, 20, 26, 2, deep);
+    px(13, 13, 9, 6, pale); px(15, 12, 5, 1, pale); px(22, 15, 3, 3, pale); px(11, 17, 2, 2, pale); px(14, 19, 6, 1, cream);
+    px(29, 8, 7, 9, hide); px(30, 8, 5, 1, lit);                                                               // neck
+    px(32, 6, 11, 10, hide); px(33, 6, 8, 1, lit); px(39, 11, 6, 7, pale); px(40, 17, 5, 1, cream);              // head
+    px(43, 13, 1, 2, dark); px(41, 16, 3, 1, dark); px(35, 9, 2, 2, dark); px(35, 9, 1, 1, '#fff');
+    px(30, 7, 3, 3, deep);                                                                                     // ear
+    px(27, 4, 8, 2, pale); px(22, 3, 6, 2, pale); px(20, 1, 3, 2, cream); px(19, 0, 2, 1, dark);              // horns
+    px(39, 4, 7, 2, pale); px(44, 3, 4, 2, pale); px(47, 1, 2, 2, cream); px(48, 0, 2, 1, dark);
+    px(35, 5, 4, 2, cream);
+    return c;
+  });
   function longhorn(t, dim) {
-    const x = Math.round(((t * 5 + 300) % (W + 80)) - 40), y = 205 - (near(x + 9, 202, 16) ? Math.round(Math.abs(Math.sin(t * 9)) * 7) : 0);
-    const step = Math.floor(t * 4) % 2;
-    const hide = '#bf5700', pale = '#f6e7cf', dark = '#3a2214';
+    const x = (t * 5 + 300) % (W + 80) - 40, lift = near(x + 11, 202, 16) ? Math.abs(Math.sin(t * 9)) * 7 : 0;
+    g.globalAlpha = .25; dot(x + 3, 207.5, 18, 1, '#3a2214');
     g.globalAlpha = 1 - dim * .4;
-    dot(x, y - 7, 13, 6, hide); dot(x + 4, y - 6, 4, 3, pale);
-    dot(x - 1, y - 6, 1, 5, dark);
-    dot(x + 12, y - 9, 5, 5, hide); dot(x + 15, y - 7, 3, 3, pale);
-    dot(x + 13, y - 8, 1, 1, dark);
-    // the horns
-    dot(x + 7, y - 11, 2, 1, pale); dot(x + 9, y - 10, 4, 1, pale); dot(x + 16, y - 10, 4, 1, pale); dot(x + 20, y - 11, 2, 1, pale);
-    for (const [leg, lift] of [[1, step], [4, 1 - step], [9, step], [12, 1 - step]]) dot(x + leg, y - 1, 2, 3 - lift, dark);
+    put(HORN[Math.floor(t * 6) & 3], x, 193.5 - lift);
     g.globalAlpha = 1;
   }
+
+  // wings up, level, down
+  const WINGS = [['w.........w', '.ww.....ww.', '...wwbww...', '.....bb....'], ['...........', 'wwww...wwww', '....wbw....', '.....bb....'], ['...........', '....wbw....', '..wwwbbww..', 'ww.......ww']];
+  const BIRDS = ['#1c2f46', '#2c4a6a'].map(colour => WINGS.map(rows => sprite(rows, { w: colour, b: colour })));
   function birds(t, alpha) {
     if (alpha <= 0) return;
     g.globalAlpha = alpha;
@@ -175,14 +260,49 @@
           const away = Math.hypot(x - pointer.x, y - pointer.y) || 1, push = (46 - away) / away;
           x += (x - pointer.x) * push; y += (y - pointer.y) * push;
         }
-        const up = Math.floor(t * 7 + i * .7) % 2;
-        const c = flock ? '#2c4a6a' : '#1c2f46';
-        dot(x, y, 1, 1, c);
-        dot(x - 2, y - (up ? 1 : -1), 2, 1, c); dot(x + 1, y - (up ? 1 : -1), 2, 1, c);
+        put(BIRDS[flock][[0, 1, 2, 1][Math.floor(t * 9 + i * .9) & 3]], x - 2.5, y - 1);
       }
     }
     g.globalAlpha = 1;
   }
+
+  /* ---- the bell: it swings in the lantern at the top of the Tower and sends out its notes ---- */
+  const BELL = ['.......kk.......', '......kggk......', '.....kkggkk.....', '....klggggdk....', '...klggggggdk...', '...klgggggddk...', '...klggggggdk...', '..klgggggggddk..', '..klggggggggdk..', '.klggggggggdddk.', 'klllllllllllllgk', 'kddddddddddddddk', '.kkkkkkkkkkkkkk.'];
+  const bell = sprite(BELL, { k: '#3a2214', g: '#f2b441', l: '#fff0c2', d: '#b9782a' });
+  const NOTE = ['...nn', '...n.n', '...n..', '.nnn..', 'nnnn..', '.nn...'];
+  const NOTES = ['#ffffff', '#ffd36b'].map(n => sprite(NOTE, { n }));
+  let toll = 0, sound = 0;   // how far the bell has appeared, and how long it has been ringing
+  function ring(dt) {
+    toll = clamp(toll + (ringing ? dt * 5 : -dt * 2));
+    sound = ringing ? sound + dt : toll ? sound + dt : 0;
+    if (!toll) return;
+    const swing = Math.sin(sound * 7) * toll;
+    g.globalAlpha = toll;
+    // the loggia opens up behind it
+    dot(TOWER - 8, 26, 16, 16, '#241a22'); dot(TOWER - 8, 26, 16, 1.5, '#4a3628');
+    dot(TOWER - 8, 26, 1.5, 16, '#f3e4c4'); dot(TOWER + 6.5, 26, 1.5, 16, '#b59a74');
+    dot(TOWER - 7, 28, 14, 1, '#7a5238');
+    // the clapper lags behind the bell
+    const lag = Math.sin(sound * 7 - .9) * toll;
+    dot(TOWER - 1 + lag * 6.5, 40, 2, 2, '#fff0c2');
+    // the bell leans row by row from its crown, so its pixels stay square
+    for (let j = 0; j < bell.height; j++) g.drawImage(bell, 0, j, bell.width, 1, fine(TOWER - 4 * 1.6 + swing * j * .34), 29 + j * .8, bell.width * .8, .8);
+    // rings of sound, and notes drifting up and away
+    for (let n = 0; n < 3; n++) {
+      const age = (sound * 1.1 + n / 3) % 1, r = 12 + age * 30;
+      if (sound < n / 3.3) continue;
+      g.globalAlpha = toll * (1 - age);
+      for (let a = -.7; a <= .7; a += 1.6 / r) for (const side of [-1, 1]) dot(TOWER + side * Math.cos(a) * r, 34 + Math.sin(a) * r, 1, 1, '#fff3cf');
+    }
+    for (let n = 0; n < 6; n++) {
+      const age = (sound * .55 + n / 6) % 1, side = n % 2 ? 1 : -1;
+      if (sound < n * .3) continue;
+      g.globalAlpha = toll * Math.min(1, (1 - age) * 2);
+      put(NOTES[(n >> 1) & 1], TOWER + side * (14 + age * 34) - 1.5 + Math.sin(age * 9 + n) * 3, 34 - age * 22 + (n % 3) * 5);
+    }
+    g.globalAlpha = 1;
+  }
+
   /* ---- fireworks ---- */
   let sparks = [], rockets = [], nextRocket = 0;
   const colours = ['#ff8a1f', '#ffc46b', '#ffffff', '#bf5700', '#ffe08a'];
@@ -210,13 +330,31 @@
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (s.life <= 0) return false;
       g.globalAlpha = clamp(s.life);
-      const big = s.life > .7 ? 2 : 1;
+      const big = s.life > .7 ? 1.5 : 1;
       dot(s.x, s.y, big, big, s.colour);
-      if (s.life > .5) dot(s.x - s.vx * .06, s.y - s.vy * .06, 1, 1, s.colour); // a short tail
+      if (s.life > 1.1) dot(s.x + .25, s.y + .25, .5, .5, '#fff');
+      if (s.life > .5) for (const back of [.04, .08]) dot(s.x - s.vx * back, s.y - s.vy * back, .5, .5, s.colour); // a short tail
       g.globalAlpha = 1;
       return true;
     });
   }
+
+  // the moon, shaded round its lower edge and pocked with craters
+  const moon = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 36;
+    const x = c.getContext('2d');
+    const craters = [[11, 11, 4], [24, 22, 3.5], [14, 25, 2.5], [23, 9, 2], [8, 19, 1.5], [28, 15, 1.5]];
+    for (let j = 0; j < 36; j++) for (let i = 0; i < 36; i++) {
+      const dx = i - 17.5, dy = j - 17.5;
+      if (Math.hypot(dx, dy) > 17.8) continue;
+      const hit = craters.find(([a, b, r]) => Math.hypot(i - a, j - b) <= r);
+      const shade = Math.hypot(dx + 4, dy + 4) > 18.5;
+      x.fillStyle = hit ? (j - hit[1] < -hit[2] * .3 ? '#bdb492' : '#d9d0b0') : shade ? '#ded5b4' : '#f6efd2';
+      x.fillRect(i, j, 1, 1);
+    }
+    return c;
+  })();
 
   /* ---- the show: day, sunset, night, fireworks ---- */
   let clock = 0, life = 0, last = 0, raf = 0, seen = false, arrived = false, ready = false;
@@ -235,20 +373,16 @@
     if (night > 0) {
       for (const [x, y, phase, big] of stars) {
         g.globalAlpha = night * (.6 + .4 * Math.sin(life * 2.4 + phase));
-        dot(x, y, 1, 1, '#fff');
-        if (big) { dot(x - 1, y, 3, 1, '#fff'); dot(x, y - 1, 1, 3, '#fff'); }
+        dot(x, y, big ? 1 : .5, big ? 1 : .5, '#fff');
+        if (big) { dot(x - 1.5, y + .25, 4, .5, '#fff'); dot(x + .25, y - 1.5, .5, 4, '#fff'); }
       }
       // a shooting star now and then
       const s = (life % 7) / .8;
-      if (s < 1) for (let i = 0; i < 10; i++) { g.globalAlpha = night * (1 - i / 10); dot(300 - s * 120 + i * 3, 16 + s * 50 - i * 1.25, 2, 1, '#fff'); }
+      if (s < 1) for (let i = 0; i < 10; i++) { g.globalAlpha = night * (1 - i / 10); dot(300 - s * 120 + i * 3, 16 + s * 50 - i * 1.25, 3, .5, '#fff'); }
       // moon, rising
       g.globalAlpha = night;
       const my = 40 - 14 * ramp(t, 3.4, 9);
-      for (let y = -9; y <= 9; y++) {
-        const half = Math.round(Math.sqrt(81 - y * y));
-        dot(126 - half, my + y, half * 2, 1, '#f6efd2');
-      }
-      dot(122, my - 4, 4, 3, '#d9d0b0'); dot(129, my + 2, 3, 3, '#d9d0b0'); dot(123, my + 4, 2, 2, '#d9d0b0');
+      put(moon, 117, my - 9);
       g.globalAlpha = 1;
     }
 
@@ -272,20 +406,21 @@
       const lit = clamp((on - order[i]) * 9);
       if (!lit) return;
       g.globalAlpha = lit;
-      dot(x, y, w, h, '#ffd36b'); dot(x, y + (h >> 1), w, 1, '#b9782a');
+      dot(x, y, w, h, '#ffd36b'); dot(x, y, w, 1, '#fff0c2');
+      dot(x, y + (h >> 1), w, .5, '#b9782a'); dot(x + w / 2 - .5, y, .5, h, '#b9782a');
       g.globalAlpha = 1;
     });
     // the Tower lights from the ground up
     const up = ramp(t, 5, 7);
     if (up > 0) {
       // the light climbs with a soft edge
-      const edge = Math.round(135 + 14 - up * 131), solid = Math.min(135, edge);
-      for (let y = Math.max(0, edge - 14); y < solid; y++) {
+      const edge = Math.round((135 + 14 - up * 131) * 2) / 2, solid = Math.min(135, edge);
+      for (let y = Math.max(0, edge - 14); y < solid; y += .5) {
         g.globalAlpha = (y - edge + 15) / 15;
-        g.drawImage(art['tower-lit'], 0, y, W, 1, 0, y, W, 1);
+        band(art['tower-lit'], y, .5);
       }
       g.globalAlpha = 1;
-      if (solid < 135) g.drawImage(art['tower-lit'], 0, solid, W, 135 - solid, 0, solid, W, 135 - solid);
+      if (solid < 135) band(art['tower-lit'], solid, 135 - solid);
     }
     // pointing at the Tower: a gold halo swells around it, the lights come on if it is still day,
     // and a band of white climbs the stone
@@ -294,19 +429,20 @@
       const pulse = .75 + .25 * Math.sin(life * 5);
       for (const [r, a] of [[5, .16], [3, .3], [1, .85]]) {
         g.globalAlpha = a * glow * pulse;
-        for (const [dx, dy] of [[r, 0], [-r, 0], [0, -r], [r, -r], [-r, -r]]) g.drawImage(halo, 0, from, W, tall, dx, from + dy, W, tall);
+        for (const [dx, dy] of [[r, 0], [-r, 0], [0, -r], [r, -r], [-r, -r]]) band(halo, from, tall, dx, dy);
       }
       g.globalAlpha = 1;
-      g.drawImage(art['tower-lit'], 0, from, W, tall, 0, from, W, tall);
+      band(art['tower-lit'], from, tall);
       const y = Math.round(134 - (life * 110) % 120);
       if (y > 18) {
         g.globalAlpha = glow;
-        g.drawImage(shimmer, 0, y, W, 7, 0, y, W, 7);
+        band(shimmer, y, 7);
         g.globalAlpha = 1;
       }
     }
+    ring(dt);
     longhorn(life, night);
-    walkers.forEach(w => walker(w, life, night));
+    people(life, dt, night);
   }
 
   function frame(now) {
@@ -314,7 +450,8 @@
     last = now; life += dt;
     if (arrived) clock += dt;
     const was = onTower;
-    onTower = !!pointer && Math.abs(pointer.x - TOWER) < 22 && pointer.y > 16 && pointer.y < 136;
+    onTower = !!pointer && Math.abs(pointer.x - TOWER) < 22 && pointer.y > 12 && pointer.y < 136;
+    ringing = onTower;
     // arriving sets off a burst, and staying keeps them coming
     if (onTower && !was) volley = 0;
     if (onTower && (volley -= dt) <= 0) {
@@ -322,7 +459,7 @@
       volley = .7;
     }
     glow = clamp(glow + (onTower ? dt : -dt) * 2.4);
-    canvas.style.cursor = onTower ? 'pointer' : 'crosshair';
+    canvas.classList.toggle('on-tower', onTower);
     draw(dt);
     raf = requestAnimationFrame(frame);
   }
@@ -352,7 +489,7 @@
     play();
   }).catch(() => {});
 
-  const restart = () => { clock = 0; sparks = []; rockets = []; nextRocket = 0; };
+  const restart = () => { clock = 0; sparks = []; rockets = []; nextRocket = 0; pointer = null; ringing = false; toll = 0; crowd.forEach(w => { w.alpha = 0; }); };
   button?.addEventListener('click', () => {
     restart();
     if (canvas.getBoundingClientRect().top < 0) section.scrollIntoView({ behavior: 'smooth' });
