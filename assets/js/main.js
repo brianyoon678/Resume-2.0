@@ -283,7 +283,7 @@ new ResizeObserver(([entry]) => {
         card.querySelector('h3').textContent = item.querySelector('span').textContent;
         const list = card.querySelector('ul'), uses = item.querySelector('template').content.cloneNode(true);
         if (uses.children.length) list.replaceChildren(uses);
-        else list.innerHTML = '<li class="none">Part of my toolkit.</li>';
+        else list.innerHTML = '<li class="none">No project listed.</li>';
         void card.offsetWidth; // replay the entrance
         card.classList.add('swap');
     };

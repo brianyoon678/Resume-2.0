@@ -3,7 +3,7 @@
 import * as T from './vendor/three.min.js';
 
 const RED = 0xba172b, INK = 0x1d1f1f, GREEN = 0x0f8a5f, GOLD = 0xf2b63c;
-const PLAY = 10;                                    // seconds, the same as a tab stays open
+const PLAY = 10;                                    // seconds; a tab stays open for two runs
 const PI = Math.PI;
 const clamp = n => Math.min(1, Math.max(0, n));
 const seg = (t, a, b) => clamp((t - a) / (b - a));  // how far t is through a..b
@@ -243,7 +243,6 @@ function confetti(parent, count = 140) {
 
 /* ---------- play 1: the web store and the native app, gear thrown across the bridge ---------- */
 function bridgePlay(root) {
-  root.position.x = .85;           // keeps the laptop clear of the words beside it
   root.scale.setScalar(.9);
   const web = laptop(root, (g, w, h, state) => {
     g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
@@ -362,53 +361,84 @@ function bridgePlay(root) {
   };
 }
 
-/* ---------- play 2: Android back peels screens off without leaving the app ---------- */
-function backPlay(root) {
-  const page = (title, path, body) => (g, w, h) => {
-    round(g, 0, 0, w, h, 26, '#fff');
-    write(g, title, 30, 86, 34, '#1d1f1f', 900, 'left');
-    write(g, path, 30, 124, 22, '#ba172b', 700, 'left');
-    body(g, w, h);
-  };
-  const tiles = g => { for (let i = 0; i < 6; i++) round(g, 26 + (i % 2) * 160, 160 + Math.floor(i / 2) * 164, 148, 150, 18, ['#ba172b', '#f4f4f4', '#f4f4f4', '#1d1f1f', '#e9eaea', '#ba172b'][i]); };
-  const screens = [
-    phone(root, page('HOME', '/', tiles)),
-    phone(root, page('MY TEAM SHOP', '/team-shop', g => { for (let i = 0; i < 5; i++) { round(g, 24, 158 + i * 104, 312, 88, 16, '#f4f4f4'); round(g, 40, 174 + i * 104, 56, 56, 12, i % 2 ? '#1d1f1f' : '#ba172b'); round(g, 116, 192 + i * 104, 180, 16, 8, '#cfd1d1'); } })),
-    phone(root, page('PRODUCT', '/product', (g, w, h) => { round(g, 24, 160, w - 48, 360, 22, '#f4f4f4'); round(g, 110, 250, 140, 180, 20, '#ba172b'); write(g, '12', w / 2, 344, 80, '#fff'); round(g, 24, h - 140, w - 48, 90, 20, '#ba172b'); write(g, 'Add to cart', w / 2, h - 95, 32, '#fff'); }))
+/* ---------- play 2: injected JavaScript reshapes three different stores, then they fold into one app ---------- */
+function storesPlay(root) {
+  root.scale.setScalar(.92);
+  // each store as it comes: its own layout and colours
+  const own = [
+    g => { round(g, 0, 62, 640, 58, 0, '#1d1f1f'); for (let i = 0; i < 6; i++) round(g, 24 + (i % 3) * 204, 140 + Math.floor(i / 3) * 132, 184, 116, 10, i % 4 ? '#e9eaea' : '#ba172b'); },
+    g => { round(g, 0, 62, 150, 360, 0, '#1b3a6b'); for (let i = 0; i < 5; i++) round(g, 24, 92 + i * 56, 102, 14, 7, '#ffffff99'); for (let i = 0; i < 4; i++) { round(g, 172, 86 + i * 80, 444, 64, 10, '#e6ebf4'); round(g, 188, 98 + i * 80, 40, 40, 8, '#1b3a6b'); } },
+    g => { round(g, 0, 62, 640, 180, 0, '#f2b63c'); write(g, 'SPIRIT WEAR', 320, 152, 52, '#1d1f1f'); for (let i = 0; i < 4; i++) round(g, 24 + i * 152, 262, 136, 132, 68, '#fbeac2'); }
   ];
-  const button = group(root, 4.6, .6, .6);
-  mesh(button, new T.CylinderGeometry(1.25, 1.35, .42, 56), gloss(RED), 0, 0, -.25).rotation.x = PI / 2;
-  const cap = group(button);
-  mesh(cap, new T.CylinderGeometry(1.02, 1.02, .5, 56), gloss(INK)).rotation.x = PI / 2;
-  const arrow = new T.Shape();
-  arrow.moveTo(-.45, 0); arrow.lineTo(.32, .46); arrow.lineTo(.32, -.46); arrow.closePath();
-  mesh(cap, new T.ExtrudeGeometry(arrow, { depth: .14, bevelEnabled: false }), std(0xffffff), 0, 0, .25);
-  const name = label(root, 'Android back', '#1d1f1f', '#fff', .55);
-  name.position.set(4.6, -1.3, .9);
-  const rings = [burst(root, RED), burst(root, RED)];
-  const won = label(root, '✓ Still in the app', '#0f8a5f', '#fff', .85);
+  const stores = ['bsnsports.com', 'My Team Shop', 'Sideline Store'].map((name, i) => {
+    const g = group(root);
+    mesh(g, slab(3.7, 2.55, .14, .16), gloss(INK));
+    const screen = paint(640, 420, (c, w, h, state) => {
+      round(c, 0, 0, w, h, 18, '#fff');
+      if (state === 'app') {
+        // the same native-feeling shape for all three
+        round(c, 0, 62, w, 70, 0, '#ba172b'); write(c, name, w / 2, 99, 34, '#fff');
+        for (let k = 0; k < 3; k++) { round(c, 24 + k * 204, 154, 184, 160, 18, '#f4f4f4'); gear(c, (i + k) % 4, 116 + k * 204, 234); }
+        round(c, 0, h - 82, w, 82, 0, '#1d1f1f');
+        for (let k = 0; k < 4; k++) round(c, 82 + k * 138, h - 62, 42, 42, 12, k === i ? '#ba172b' : '#ffffff55');
+      } else own[i](c);
+      round(c, 0, 0, w, 62, 0, '#e3e5e6');
+      ['#ff5f57', '#febc2e', '#28c840'].forEach((col, k) => round(c, 18 + k * 26, 23, 16, 16, 8, col));
+      write(c, name, w / 2 + 30, 32, 27, '#1d1f1f', 800);
+    });
+    mesh(g, new T.PlaneGeometry(3.52, 2.31), new T.MeshBasicMaterial({ map: screen, transparent: true, toneMapped: false }), 0, 0, .14).castShadow = false;
+    g.screen = screen;
+    g.home = [V(-4.3, 1, -.5), V(0, 3.15, -1.6), V(4.3, 1, -.5)][i];
+    g.turn = [.32, 0, -.32][i];
+    g.hit = burst(root, RED);
+    g.js = label(root, '{ JS }', '#f2b63c', '#1d1f1f', .62);
+    g.at = 2.1 + i * 1.15;
+    return g;
+  });
+  const app = phone(root, (c, w, h, state) => {
+    const n = Number(state || 0);
+    round(c, 0, 0, w, h, 30, '#1d1f1f');
+    write(c, 'BSN POCKET', w / 2, 78, 36, '#fff');
+    ['bsnsports.com', 'My Team Shop', 'Sideline Store'].forEach((name, i) => {
+      const y = 140 + i * 130;
+      round(c, 22, y, w - 44, 110, 20, i < n ? '#fff' : '#ffffff1a');
+      write(c, i < n ? name : '· · ·', w / 2, y + 57, 30, i < n ? '#1d1f1f' : '#8d9194', 800);
+    });
+    for (let i = 0; i < 4; i++) round(c, 40 + i * 76, h - 92, 48, 48, 14, i === 0 && n ? '#ba172b' : '#ffffff33');
+  }, { w: 2.1, h: 3.9 });
+  const sealed = label(root, 'No source access', '#1d1f1f', '#fff', .55);
+  const won = label(root, '✓ One app', '#0f8a5f', '#fff', .9);
   const party = confetti(root);
-  const PRESS = [3.4, 5.4];
 
   return t => {
-    screens.forEach((s, i) => {
-      const come = out(seg(t, [0, .9, 1.9][i], [.8, 1.7, 2.7][i]));
-      const gone = i ? smooth(seg(t, PRESS[2 - i] + .12, PRESS[2 - i] + 1.1)) : 0;
-      const won_ = i ? 0 : smooth(seg(t, 6.6, 7.4));
-      const x = -2.6 + i * 1.55, z = -1.8 + i * 1.1;
-      s.position.set(mix(x + 9, x, come) - gone * 1.5 + won_ * 1.6, .55 + gone * gone * 9, z - gone * 5 + won_ * 2.4);
-      s.rotation.set(gone * -2.4, .38 - (1 - come) * 1.4 + gone * -2 - won_ * .38, gone * .9);
-      s.visible = come > 0 && gone < .82;
+    const fold = i => smooth(seg(t, 6 + i * .38, 6.9 + i * .38));
+    let inside = 0;
+    stores.forEach((g, i) => {
+      const come = out(seg(t, i * .18, 1.1 + i * .18)), k = fold(i);
+      const flip = seg(t, g.at + .55, g.at + 1.15);
+      g.position.set(mix(g.home.x * 2.2, g.home.x, come), mix(g.home.y + 4, g.home.y, come) + Math.sin(t * 1.4 + i * 2) * .08, g.home.z);
+      g.position.lerp(V(0, .1, 1.3), k);
+      g.rotation.set(0, g.turn * (1 - k) + Math.sin(flip * PI) * (i === 2 ? -.5 : .5), k * (i - 1) * .5);
+      g.scale.setScalar(Math.max(.001, (1 + .12 * Math.sin(flip * PI)) * (1 - k * .92)));
+      g.visible = come > 0 && k < 1;
+      g.screen.show(flip > .5 ? 'app' : '');
+      const fly = seg(t, g.at, g.at + .6);
+      g.js.position.set(mix(0, g.home.x, smooth(fly)), mix(1.2, g.home.y, smooth(fly)) + Math.sin(fly * PI) * 1.1, mix(1.8, g.home.z + .7, fly));
+      g.js.pop(fly > 0 && fly < 1 ? back(seg(fly, 0, .3)) : 0);
+      g.hit.position.set(g.home.x, g.home.y, g.home.z + .6);
+      g.hit.at(seg(t, g.at + .55, g.at + 1.3));
+      if (k >= 1) inside++;
     });
-    const pushed = PRESS.reduce((n, p) => Math.max(n, Math.sin(seg(t, p, p + .42) * PI)), 0);
-    cap.position.z = -pushed * .34;
-    button.rotation.set(-.08, -.5 + Math.sin(t) * .06, 0);
-    button.scale.setScalar(back(seg(t, 2.3, 3)) * (1 - pushed * .06));
-    name.pop(back(seg(t, 2.6, 3.1)));
-    rings.forEach((r, i) => { r.position.set(4.6, .6, 1.2); r.at(seg(t, PRESS[i] + .15, PRESS[i] + .85)); });
-    won.position.set(.9, 3.55, 1.5);
-    won.pop(back(seg(t, 7, 7.55)));
-    party.at(t - 7.05, -.9, 1, 1.5);
+    const rise = back(seg(t, .7, 1.8));
+    app.position.set(0, mix(-6, -.15, rise), 1.3);
+    app.rotation.set(0, Math.sin(t * .8) * .14 + smooth(seg(t, 7.4, 8.5)) * PI * 2, 0);
+    app.scale.setScalar(1 + stores.reduce((n, g, i) => Math.max(n, Math.sin(seg(fold(i), .75, 1) * PI) * .09), 0));
+    app.screen.show(String(inside));
+    sealed.position.set(-3.5, 3.35, .5);
+    sealed.pop(t < 6 ? back(seg(t, 1.2, 1.7)) : 1 - seg(t, 6, 6.3));
+    won.position.set(0, 2.75, 1.9);
+    won.pop(back(seg(t, 7.5, 8.05)));
+    party.at(t - 7.55, 0, .8, 2);
   };
 }
 
@@ -478,7 +508,6 @@ function keyPlay(root) {
     tag.position.set(0, -1.85, .6);
     return g;
   };
-  root.position.x = .55;
   root.scale.setScalar(.94);
   const gh = block(-4.5, INK, 'GitHub', '#1d1f1f');
   const aws = block(0, 0x2c3033, 'AWS · Terraform', '#1d1f1f');
@@ -591,7 +620,7 @@ export async function mount(section) {
   // built a play at a time and compiled off the main thread where the browser can, so nothing stutters
   const rest = () => new Promise(done => setTimeout(done, 30));
   const plays = [];
-  for (const make of [bridgePlay, backPlay, shipPlay, keyPlay]) {
+  for (const make of [bridgePlay, storesPlay, shipPlay, keyPlay]) {
     const root = group(scene);
     plays.push({ root, render: make(root) });
     await rest();
@@ -607,7 +636,7 @@ export async function mount(section) {
     plays[index].render(t);
     // swoop in from high and wide as a play begins, then drift; the pointer leans the view
     const come = out(seg(t, 0, 1.6));
-    const fit = Math.max(1, 1.62 / camera.aspect);
+    const fit = Math.max(1, 1.5 / camera.aspect);
     const angle = mix(-.75, 0, come) + Math.sin(t / PLAY * PI * 2) * .09 + yaw + mx * .12;
     const distance = mix(21, 14.4, come) * fit;
     const height = mix(8.5, 3.2, come) - my * 1.1;
