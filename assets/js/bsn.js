@@ -7,7 +7,7 @@
   const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
   const stages = [...section.querySelectorAll('.court-stage')];
   const motion = document.documentElement.classList.contains('motion');
-  const WAIT = 10000;
+  const WAIT = 20000;               // long enough to read a part, two runs of its play
   section.style.setProperty('--wait', WAIT + 'ms');
 
   const size = new ResizeObserver(entries => entries.forEach(({ target, contentRect: box }) => {

@@ -3,7 +3,7 @@
 import * as T from './vendor/three.min.js';
 
 const RED = 0xba172b, INK = 0x1d1f1f, GREEN = 0x0f8a5f, GOLD = 0xf2b63c;
-const PLAY = 10;                                    // seconds, the same as a tab stays open
+const PLAY = 10;                                    // seconds; a tab stays open for two runs
 const PI = Math.PI;
 const clamp = n => Math.min(1, Math.max(0, n));
 const seg = (t, a, b) => clamp((t - a) / (b - a));  // how far t is through a..b
@@ -243,7 +243,6 @@ function confetti(parent, count = 140) {
 
 /* ---------- play 1: the web store and the native app, gear thrown across the bridge ---------- */
 function bridgePlay(root) {
-  root.position.x = .85;           // keeps the laptop clear of the words beside it
   root.scale.setScalar(.9);
   const web = laptop(root, (g, w, h, state) => {
     g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
@@ -364,7 +363,6 @@ function bridgePlay(root) {
 
 /* ---------- play 2: injected JavaScript reshapes three different stores, then they fold into one app ---------- */
 function storesPlay(root) {
-  root.position.x = .9;            // clear of the words beside it
   root.scale.setScalar(.92);
   // each store as it comes: its own layout and colours
   const own = [
@@ -510,7 +508,6 @@ function keyPlay(root) {
     tag.position.set(0, -1.85, .6);
     return g;
   };
-  root.position.x = .55;
   root.scale.setScalar(.94);
   const gh = block(-4.5, INK, 'GitHub', '#1d1f1f');
   const aws = block(0, 0x2c3033, 'AWS · Terraform', '#1d1f1f');
@@ -639,7 +636,7 @@ export async function mount(section) {
     plays[index].render(t);
     // swoop in from high and wide as a play begins, then drift; the pointer leans the view
     const come = out(seg(t, 0, 1.6));
-    const fit = Math.max(1, 1.62 / camera.aspect);
+    const fit = Math.max(1, 1.5 / camera.aspect);
     const angle = mix(-.75, 0, come) + Math.sin(t / PLAY * PI * 2) * .09 + yaw + mx * .12;
     const distance = mix(21, 14.4, come) * fit;
     const height = mix(8.5, 3.2, come) - my * 1.1;

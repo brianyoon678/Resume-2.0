@@ -763,18 +763,22 @@ html{scroll-padding-top:4rem}
 .mast .role{margin:0;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--red)}
 .mast .lead{margin:.2rem 0 0;font-size:.9rem;line-height:1.45;color:#4a4d4d;max-width:44rem}
 .pocket .panels{flex:1;min-height:0}
-.pocket .panel{display:grid;grid-template-columns:minmax(0,20rem) minmax(0,1fr);gap:1.5rem;min-height:0}
+.pocket .panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2rem;min-height:0}
 .pocket .say{align-self:center}
 .pocket h3{margin:0 0 .6rem;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.98;font-size:clamp(1.8rem,3.2vw,2.8rem)}
 .pocket h3::after{content:"";display:block;width:6rem;height:11px;margin-top:.6rem;background:radial-gradient(circle,var(--red) 1.6px,transparent 2px) 0 0/8.5px 5.5px}
-.pocket .say p{margin:0;font-size:1.02rem;line-height:1.55;color:#333636}
+.pocket .say p{margin:0;font-size:min(1.05rem,2.3svh);line-height:1.5;font-weight:600;color:var(--navy)}
+.pocket .did{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.4rem;font-size:min(.98rem,2.1svh);line-height:1.4;color:#333636}
+.pocket .did li{position:relative;padding-left:1.1rem}
+.pocket .did li::before{content:"";position:absolute;left:0;top:.45em;width:.45rem;height:.45rem;background:var(--red)}
+.pocket .did b{color:var(--navy)}
 .pocket .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem;margin:.9rem 0 0;padding:0}
 .pocket .chips li{font:700 .72rem/1 "JetBrains Mono",ui-monospace,monospace;border:1.5px solid var(--navy);border-radius:4px;padding:.38rem .5rem}
 .court-stage{position:relative;min-height:0;overflow:hidden}
 :where(.pocket) .scene{position:absolute;left:50%;top:50%;width:720px;height:420px;translate:-50% -50%;scale:var(--k,1);font-family:Inter,system-ui,sans-serif}
 :where(.pocket) .scene *{box-sizing:border-box}
 :where(.pocket) .scene p,:where(.pocket) .scene ul,:where(.pocket) .scene ol{margin:0;padding:0;list-style:none}
-.stage3d{position:absolute;left:-5rem;top:-3rem;width:calc(100% + 8rem);height:calc(100% + 3.6rem);display:block;cursor:grab;touch-action:pan-y}
+.stage3d{position:absolute;left:-1rem;top:-3rem;width:calc(100% + 4rem);height:calc(100% + 3.6rem);display:block;cursor:grab;touch-action:pan-y}
 .pocket.gl .court-stage{overflow:visible}
 .pocket .say,.pocket .mast,.pocket .plays{position:relative;z-index:1}
 .pocket.gl .say{pointer-events:none}
@@ -940,14 +944,15 @@ html{scroll-padding-top:4rem}
   .mast .lead{font-size:.8rem}
   .pocket h3{font-size:1.7rem}
   .pocket h3::after{margin-top:.35rem}
-  .pocket .say p{font-size:.9rem}
-  .pocket .chips{margin-top:.6rem}
+  .pocket .did{margin-top:.45rem;gap:.25rem}
   .plays button{padding:.35rem .6rem .45rem;font-size:.85rem}
 }
 @media (max-width:999px){
   .pocket>.wrap{height:auto}
   .mast{flex-direction:column;align-items:flex-start;gap:.5rem}
   .pocket .panel{grid-template-columns:minmax(0,1fr)}
+  .pocket .say p{font-size:1rem}
+  .pocket .did{font-size:.95rem}
   .court-stage{aspect-ratio:720/420}
   .plays{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
