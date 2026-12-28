@@ -772,6 +772,7 @@ html{scroll-padding-top:4rem}
 .pocket .did li{position:relative;padding-left:1.1rem}
 .pocket .did li::before{content:"";position:absolute;left:0;top:.45em;width:.45rem;height:.45rem;background:var(--red)}
 .pocket .did b{color:var(--navy)}
+.pocket .did code,.court .panel p code,.book .gloss code{font:600 .86em "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
 .pocket .chips{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem;margin:.9rem 0 0;padding:0}
 .pocket .chips li{font:700 .72rem/1 "JetBrains Mono",ui-monospace,monospace;border:1.5px solid var(--navy);border-radius:4px;padding:.38rem .5rem}
 .court-stage{position:relative;min-height:0;overflow:hidden}
